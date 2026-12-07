@@ -1,0 +1,16 @@
+{
+  "name": "petit-gateau-trading",
+  "version": "1.0.0",
+  "description": "Kit clé en main de bot de trading quantitatif IA (Alpaca + Multi-IA + Google Cloud Run + Discord)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node selftest.mjs",
+    "check": "node ../scripts/test_local.mjs",
+    "dry-run": "DRY_RUN=1 FORCE_RUN=1 node bot.mjs",
+    "audit-test": "FORCE_RUN=1 node audit.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
