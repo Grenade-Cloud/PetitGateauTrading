@@ -1,1105 +1,1062 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none';">
-<title>PetitGateauTrading — Guide Interactif de A à Z</title>
+<title>PetitGateauTrading — Guide Interactif</title>
 <style>
-  /* GitHub Primer Dark (défaut) */
-  :root, [data-theme="dark"] {
-    --canvas-default: #0d1117;
-    --canvas-subtle: #161b22;
-    --canvas-inset: #010409;
-    --border-default: #30363d;
-    --border-muted: #21262d;
-    --fg-default: #e6edf3;
-    --fg-muted: #8b949e;
-    --fg-subtle: #6e7681;
-    --accent-fg: #58a6ff;
-    --accent-emphasis: #1f6feb;
-    --accent-subtle: rgba(56, 139, 253, 0.12);
-    --accent-border: rgba(56, 139, 253, 0.4);
-    --success-fg: #3fb950;
-    --success-emphasis: #238636;
-    --success-hover: #2ea043;
-    --success-subtle: rgba(46, 160, 67, 0.14);
-    --success-border: rgba(46, 160, 67, 0.4);
-    --attention-fg: #d29922;
-    --attention-subtle: rgba(187, 128, 9, 0.14);
-    --attention-border: rgba(187, 128, 9, 0.45);
-    --danger-fg: #f85149;
-    --danger-subtle: rgba(248, 81, 73, 0.14);
-    --danger-border: rgba(248, 81, 73, 0.45);
-    --tab-underline: #f78166;
-    --btn-bg: #21262d;
-    --btn-hover: #30363d;
-    --btn-border: rgba(240, 246, 252, 0.14);
-    --code-bg: #010409;
-    --inline-code-bg: rgba(110, 118, 129, 0.25);
+  :root, [data-theme="light"] {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface-2: #f5f5f7;
+    --glass: rgba(255, 255, 255, 0.78);
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --subtle: #86868b;
+    --hairline: rgba(0, 0, 0, 0.08);
+    --hairline-strong: rgba(0, 0, 0, 0.14);
+    --blue: #0071e3;
+    --blue-hover: #0077ed;
+    --blue-soft: rgba(0, 113, 227, 0.08);
+    --green: #1e8e3e;
+    --green-soft: rgba(52, 199, 89, 0.12);
+    --amber: #b25e09;
+    --amber-soft: rgba(255, 159, 10, 0.12);
+    --red: #d70015;
+    --red-soft: rgba(255, 59, 48, 0.10);
+    --code-bg: #1d1d1f;
+    --code-fg: #f5f5f7;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.045);
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
   }
-  /* GitHub Primer Light */
-  [data-theme="light"] {
-    --canvas-default: #ffffff;
-    --canvas-subtle: #f6f8fa;
-    --canvas-inset: #f6f8fa;
-    --border-default: #d0d7de;
-    --border-muted: #d8dee4;
-    --fg-default: #1f2328;
-    --fg-muted: #656d76;
-    --fg-subtle: #6e7781;
-    --accent-fg: #0969da;
-    --accent-emphasis: #0969da;
-    --accent-subtle: #ddf4ff;
-    --accent-border: rgba(84, 174, 255, 0.5);
-    --success-fg: #1a7f37;
-    --success-emphasis: #1f883d;
-    --success-hover: #1a7f37;
-    --success-subtle: #dafbe1;
-    --success-border: rgba(74, 194, 107, 0.5);
-    --attention-fg: #9a6700;
-    --attention-subtle: #fff8c5;
-    --attention-border: rgba(212, 167, 44, 0.55);
-    --danger-fg: #cf222e;
-    --danger-subtle: #ffebe9;
-    --danger-border: rgba(255, 129, 130, 0.5);
-    --tab-underline: #fd8c73;
-    --btn-bg: #f6f8fa;
-    --btn-hover: #f3f4f6;
-    --btn-border: rgba(31, 35, 40, 0.15);
-    --code-bg: #161b22;
-    --inline-code-bg: rgba(175, 184, 193, 0.25);
+  [data-theme="dark"] {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --glass: rgba(28, 28, 30, 0.78);
+    --ink: #f5f5f7;
+    --muted: #a1a1a6;
+    --subtle: #86868b;
+    --hairline: rgba(255, 255, 255, 0.10);
+    --hairline-strong: rgba(255, 255, 255, 0.18);
+    --blue: #0a84ff;
+    --blue-hover: #409cff;
+    --blue-soft: rgba(10, 132, 255, 0.16);
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.16);
+    --amber: #ffd60a;
+    --amber-soft: rgba(255, 214, 10, 0.14);
+    --red: #ff453a;
+    --red-soft: rgba(255, 69, 58, 0.16);
+    --code-bg: #111113;
+    --code-fg: #f5f5f7;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
   }
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    background: var(--canvas-default);
-    color: var(--fg-default);
-    font-size: 14px;
-    line-height: 1.55;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--accent-fg); text-decoration: none; }
+  a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 
-  /* GitHub-style Global Header */
-  .gh-header {
-    background: var(--canvas-inset);
-    border-bottom: 1px solid var(--border-default);
-    padding: 12px 24px 0 24px;
+  /* Frosted Glass Apple Navigation Bar */
+  .nav {
     position: sticky;
     top: 0;
     z-index: 50;
+    background: var(--glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--hairline);
   }
-  .gh-header-top {
-    max-width: 1280px;
-    margin: 0 auto 10px auto;
+  .nav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 24px 8px 24px;
+  }
+  .nav-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     flex-wrap: wrap;
+    margin-bottom: 10px;
   }
-  .repo-crumb {
+  .brand {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 15px;
   }
-  .repo-icon {
-    width: 22px; height: 22px;
-    display: inline-flex; align-items: center; justify-content: center;
-    color: var(--fg-muted);
-  }
-  .repo-owner { color: var(--fg-muted); font-weight: 500; }
-  .repo-slash { color: var(--fg-subtle); }
-  .repo-name { color: var(--fg-default); font-weight: 700; }
-  .gh-label {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--border-default);
-    color: var(--fg-muted);
-  }
-  .gh-label-green {
-    border-color: var(--success-border);
-    color: var(--success-fg);
-    background: var(--success-subtle);
-  }
-  .gh-header-right {
+  .nav-controls {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
-  .progress-wrap {
-    display: flex;
+  .progress-pill {
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--canvas-subtle);
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    padding: 4px 10px;
+    padding: 4px 12px;
+    border-radius: 980px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
   }
-  .progress-bar {
-    width: 110px;
-    height: 7px;
-    background: var(--border-muted);
-    border-radius: 999px;
+  .progress-track {
+    width: 84px;
+    height: 6px;
+    background: var(--hairline-strong);
+    border-radius: 980px;
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
     width: 0%;
-    background: var(--success-fg);
-    transition: width 0.25s ease;
-  }
-  .progress-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--fg-muted);
-    white-space: nowrap;
+    background: var(--blue);
+    border-radius: 980px;
+    transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
-  /* GitHub-style Underline Tabs */
-  .gh-tabs {
-    max-width: 1280px;
-    margin: 0 auto;
+  /* Calm Pill Step Strip */
+  .step-strip {
     display: flex;
-    gap: 4px;
+    gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
+    padding-bottom: 4px;
   }
-  .gh-tabs::-webkit-scrollbar { display: none; }
-  .gh-tab {
+  .step-strip::-webkit-scrollbar { display: none; }
+  .step-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px 10px 12px;
-    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 980px;
+    font-size: 12.5px;
     font-weight: 500;
-    color: var(--fg-muted);
-    border-bottom: 2px solid transparent;
+    color: var(--muted);
     white-space: nowrap;
     text-decoration: none !important;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
   }
-  .gh-tab:hover { color: var(--fg-default); border-bottom-color: var(--border-default); }
-  .gh-tab.active { color: var(--fg-default); font-weight: 600; border-bottom-color: var(--tab-underline); }
-  .tab-counter {
+  .step-link:hover { background: var(--surface-2); color: var(--ink); }
+  .step-link.active { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .step-dot {
     font-size: 11px;
-    font-weight: 600;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--border-muted);
-    color: var(--fg-muted);
-    line-height: 18px;
+    font-weight: 700;
+    opacity: 0.85;
   }
-  .gh-tab.done .tab-counter {
-    background: var(--success-subtle);
-    color: var(--success-fg);
-    border: 1px solid var(--success-border);
-  }
+  .step-link.done .step-dot { color: var(--green); }
+  .step-link.active.done .step-dot { color: #30d158; }
 
-  /* GitHub Main Container: README-like 2-column layout (Main + Right About Sidebar) */
-  .gh-container {
-    max-width: 1280px;
+  /* Centered Editorial Container */
+  .container {
+    max-width: 920px;
     margin: 0 auto;
-    padding: 24px 24px 72px 24px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 296px;
-    gap: 24px;
-    align-items: start;
-  }
-  @media (max-width: 980px) {
-    .gh-container { grid-template-columns: 1fr; }
-    .gh-sidebar { order: -1; position: static !important; }
+    padding: 36px 24px 96px 24px;
   }
 
-  /* GitHub Box / Panel */
-  .gh-box {
-    background: var(--canvas-default);
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    margin-bottom: 20px;
-    scroll-margin-top: 108px;
-    overflow: hidden;
+  /* Apple Hero */
+  .hero {
+    text-align: center;
+    padding: 28px 12px 44px 12px;
   }
-  .gh-box-header {
-    background: var(--canvas-subtle);
-    border-bottom: 1px solid var(--border-default);
-    padding: 12px 16px;
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 auto 14px auto;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    max-width: 720px;
+    color: var(--ink);
+  }
+  .hero p {
+    margin: 0 auto 24px auto;
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--muted);
+    max-width: 640px;
+    font-weight: 400;
+  }
+  .hero-actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
+    margin-bottom: 28px;
   }
-  .gh-box-title {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--fg-default);
-    margin: 0;
-  }
-  .step-tag {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--accent-subtle);
-    color: var(--accent-fg);
-    border: 1px solid var(--accent-border);
-  }
-  .gh-box-body { padding: 18px 20px; }
 
-  h1 {
-    margin: 0 0 8px 0;
+  /* Bento KPI Strip */
+  .bento-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .bento-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+  .bento-val {
     font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-muted);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.15;
   }
-  h3 {
-    margin: 18px 0 8px 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--fg-default);
+  .bento-lbl {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
   }
-  p { margin: 0 0 10px 0; }
 
-  /* Primer Buttons */
+  /* Section Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 24px;
+    padding: 32px 34px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 106px;
+  }
+  @media (max-width: 640px) {
+    .card { padding: 22px 18px; border-radius: 18px; }
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .step-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.18;
+    color: var(--ink);
+  }
+  .card h3 {
+    margin: 24px 0 10px 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 15.5px;
+    color: var(--muted);
+    margin: 0 0 18px 0;
+  }
+
+  /* Apple Pill Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 5px 12px;
-    font-size: 13px;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 980px;
+    font-size: 14px;
     font-weight: 500;
-    line-height: 20px;
-    border-radius: 6px;
-    border: 1px solid var(--btn-border);
-    background: var(--btn-bg);
-    color: var(--fg-default);
     cursor: pointer;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--ink);
     text-decoration: none !important;
     font-family: inherit;
-    transition: background 0.12s ease, border-color 0.12s ease;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
   }
-  .btn:hover { background: var(--btn-hover); border-color: var(--fg-subtle); }
-  .btn-primary {
-    background: var(--success-emphasis);
-    border-color: rgba(240, 246, 252, 0.12);
-    color: #ffffff !important;
-    font-weight: 600;
-  }
-  .btn-primary:hover { background: var(--success-hover); border-color: rgba(240, 246, 252, 0.2); }
-  .btn-accent {
-    background: var(--accent-emphasis);
-    border-color: rgba(240, 246, 252, 0.12);
-    color: #ffffff !important;
-    font-weight: 600;
-  }
-  .btn-accent:hover { filter: brightness(1.1); }
-  .btn-sm { padding: 3px 10px; font-size: 12px; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .btn:hover { background: var(--hairline-strong); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); color: #ffffff !important; font-weight: 600; }
+  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-secondary { background: var(--blue-soft); color: var(--blue) !important; font-weight: 600; }
+  .btn-secondary:hover { opacity: 0.85; }
+  .btn-sm { padding: 6px 13px; font-size: 13px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
 
-  /* Right Sidebar (GitHub "About" column) */
-  .gh-sidebar {
-    position: sticky;
-    top: 106px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  /* Subtle Apple Notice Banners */
+  .notice {
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13.8px;
+    line-height: 1.5;
   }
-  .side-block {
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border-muted);
-  }
-  .side-block:last-child { border-bottom: none; }
-  .side-title {
-    font-size: 14px;
-    font-weight: 600;
-    margin: 0 0 8px 0;
-    color: var(--fg-default);
-  }
-  .side-text { font-size: 13px; color: var(--fg-muted); margin: 0 0 10px 0; }
-  .topic-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-  .topic-pill {
-    font-size: 11.5px;
-    font-weight: 500;
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--accent-subtle);
-    color: var(--accent-fg);
-  }
-  .stat-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12.5px;
-    color: var(--fg-muted);
-    padding: 4px 0;
-  }
-  .stat-line strong { color: var(--fg-default); }
-  .quick-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 5px 8px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    color: var(--fg-default);
-    border: 1px solid transparent;
-  }
-  .quick-link:hover { background: var(--canvas-subtle); border-color: var(--border-muted); text-decoration: none; }
+  .notice-info { background: var(--blue-soft); color: var(--ink); }
+  .notice-ok { background: var(--green-soft); color: var(--ink); }
+  .notice-warn { background: var(--amber-soft); color: var(--ink); }
+  .notice-danger { background: var(--red-soft); color: var(--ink); }
+  .notice strong { font-weight: 600; }
 
-  /* GitHub-style Alerts (Markdown Alerts) */
-  .gh-alert {
-    padding: 10px 14px;
-    margin: 12px 0;
-    border-left: 3px solid var(--accent-fg);
-    background: var(--accent-subtle);
-    border-radius: 0 6px 6px 0;
-    font-size: 13px;
-  }
-  .gh-alert-title { font-weight: 600; margin-bottom: 3px; display: block; }
-  .gh-alert-note { border-left-color: var(--accent-fg); background: var(--accent-subtle); }
-  .gh-alert-note .gh-alert-title { color: var(--accent-fg); }
-  .gh-alert-tip { border-left-color: var(--success-fg); background: var(--success-subtle); }
-  .gh-alert-tip .gh-alert-title { color: var(--success-fg); }
-  .gh-alert-warn { border-left-color: var(--attention-fg); background: var(--attention-subtle); }
-  .gh-alert-warn .gh-alert-title { color: var(--attention-fg); }
-  .gh-alert-caution { border-left-color: var(--danger-fg); background: var(--danger-subtle); }
-  .gh-alert-caution .gh-alert-title { color: var(--danger-fg); }
-
-  /* Checklists (GitHub Task List style) */
-  .task-list { list-style: none; padding: 0; margin: 12px 0; }
-  .task-list li {
+  /* Interactive Task List (Clean iOS Reminders style) */
+  .tasks { list-style: none; padding: 0; margin: 16px 0; }
+  .tasks li {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 8px 12px;
-    border: 1px solid var(--border-muted);
-    background: var(--canvas-subtle);
-    border-radius: 6px;
-    margin-bottom: 6px;
+    gap: 12px;
+    padding: 13px 16px;
+    background: var(--surface-2);
+    border-radius: 14px;
+    margin-bottom: 8px;
     cursor: pointer;
-    font-size: 13.5px;
-    transition: border-color 0.12s ease;
+    font-size: 14.5px;
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
-  .task-list li:hover { border-color: var(--border-default); }
-  .task-list li.checked {
-    border-color: var(--success-border);
-    background: var(--success-subtle);
-  }
-  .task-list input[type="checkbox"] {
-    width: 16px; height: 16px; margin-top: 2px; accent-color: var(--success-fg); cursor: pointer; flex-shrink: 0;
+  .tasks li:hover { border-color: var(--hairline-strong); }
+  .tasks li.checked { background: var(--green-soft); }
+  .tasks li.checked span { color: var(--muted); }
+  .tasks input[type="checkbox"] {
+    width: 19px; height: 19px; margin-top: 2px;
+    accent-color: var(--blue); cursor: pointer; flex-shrink: 0;
   }
 
-  /* Primer Form Inputs */
+  /* Segmented Control (iOS / macOS style) */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 12px;
+    gap: 2px;
+    flex-wrap: wrap;
+    margin: 8px 0 14px 0;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .seg-panel {
+    display: none;
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+  .seg-panel.active { display: block; }
+  .seg-panel ul { margin: 0; padding-left: 18px; }
+  .seg-panel li { margin-bottom: 6px; }
+
+  /* Form Fields (Apple Settings style) */
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 12px;
-    margin: 12px 0;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
   }
   .field label {
     display: block;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
-    color: var(--fg-default);
-    margin-bottom: 5px;
+    color: var(--muted);
+    margin-bottom: 6px;
   }
   .field input, .field select, .field textarea {
     width: 100%;
-    padding: 6px 10px;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--fg-default);
-    background: var(--canvas-inset);
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
+    padding: 10px 13px;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
     font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
   .field input:focus, .field select:focus, .field textarea:focus {
     outline: none;
-    border-color: var(--accent-fg);
-    box-shadow: 0 0 0 3px var(--accent-subtle);
+    background: var(--surface);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px var(--blue-soft);
   }
-  .field-hint { font-size: 11.5px; color: var(--fg-muted); margin-top: 4px; }
-  .status-bad { color: var(--danger-fg); font-weight: 600; }
-  .status-good { color: var(--success-fg); font-weight: 600; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .ok-text { color: var(--green); font-weight: 600; }
+  .bad-text { color: var(--red); font-weight: 600; }
 
-  /* AI Provider Selector Grid */
+  /* AI Provider Cards */
   .ai-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
     gap: 10px;
-    margin: 12px 0;
+    margin: 14px 0;
   }
   .ai-card {
-    border: 1px solid var(--border-default);
-    background: var(--canvas-subtle);
-    border-radius: 6px;
-    padding: 11px 12px;
+    border: 1.5px solid var(--hairline);
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 14px;
     cursor: pointer;
-    transition: border-color 0.12s ease, background 0.12s ease;
+    transition: all 0.16s ease;
   }
-  .ai-card:hover { border-color: var(--fg-subtle); }
+  .ai-card:hover { border-color: var(--hairline-strong); transform: translateY(-1px); }
   .ai-card.selected {
-    border-color: var(--accent-fg);
-    background: var(--accent-subtle);
-    box-shadow: inset 0 0 0 1px var(--accent-fg);
+    border-color: var(--blue);
+    background: var(--blue-soft);
   }
-  .ai-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .ai-card-name { font-weight: 600; font-size: 13px; }
-  .pill { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid transparent; }
-  .pill-free { background: var(--success-subtle); color: var(--success-fg); border-color: var(--success-border); }
-  .pill-paid { background: var(--attention-subtle); color: var(--attention-fg); border-color: var(--attention-border); }
-  .ai-card-desc { font-size: 12px; color: var(--fg-muted); }
-  .ai-detail-box {
-    background: var(--canvas-subtle);
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    padding: 14px 16px;
-    margin-top: 10px;
+  .ai-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .ai-name { font-weight: 600; font-size: 13.8px; color: var(--ink); }
+  .ai-desc { font-size: 12.2px; color: var(--muted); line-height: 1.4; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 980px; }
+  .badge-free { background: var(--green-soft); color: var(--green); }
+  .badge-paid { background: var(--amber-soft); color: var(--amber); }
+  .ai-detail {
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-top: 12px;
   }
 
-  /* Sub-tabs inside Overview */
-  .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
-  .sub-tab {
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid var(--border-default);
-    background: var(--canvas-subtle);
-    color: var(--fg-muted);
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .sub-tab.active {
-    background: var(--accent-subtle);
-    color: var(--accent-fg);
-    border-color: var(--accent-border);
-    font-weight: 600;
-  }
-  .sub-panel {
-    display: none;
-    border: 1px solid var(--border-muted);
-    background: var(--canvas-subtle);
-    border-radius: 6px;
-    padding: 12px 16px;
-    font-size: 13px;
-  }
-  .sub-panel.active { display: block; }
-  .sub-panel ul { margin: 0; padding-left: 18px; }
-  .sub-panel li { margin-bottom: 5px; }
-
-  /* Code Blocks (GitHub Markdown style) */
-  .code-wrap { position: relative; margin: 10px 0 14px 0; }
-  pre {
+  /* macOS Terminal Code Block */
+  .terminal {
     background: var(--code-bg);
-    color: #e6edf3;
-    border: 1px solid var(--border-default);
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12.2px;
-    line-height: 1.5;
-    padding: 13px 15px;
-    border-radius: 6px;
-    overflow-x: auto;
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 12px 0 16px 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .win-dots { display: flex; gap: 6px; align-items: center; }
+  .win-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .d-red { background: #ff5f56; }
+  .d-yel { background: #ffbd2e; }
+  .d-grn { background: #27c93f; }
+  .term-label { font-size: 11.5px; color: #a1a1a6; margin-left: 8px; font-weight: 500; }
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f5f5f7;
+    border: none;
+    border-radius: 980px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  .copy-btn.copied { background: #30d158; color: #000000; }
+  pre {
     margin: 0;
+    padding: 15px 18px;
+    color: var(--code-fg);
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.6px;
+    line-height: 1.55;
+    overflow-x: auto;
     white-space: pre-wrap;
     word-break: break-word;
   }
   code {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    background: var(--inline-code-bg);
-    padding: 0.15em 0.4em;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    background: var(--surface-2);
+    padding: 2px 6px;
     border-radius: 6px;
-    font-size: 86%;
+    font-size: 0.87em;
   }
   pre code { background: transparent; padding: 0; }
-  .copy-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: #21262d;
-    color: #e6edf3;
-    border: 1px solid #30363d;
-    border-radius: 6px;
-    padding: 3px 9px;
-    font-size: 11.5px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .copy-btn:hover { background: #30363d; }
-  .copy-btn.copied { background: #238636; border-color: #2ea043; color: #ffffff; }
 
-  /* GitHub Markdown Tables */
+  /* Clean Minimalist Table */
   table {
     width: 100%;
     border-collapse: collapse;
-    margin: 10px 0 14px 0;
-    font-size: 13px;
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    overflow: hidden;
+    margin: 12px 0 16px 0;
+    font-size: 13.8px;
   }
-  th, td {
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border-muted);
+  th {
     text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--hairline);
     vertical-align: top;
   }
-  th { background: var(--canvas-subtle); font-weight: 600; color: var(--fg-default); }
-  tr:nth-child(even) td { background: var(--canvas-subtle); }
+  tr:last-child td { border-bottom: none; }
 
-  /* Chips */
-  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  /* Filter Chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   .chip {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 10px; border-radius: 999px;
-    border: 1px solid var(--border-default);
-    background: var(--canvas-subtle);
-    color: var(--fg-muted);
-    font-size: 12px; font-weight: 500; cursor: pointer; user-select: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 980px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px; font-weight: 500; cursor: pointer; user-select: none;
+    transition: all 0.15s ease;
   }
   .chip.on {
-    background: var(--accent-subtle);
-    border-color: var(--accent-border);
-    color: var(--accent-fg);
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
     font-weight: 600;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px 12px 10px 12px;
+    color: var(--subtle);
+    font-size: 12.5px;
   }
 
   /* Toast */
   .toast {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--canvas-subtle);
-    color: var(--fg-default);
-    border: 1px solid var(--border-default);
-    padding: 9px 14px;
-    border-radius: 6px;
-    font-size: 13px;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 10px 20px;
+    border-radius: 980px;
+    font-size: 13.5px;
     font-weight: 600;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
     opacity: 0;
-    transform: translateY(8px);
-    transition: all 0.2s ease;
+    transition: all 0.22s cubic-bezier(0.25, 1, 0.5, 1);
     pointer-events: none;
     z-index: 100;
   }
-  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media print {
-    .gh-header, .gh-sidebar, .btn, .copy-btn, .toast { display: none !important; }
-    .gh-container { display: block; padding: 0; }
-    .gh-box { break-inside: avoid; }
+    .nav, .btn, .copy-btn, .toast { display: none !important; }
+    body { background: #ffffff; }
+    .card { box-shadow: none; border: 1px solid #d2d2d7; break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 
-<header class="gh-header">
-  <div class="gh-header-top">
-    <div class="repo-crumb">
-      <span class="repo-icon" aria-hidden="true">
-        <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>
-      </span>
-      <span class="repo-owner">Grenade-Cloud</span>
-      <span class="repo-slash">/</span>
-      <span class="repo-name">PetitGateauTrading</span>
-      <span class="gh-label">Kit A → Z</span>
-      <span class="gh-label gh-label-green">0 € / mois</span>
-    </div>
-
-    <div class="gh-header-right">
-      <div class="progress-wrap" title="Progression enregistrée localement">
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <span class="progress-label" id="progressLabel">0%</span>
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-top">
+      <div class="brand">🧁 PetitGateauTrading</div>
+      <div class="nav-controls">
+        <div class="progress-pill" aria-label="Progression">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <span id="progressLabel">0%</span>
+        </div>
+        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">🌙 Sombre</button>
+        <button class="btn btn-sm" onclick="window.print()">Imprimer / PDF</button>
+        <button class="btn btn-sm" onclick="resetProgress()">Réinitialiser</button>
       </div>
-      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">☀️ Clair</button>
-      <button class="btn btn-sm" onclick="window.print()">🖨️ PDF</button>
-      <button class="btn btn-sm" onclick="resetProgress()">↺ Reset</button>
     </div>
+    <nav class="step-strip" aria-label="Navigation par étape">
+      <a class="step-link active" href="#sec-overview" data-nav="overview">Aperçu</a>
+      <a class="step-link" href="#sec-github" data-nav="github"><span class="step-dot" id="dot-github">0</span> GitHub &amp; IA</a>
+      <a class="step-link" href="#sec-alpaca" data-nav="alpaca"><span class="step-dot" id="dot-alpaca">1</span> Alpaca</a>
+      <a class="step-link" href="#sec-ai" data-nav="ai"><span class="step-dot" id="dot-ai">2</span> Clé IA</a>
+      <a class="step-link" href="#sec-discord" data-nav="discord"><span class="step-dot" id="dot-discord">3</span> Discord</a>
+      <a class="step-link" href="#sec-strategy" data-nav="strategy"><span class="step-dot" id="dot-strategy">4</span> Stratégie</a>
+      <a class="step-link" href="#sec-deploy" data-nav="deploy"><span class="step-dot" id="dot-deploy">5</span> Cloud Run</a>
+      <a class="step-link" href="#sec-backtest" data-nav="backtest"><span class="step-dot" id="dot-backtest">6</span> Backtest</a>
+    </nav>
   </div>
-
-  <nav class="gh-tabs" aria-label="Étapes du guide">
-    <a class="gh-tab active" href="#sec-overview" data-nav="overview">README &amp; Ressources</a>
-    <a class="gh-tab" href="#sec-github" data-nav="github">0. GitHub &amp; IDE IA <span class="tab-counter" id="dot-github">0</span></a>
-    <a class="gh-tab" href="#sec-alpaca" data-nav="alpaca">1. Alpaca Paper <span class="tab-counter" id="dot-alpaca">1</span></a>
-    <a class="gh-tab" href="#sec-ai" data-nav="ai">2. Clé API IA <span class="tab-counter" id="dot-ai">2</span></a>
-    <a class="gh-tab" href="#sec-discord" data-nav="discord">3. Discord &amp; Finnhub <span class="tab-counter" id="dot-discord">3</span></a>
-    <a class="gh-tab" href="#sec-strategy" data-nav="strategy">4. Atelier Stratégie <span class="tab-counter" id="dot-strategy">4</span></a>
-    <a class="gh-tab" href="#sec-deploy" data-nav="deploy">5. .env &amp; Cloud Run <span class="tab-counter" id="dot-deploy">5</span></a>
-    <a class="gh-tab" href="#sec-backtest" data-nav="backtest">6. Backtest &amp; Sécurité <span class="tab-counter" id="dot-backtest">6</span></a>
-  </nav>
 </header>
 
-<div class="gh-container">
-  <!-- MAIN COLUMN -->
-  <main>
-    <!-- 0. OVERVIEW / README BOX -->
-    <section class="gh-box" id="sec-overview">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title">📖 README.md — Guide Interactif PetitGateauTrading</h2>
-        <span class="gh-label gh-label-green">100 % Local • Zéro télémétrie</span>
-      </div>
-      <div class="gh-box-body">
-        <h1>🧁 PetitGateauTrading — Kit Clé en Main Quant &amp; IA</h1>
-        <p>Tout est prêt pour créer vos accès gratuits, héberger votre bot sur <strong>votre propre dépôt GitHub privé</strong>, concevoir <strong>votre propre stratégie</strong> avec votre IA préférée, la backtester sur 5 ans et la déployer sur Google Cloud Run à <strong>0 €/mois</strong>.</p>
-
-        <div class="gh-alert gh-alert-warn">
-          <span class="gh-alert-title">⚠️ Paper Trading &amp; Feuille blanche</span>
-          Projet éducatif et expérimental en mode <strong>Paper Trading (100 000 $ virtuels)</strong>. Aucune stratégie n'est pré-codée : par défaut <code>strategy/my_strategy.mjs</code> reste en mode observation (0 ordre) jusqu'à ce que vous écriviez vos propres règles. Ne constitue pas un conseil financier.
-        </div>
-
-        <h3>🧰 Ressources incluses dans votre kit</h3>
-        <div class="sub-tabs">
-          <button class="sub-tab active" onclick="openTab(event, 'tab-data')">📈 Données &amp; Indicateurs</button>
-          <button class="sub-tab" onclick="openTab(event, 'tab-fund')">🏛️ Bilans SEC, Earnings &amp; News</button>
-          <button class="sub-tab" onclick="openTab(event, 'tab-backtest')">📊 Backtest 5 ans &amp; ML4T</button>
-          <button class="sub-tab" onclick="openTab(event, 'tab-guards')">🛡️ Garde-fous &amp; Discord HD</button>
-        </div>
-        <div class="sub-panel active" id="tab-data">
-          <ul>
-            <li><strong>Alpaca SIP + IEX :</strong> ~270 séances journalières historiques (ajustées splits) + cours temps réel IEX + horloge officielle NYSE/NASDAQ.</li>
-            <li><strong>Univers dynamique mensuel (72 actions US) :</strong> grandes capitalisations liquides S&amp;P 100 / Nasdaq 100 (≥ 15 $, ≥ 150 M$/j) — ou votre propre liste personnalisée dans <code>STRATEGY_META.universe</code>.</li>
-            <li><strong>8 Baromètres Macro :</strong> <code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>VIXY</code>, <code>TLT</code>, <code>HYG</code>, <code>SMH</code>, <code>GLD</code> + Breadth SMA50 / SMA200.</li>
-            <li><strong>30+ Indicateurs précalculés (<code>cloudrun/indicators.mjs</code>) :</strong> SMA 20/50/200, EMA 9/21, RSI 2/14, ATR 14, Vol 21j/63j, Momentum multi-horizons, RS Rating (1–99), Beta/Alpha 60j, Donchian 20j, OBV.</li>
-          </ul>
-        </div>
-        <div class="sub-panel" id="tab-fund">
-          <ul>
-            <li><strong>SEC EDGAR XBRL (gratuit, sans clé) :</strong> bilans officiels 10-K / 10-Q en cache GCS (croissance CA YoY, EPS YoY, marge opérationnelle, FCF, dette).</li>
-            <li><strong>Alpaca News / Benzinga :</strong> actualités 36h assainies contre la prompt-injection.</li>
-            <li><strong>Finnhub Free (optionnel) :</strong> calendrier Earnings 14j (<code>imminent_48h</code>), surprises EPS et consensus analystes.</li>
-          </ul>
-        </div>
-        <div class="sub-panel" id="tab-backtest">
-          <ul>
-            <li><strong>Moteur événementiel Python 3 (<code>backtest/engine.py</code>, 0 dépendance externe) :</strong> télécharge 5+ ans d'historique Alpaca SIP avec vos clés Paper, simule sans look-ahead (clôture J → ouverture J+1, frais 16 bps A/R, stops sur Low intraday).</li>
-            <li><strong>Diagnostics ML4T (<code>backtest/ml4t_diagnostics.py</code>) :</strong> CAGR, Sharpe, Sortino, Calmar, MaxDD, VaR/CVaR 95 %, Alpha/Beta vs SPY &amp; QQQ, régimes de volatilité, <strong>PSR</strong>, <strong>Deflated Sharpe (DSR)</strong> et <strong>CSCV / PBO</strong>.</li>
-          </ul>
-        </div>
-        <div class="sub-panel" id="tab-guards">
-          <ul>
-            <li><strong>Verrous durs :</strong> 100 % Cash-Only (levier max 1.0x, 0 % marge, 0 % Short), ordres d'achat Limit (+0,30 %), anti-doublons ordres ouverts.</li>
-            <li><strong>Data Guard &amp; Kill Switch :</strong> stoppe le cycle sur flux périmé/incohérent ; bloque les achats (<code>HALT</code>) si perte jour ≤ <code>-3 %</code> ou drawdown ≤ <code>-15 %</code>.</li>
-            <li><strong>Discord HD :</strong> alertes d'ordres temps réel + graphique PNG haute définition chaque soir à 22h15 (Paris) vs S&amp;P 500 &amp; Nasdaq 100.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 0: GITHUB PRIVATE REPO & AI IDE -->
-    <section class="gh-box" id="sec-github">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 0</span> Créer votre dépôt GitHub privé &amp; choisir votre outil IA</h2>
-        <div class="btn-row" style="margin:0">
-          <a class="btn btn-primary btn-sm" href="https://github.com/new" target="_blank" rel="noopener">New Private Repo ↗</a>
-          <a class="btn btn-sm" href="https://github.com/signup" target="_blank" rel="noopener">Sign up GitHub ↗</a>
-        </div>
-      </div>
-      <div class="gh-box-body">
-        <p>Pour développer votre stratégie et faire évoluer votre bot <strong>en toute autonomie et confidentialité</strong>, hébergez votre propre copie sur un <strong>dépôt GitHub privé 🔒</strong>.</p>
-
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_gh_1')"><input type="checkbox" id="chk_gh_1"><span>Créer un nouveau dépôt sur <strong>github.com/new</strong> en sélectionnant bien <strong>🔒 Private</strong> (ne rien cocher pour README / .gitignore).</span></li>
-          <li onclick="toggleCheck(this, 'chk_gh_2')"><input type="checkbox" id="chk_gh_2"><span>Cloner le kit et le pousser sur <strong>mon dépôt privé</strong> avec les commandes générées ci-dessous.</span></li>
-          <li onclick="toggleCheck(this, 'chk_gh_3')"><input type="checkbox" id="chk_gh_3"><span>Ouvrir mon dossier local dans l'assistant IA de code de mon choix (ou dans l'éditeur Google Cloud Shell).</span></li>
-        </ul>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="inpGhUser">Votre pseudo GitHub</label>
-            <input type="text" id="inpGhUser" placeholder="ex: mon-pseudo" oninput="updateAll()">
-          </div>
-          <div class="field">
-            <label for="inpGhRepo">Nom de votre dépôt privé</label>
-            <input type="text" id="inpGhRepo" value="mon-bot-trading-ia" oninput="updateAll()">
-          </div>
-        </div>
-
-        <h3>📦 Pousser le kit sur VOTRE dépôt privé</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('cmdGithub', this)">Copy</button>
-          <pre id="cmdGithub"></pre>
-        </div>
-
-        <h3>🚀 Choisir votre outil de développement selon votre IA préférée</h3>
-        <p style="color:var(--fg-muted);font-size:13px"><strong>Antigravity</strong> est un excellent choix pour Google Gemini, mais ce n'est pas la seule option : utilisez librement l'environnement adapté à votre IA.</p>
-        <table>
-          <thead>
-            <tr><th>Votre IA préférée</th><th>Outil recommandé</th><th>Points forts pour votre bot</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Google Gemini</strong></td><td><strong>Antigravity</strong> <em>(ou Gemini CLI)</em></td><td>Agent complet : édite <code>my_strategy.mjs</code>, lance backtests &amp; tests, gère Git</td></tr>
-            <tr><td><strong>Anthropic Claude</strong></td><td><strong>Claude Code</strong> <em>(ou Cursor + Claude)</em></td><td>Très fort en analyse quantitative, architecture et revue de code</td></tr>
-            <tr><td><strong>OpenAI (ChatGPT)</strong></td><td><strong>OpenAI Codex</strong> <em>(ou VS Code + Copilot)</em></td><td>Intégration directe avec votre compte OpenAI / GitHub</td></tr>
-            <tr><td><strong>Mistral / DeepSeek / Multi-IA</strong></td><td><strong>Cursor</strong>, <strong>Windsurf</strong> ou <strong>VS Code + Cline</strong></td><td>Branchez n'importe quelle clé API (Mistral, DeepSeek, Groq, OpenRouter…)</td></tr>
-            <tr><td><strong>0 installation PC</strong></td><td><strong>Chat Web IA + Éditeur Cloud Shell</strong></td><td>100 % navigateur : copiez le code généré directement dans Google Cloud Shell</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- STEP 1: ALPACA -->
-    <section class="gh-box" id="sec-alpaca">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 1</span> Compte Alpaca Paper Trading &amp; clés API</h2>
-        <div class="btn-row" style="margin:0">
-          <a class="btn btn-primary btn-sm" href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">Créer compte Alpaca ↗</a>
-          <a class="btn btn-sm" href="https://app.alpaca.markets/paper/dashboard/overview" target="_blank" rel="noopener">Dashboard Paper ↗</a>
-        </div>
-      </div>
-      <div class="gh-box-body">
-        <p>Compte de simulation gratuit doté de <strong>100 000 $ virtuels</strong> + flux SIP/IEX et News Benzinga, sans carte bancaire ni pièce d'identité.</p>
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_alpaca_1')"><input type="checkbox" id="chk_alpaca_1"><span>Créer un compte sur <strong>app.alpaca.markets/signup</strong> et valider mon email.</span></li>
-          <li onclick="toggleCheck(this, 'chk_alpaca_2')"><input type="checkbox" id="chk_alpaca_2"><span>Sélectionner <strong>Paper Trading</strong> en haut à gauche (bandeau jaune/orange — ignorer le compte Live).</span></li>
-          <li onclick="toggleCheck(this, 'chk_alpaca_3')"><input type="checkbox" id="chk_alpaca_3"><span>Cliquer sur <strong>API Keys → Generate New Key</strong> et sauvegarder la clé (<code>PK...</code>) et le Secret (affiché 1 seule fois).</span></li>
-        </ul>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="inpAlpacaKey">ALPACA_API_KEY_ID (préfixe PK...)</label>
-            <input type="text" id="inpAlpacaKey" placeholder="PK..." oninput="updateAll()">
-            <div class="field-hint" id="alpacaKeyHint">Vérification automatique Paper vs Live.</div>
-          </div>
-          <div class="field">
-            <label for="inpAlpacaSecret">ALPACA_API_SECRET_KEY</label>
-            <input type="password" id="inpAlpacaSecret" placeholder="Collez votre Secret Key Alpaca" oninput="updateAll()">
-            <div class="field-hint"><label style="display:inline;font-weight:500;cursor:pointer"><input type="checkbox" onchange="toggleSecret('inpAlpacaSecret', this.checked)"> Afficher</label></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 2: AI API KEY -->
-    <section class="gh-box" id="sec-ai">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 2</span> Choisir votre IA &amp; obtenir votre clé API</h2>
-      </div>
-      <div class="gh-box-body">
-        <p>Sélectionnez le fournisseur d'IA que vous souhaitez connecter (ou <strong>Sans IA</strong> pour un bot 100 % mathématique à 0 €) :</p>
-        <div class="ai-grid" id="aiGrid">
-          <div class="ai-card selected" data-provider="gemini" onclick="selectAi('gemini')">
-            <div class="ai-card-top"><span class="ai-card-name">⭐ Google Gemini</span><span class="pill pill-free">0 €</span></div>
-            <div class="ai-card-desc">Tier gratuit sans CB via Google AI Studio.</div>
-          </div>
-          <div class="ai-card" data-provider="groq" onclick="selectAi('groq')">
-            <div class="ai-card-top"><span class="ai-card-name">⚡ Groq (Llama 3.3)</span><span class="pill pill-free">0 €</span></div>
-            <div class="ai-card-desc">Ultra-rapide, gratuit, sans CB.</div>
-          </div>
-          <div class="ai-card" data-provider="mistral" onclick="selectAi('mistral')">
-            <div class="ai-card-top"><span class="ai-card-name">🇫🇷 Mistral AI</span><span class="pill pill-free">0 €</span></div>
-            <div class="ai-card-desc">Français, plan gratuit Experiment disponible.</div>
-          </div>
-          <div class="ai-card" data-provider="openai" onclick="selectAi('openai')">
-            <div class="ai-card-top"><span class="ai-card-name">🟢 OpenAI (GPT)</span><span class="pill pill-paid">~2-4 €</span></div>
-            <div class="ai-card-desc">API gpt-4.1-mini (crédit prépayé 5 $).</div>
-          </div>
-          <div class="ai-card" data-provider="anthropic" onclick="selectAi('anthropic')">
-            <div class="ai-card-top"><span class="ai-card-name">🟠 Anthropic Claude</span><span class="pill pill-paid">~3-8 €</span></div>
-            <div class="ai-card-desc">API Claude Sonnet / Haiku (crédit prépayé 5 $).</div>
-          </div>
-          <div class="ai-card" data-provider="openrouter" onclick="selectAi('openrouter')">
-            <div class="ai-card-top"><span class="ai-card-name">🌐 OpenRouter</span><span class="pill pill-free">0-1 €</span></div>
-            <div class="ai-card-desc">Multi-modèles (DeepSeek, Gemini, Qwen…).</div>
-          </div>
-          <div class="ai-card" data-provider="openai_compatible" onclick="selectAi('openai_compatible')">
-            <div class="ai-card-top"><span class="ai-card-name">🧩 DeepSeek / Custom</span><span class="pill pill-paid">~1 €</span></div>
-            <div class="ai-card-desc">Toute API compatible OpenAI (URL perso).</div>
-          </div>
-          <div class="ai-card" data-provider="none" onclick="selectAi('none')">
-            <div class="ai-card-top"><span class="ai-card-name">🧮 Sans IA (Quant)</span><span class="pill pill-free">0 €</span></div>
-            <div class="ai-card-desc">100 % mathématique, aucune clé requise.</div>
-          </div>
-        </div>
-        <div class="ai-detail-box" id="aiDetailBox"></div>
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_ai_1')"><input type="checkbox" id="chk_ai_1"><span>J'ai choisi mon fournisseur d'IA (ou le mode sans IA) et récupéré ma clé API.</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- STEP 3: DISCORD & FINNHUB -->
-    <section class="gh-box" id="sec-discord">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 3</span> Serveur Discord (Alertes &amp; PNG HD) + Finnhub</h2>
-        <div class="btn-row" style="margin:0">
-          <a class="btn btn-primary btn-sm" href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord ↗</a>
-          <a class="btn btn-sm" href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub (optionnel) ↗</a>
-        </div>
-      </div>
-      <div class="gh-box-body">
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_disc_1')"><input type="checkbox" id="chk_disc_1"><span>Créer un serveur Discord privé (<code>+</code> → <em>Créer le mien → Pour mes amis et moi</em>) et un salon <code>#mon-bot</code>.</span></li>
-          <li onclick="toggleCheck(this, 'chk_disc_2')"><input type="checkbox" id="chk_disc_2"><span>⚙️ du salon → <strong>Intégrations → Webhooks → Nouveau Webhook → Copier l'URL</strong>.</span></li>
-          <li onclick="toggleCheck(this, 'chk_disc_3')"><input type="checkbox" id="chk_disc_3"><span><em>(Optionnel)</em> Créer une clé gratuite sur <strong>finnhub.io/register</strong> pour le calendrier Earnings 14j.</span></li>
-        </ul>
-        <div class="form-grid">
-          <div class="field">
-            <label for="inpDiscord">DISCORD_WEBHOOK_URL</label>
-            <input type="text" id="inpDiscord" placeholder="https://discord.com/api/webhooks/..." oninput="updateAll()">
-            <div class="field-hint" id="discordHint">Reçoit les alertes d'ordres et les graphiques PNG HD chaque soir.</div>
-          </div>
-          <div class="field">
-            <label for="inpFinnhub">FINNHUB_API_KEY (optionnel)</label>
-            <input type="text" id="inpFinnhub" placeholder="Laissez vide si non utilisé" oninput="updateAll()">
-            <div class="field-hint">Ajoute le calendrier Earnings 14j et les surprises EPS.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 4: STRATEGY WORKSHOP -->
-    <section class="gh-box" id="sec-strategy">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 4</span> Atelier Stratégie — Générer votre prompt sur-mesure</h2>
-      </div>
-      <div class="gh-box-body">
-        <p>Personnalisez vos préférences ci-dessous (aucune stratégie n'est imposée), copiez le prompt et collez-le dans votre IA (ou directement dans Antigravity / Claude Code / Cursor) pour générer <code>strategy/my_strategy.mjs</code> et <code>backtest/my_strategy_backtest.py</code>.</p>
-        <div class="form-grid">
-          <div class="field"><label for="stAuthor">Prénom / pseudo</label><input type="text" id="stAuthor" value="Mon Prénom" oninput="updatePrompt()"></div>
-          <div class="field"><label for="stBotName">Nom de votre bot</label><input type="text" id="stBotName" value="Mon Bot Perso" oninput="updatePrompt()"></div>
-          <div class="field">
-            <label for="stHorizon">Horizon / rythme souhaité</label>
-            <select id="stHorizon" onchange="updatePrompt()">
-              <option value="À définir ensemble avec l'IA">Je ne sais pas encore — aide-moi à choisir</option>
-              <option value="Swing court terme (quelques jours à 2 semaines)">Swing court terme (quelques jours à 2 sem.)</option>
-              <option value="Moyen terme / Hebdomadaire (plusieurs semaines)">Moyen terme / Rééquilibrage hebdo</option>
-              <option value="Long terme / Mensuel (faible rotation)">Long terme / Mensuel (peu d'ordres)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="stRisk">Tolérance au risque (Kill Switch HALT)</label>
-            <select id="stRisk" onchange="updatePrompt()">
-              <option value="Prudent (perte jour max -2%, drawdown max -10%)">Prudent (jour -2 %, drawdown -10 %)</option>
-              <option value="Modéré (perte jour max -3%, drawdown max -15%)" selected>Modéré (jour -3 %, drawdown -15 %)</option>
-              <option value="Offensif (perte jour max -4%, drawdown max -20%)">Offensif (jour -4 %, drawdown -20 %)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="stMode">Utilisation de l'IA en séance</label>
-            <select id="stMode" onchange="updatePrompt()">
-              <option value="Hybride : filtres quantitatifs + validation par mon API IA (ctx.ai)">Hybride : quant + validation IA en séance</option>
-              <option value="100 % mathématique déterministe (0 appel IA en séance, coût 0 €)">100 % mathématique (0 appel IA en séance)</option>
-              <option value="À discuter avec l'IA selon ma stratégie">Je laisse l'IA me conseiller</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="stUniverse">Univers d'actifs</label>
-            <select id="stUniverse" onchange="updatePrompt()">
-              <option value="Univers dynamique mensuel de 72 grandes capitalisations US inclus">Univers dynamique 72 actions US (inclus)</option>
-              <option value="ETFs macro uniquement (SPY, QQQ, IWM, TLT, GLD, SMH...)">ETFs macro uniquement (SPY, QQQ, GLD, TLT…)</option>
-              <option value="Liste personnalisée d'actions / ETFs que nous définirons ensemble">Liste personnalisée de tickers US</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Sources de données à explorer :</label>
-          <div class="chip-row" id="sourceChips">
-            <span class="chip on" onclick="toggleChip(this)">📈 Indicateurs techniques</span>
-            <span class="chip on" onclick="toggleChip(this)">🌍 Macro &amp; Breadth</span>
-            <span class="chip on" onclick="toggleChip(this)">🏛️ Bilans SEC EDGAR</span>
-            <span class="chip on" onclick="toggleChip(this)">📅 Earnings Finnhub</span>
-            <span class="chip" onclick="toggleChip(this)">📰 News Benzinga 36h</span>
-          </div>
-        </div>
-        <div class="field" style="margin-top:10px">
-          <label for="stNotes">Idées ou contraintes personnelles (optionnel)</label>
-          <textarea id="stNotes" rows="2" placeholder="Ex : limiter le nombre de trades par semaine, éviter certains secteurs, privilégier la rentabilité..." oninput="updatePrompt()"></textarea>
-        </div>
-
-        <h3>📋 Prompt prêt à copier</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('generatedPrompt', this)">Copy</button>
-          <pre id="generatedPrompt"></pre>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="copyById('generatedPrompt')">📋 Copier mon Prompt</button>
-          <a class="btn btn-sm" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
-          <a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
-          <a class="btn btn-sm" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
-          <a class="btn btn-sm" href="https://chat.mistral.ai" target="_blank" rel="noopener">Le Chat (Mistral) ↗</a>
-        </div>
-
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_strat_1')"><input type="checkbox" id="chk_strat_1"><span>J'ai conçu ma stratégie (ou je démarre en mode observation le temps de valider l'infrastructure).</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- STEP 5: .ENV & CLOUD RUN -->
-    <section class="gh-box" id="sec-deploy">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 5</span> Générateur <code>.env</code> &amp; Déploiement Google Cloud Run (0 €)</h2>
-        <a class="btn btn-primary btn-sm" href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console ↗</a>
-      </div>
-      <div class="gh-box-body">
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_gcp_1')"><input type="checkbox" id="chk_gcp_1"><span>Créer un projet sur <strong>console.cloud.google.com</strong> et noter son <strong>ID de projet</strong> exact.</span></li>
-          <li onclick="toggleCheck(this, 'chk_gcp_2')"><input type="checkbox" id="chk_gcp_2"><span>Activer la facturation + créer une <strong>alerte budget à 1 €</strong> dans <em>Facturation → Budgets et alertes</em>.</span></li>
-          <li onclick="toggleCheck(this, 'chk_gcp_3')"><input type="checkbox" id="chk_gcp_3"><span>Ouvrir <strong>Cloud Shell</strong> (icône <code>&gt;_</code> en haut à droite) — rien à installer sur votre PC.</span></li>
-        </ul>
-
-        <div class="form-grid">
-          <div class="field"><label for="inpGcpProject">GCP_PROJECT_ID</label><input type="text" id="inpGcpProject" placeholder="ex: petitgateau-trading-428109" oninput="updateAll()"></div>
-          <div class="field">
-            <label for="inpGcpRegion">Région Cloud Run</label>
-            <select id="inpGcpRegion" onchange="updateAll()">
-              <option value="europe-west1" selected>europe-west1 (Belgique — recommandé)</option>
-              <option value="europe-west9">europe-west9 (Paris)</option>
-              <option value="us-central1">us-central1 (USA)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="inpResetCode">KILL_SWITCH_RESET_CODE</label>
-            <div style="display:flex;gap:6px">
-              <input type="text" id="inpResetCode" placeholder="Code secret déblocage" oninput="updateAll()">
-              <button class="btn btn-sm" type="button" onclick="genResetCode()">🎲</button>
-            </div>
-          </div>
-          <div class="field"><label for="inpSecEmail">Email / pseudo SEC EDGAR</label><input type="text" id="inpSecEmail" placeholder="mon-pseudo@example.com" oninput="updateAll()"></div>
-        </div>
-
-        <h3>📄 Fichier <code>.env</code> généré localement</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('envPreview', this)">Copy</button>
-          <pre id="envPreview"></pre>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="downloadEnv()">⬇️ Télécharger .env</button>
-          <button class="btn" onclick="copyById('envPreview')">📋 Copier .env</button>
-        </div>
-
-        <h3>🚀 Déploiement en 1 commande (Google Cloud Shell)</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('cmdDeploy', this)">Copy</button>
-          <pre id="cmdDeploy"></pre>
-        </div>
-
-        <h3>🧪 Tester immédiatement vos 2 jobs Cloud Run</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('cmdTest', this)">Copy</button>
-          <pre id="cmdTest"></pre>
-        </div>
-
-        <ul class="task-list">
-          <li onclick="toggleCheck(this, 'chk_gcp_4')"><input type="checkbox" id="chk_gcp_4"><span>J'ai exécuté <code>./scripts/deploy_gcp.sh</code> et reçu mon premier graphique PNG dans Discord !</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- STEP 6: BACKTEST & SECURITY -->
-    <section class="gh-box" id="sec-backtest">
-      <div class="gh-box-header">
-        <h2 class="gh-box-title"><span class="step-tag">ÉTAPE 6</span> Backtest 5 ans ML4T, Kill Switch &amp; Sécurité</h2>
-      </div>
-      <div class="gh-box-body">
-        <h3>1. Simuler votre stratégie sur 5 ans (Python 3 pur, 0 dépendance)</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('cmdBacktest', this)">Copy</button>
-          <pre id="cmdBacktest">python3 backtest/my_strategy_backtest.py</pre>
-        </div>
-
-        <h3>2. Niveaux automatiques du Kill Switch</h3>
-        <table>
-          <thead><tr><th>Niveau</th><th>Déclencheur par défaut</th><th>Action automatique</th></tr></thead>
-          <tbody>
-            <tr><td><strong style="color:var(--success-fg)">GREEN</strong></td><td>Normal</td><td>Exécution normale (100 %)</td></tr>
-            <tr><td><strong style="color:var(--attention-fg)">YELLOW</strong></td><td>Drawdown HWM ≤ <code>-10 %</code></td><td>Taille des nouveaux achats réduite à <strong>75 %</strong></td></tr>
-            <tr><td><strong style="color:var(--danger-fg)">HALT</strong></td><td>Perte jour ≤ <code>-3 %</code> ou Drawdown ≤ <code>-15 %</code></td><td><strong>Bloque tout nouvel achat</strong> + alerte rouge Discord</td></tr>
-          </tbody>
-        </table>
-
-        <h3>3. Commandes de maintenance &amp; déverrouillage</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyById('cmdMaint', this)">Copy</button>
-          <pre id="cmdMaint"></pre>
-        </div>
-
-        <div class="gh-alert gh-alert-caution">
-          <span class="gh-alert-title">🔒 Les 4 règles d'or de sécurité</span>
-          1) Ne commitez JAMAIS <code>.env</code> sur GitHub (vérifiez toujours <code>git status</code>). ·
-          2) Ne collez jamais vos clés API dans un chat IA ou Discord. ·
-          3) Conservez votre alerte budget à 1 € sur Google Cloud (et un plafond si API IA payante). ·
-          4) Observez votre stratégie plusieurs mois en Paper Trading avant d'envisager l'argent réel.
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- RIGHT GITHUB "ABOUT" SIDEBAR -->
-  <aside class="gh-sidebar">
-    <div class="side-block">
-      <h2 class="side-title">About</h2>
-      <p class="side-text">Kit clé en main open-source pour concevoir, backtester sur 5 ans et déployer gratuitement votre propre bot de trading quantitatif &amp; IA sur Alpaca Paper et Google Cloud Run.</p>
-      <div class="topic-row">
-        <span class="topic-pill">alpaca-paper</span>
-        <span class="topic-pill">cloud-run</span>
-        <span class="topic-pill">multi-ai</span>
-        <span class="topic-pill">backtest-ml4t</span>
-        <span class="topic-pill">cash-only</span>
-      </div>
-      <div class="stat-line"><span>Coût hébergement</span><strong style="color:var(--success-fg)">0 € / mois</strong></div>
-      <div class="stat-line"><span>Capital virtuel</span><strong>100 000 $ Paper</strong></div>
-      <div class="stat-line"><span>Levier / Short</span><strong>1.00x / Interdit</strong></div>
-      <div class="stat-line"><span>Stratégie incluse</span><strong>Aucune (à créer)</strong></div>
+<main class="container">
+  <!-- HERO -->
+  <section class="hero" id="sec-overview">
+    <span class="eyebrow">Kit Clé en Main • 100 % Local &amp; Privé</span>
+    <h1>Votre bot de trading IA. Pensé par vous, prêt en 30 minutes.</h1>
+    <p>Créez vos accès gratuits, hébergez votre propre dépôt privé, concevez votre stratégie avec l'IA de votre choix, backtestez-la sur 5 ans et déployez-la gratuitement sur Google Cloud Run.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#sec-github">Commencer l'Étape 0</a>
+      <a class="btn btn-secondary" href="#sec-strategy">Aller à l'Atelier Stratégie</a>
     </div>
 
-    <div class="side-block">
-      <h2 class="side-title">🔒 Confidentialité prouvée</h2>
-      <p class="side-text" style="margin-bottom:0">En-tête <code>Content-Security-Policy: connect-src 'none'</code> active : votre navigateur interdit techniquement toute sortie réseau depuis cette page. Vos clés ne quittent jamais votre PC.</p>
+    <div class="bento-4">
+      <div class="bento-card"><div class="bento-val">0 € / mois</div><div class="bento-lbl">Hébergement Always Free GCP</div></div>
+      <div class="bento-card"><div class="bento-val">100 000 $</div><div class="bento-lbl">Argent virtuel Paper Alpaca</div></div>
+      <div class="bento-card"><div class="bento-val">100 % Cash</div><div class="bento-lbl">0 % levier • 0 % Short</div></div>
+      <div class="bento-card"><div class="bento-val">Feuille blanche</div><div class="bento-lbl">Aucune stratégie imposée</div></div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW RESOURCES -->
+  <section class="card">
+    <div class="notice notice-ok" style="margin-top:0">
+      <strong>🔒 Zéro télémétrie, 100 % privé :</strong> Cette page applique une politique navigateur stricte (<code>connect-src 'none'</code>). Aucune clé API, aucune note et aucune stratégie saisie ici ne quitte jamais votre ordinateur.
+    </div>
+    <div class="notice notice-warn">
+      <strong>⚠️ Mode Paper Trading :</strong> Ce projet est éducatif et expérimental. Par défaut, <code>strategy/my_strategy.mjs</code> est en mode observation (0 ordre) jusqu'à ce que vous écriviez vos propres règles. Ceci ne constitue pas un conseil en investissement financier.
     </div>
 
-    <div class="side-block">
-      <h2 class="side-title">Accès directs</h2>
-      <a class="quick-link" href="https://github.com/new" target="_blank" rel="noopener"><span>🐙 GitHub (dépôt privé)</span><span>↗</span></a>
-      <a class="quick-link" href="https://app.alpaca.markets/signup" target="_blank" rel="noopener"><span>🦙 Alpaca Paper Signup</span><span>↗</span></a>
-      <a class="quick-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><span>⭐ Google AI Studio (Gemini)</span><span>↗</span></a>
-      <a class="quick-link" href="https://console.groq.com/keys" target="_blank" rel="noopener"><span>⚡ Groq Console</span><span>↗</span></a>
-      <a class="quick-link" href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener"><span>🇫🇷 Mistral Console</span><span>↗</span></a>
-      <a class="quick-link" href="https://discord.com/app" target="_blank" rel="noopener"><span>💬 Discord</span><span>↗</span></a>
-      <a class="quick-link" href="https://console.cloud.google.com" target="_blank" rel="noopener"><span>☁️ Google Cloud Console</span><span>↗</span></a>
+    <h3>Toutes les ressources incluses dans votre kit</h3>
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" onclick="openTab(event, 'tab-data')">Données &amp; Indicateurs</button>
+      <button class="seg-btn" onclick="openTab(event, 'tab-fund')">Bilans, Earnings &amp; News</button>
+      <button class="seg-btn" onclick="openTab(event, 'tab-backtest')">Backtest 5 ans &amp; ML4T</button>
+      <button class="seg-btn" onclick="openTab(event, 'tab-guards')">Sécurité &amp; Discord HD</button>
     </div>
-  </aside>
-</div>
+    <div class="seg-panel active" id="tab-data">
+      <ul>
+        <li><strong>Alpaca SIP + IEX :</strong> ~270 séances journalières ajustées splits + prix temps réel IEX + horloge officielle NYSE/NASDAQ.</li>
+        <li><strong>Univers dynamique mensuel (72 actions US) :</strong> grandes capitalisations liquides S&amp;P 100 / Nasdaq 100 (≥ 15 $, ≥ 150 M$/j) — ou votre propre liste personnalisée.</li>
+        <li><strong>8 Baromètres Macro :</strong> <code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>VIXY</code>, <code>TLT</code>, <code>HYG</code>, <code>SMH</code>, <code>GLD</code> + Breadth SMA50 / SMA200.</li>
+        <li><strong>30+ Indicateurs précalculés (<code>cloudrun/indicators.mjs</code>) :</strong> SMA 20/50/200, EMA 9/21, RSI 2/14, ATR 14, Volatilité 21/63j, Momentum, RS Rating (1–99), Beta/Alpha 60j, Donchian, OBV.</li>
+      </ul>
+    </div>
+    <div class="seg-panel" id="tab-fund">
+      <ul>
+        <li><strong>SEC EDGAR XBRL (gratuit, sans clé) :</strong> bilans officiels 10-K / 10-Q en cache GCS (croissance CA YoY, EPS YoY, marge opérationnelle, FCF, dette).</li>
+        <li><strong>Alpaca News / Benzinga :</strong> actualités 36h automatiquement nettoyées contre la prompt-injection.</li>
+        <li><strong>Finnhub Free (optionnel) :</strong> calendrier Earnings 14j (<code>imminent_48h</code>), surprises EPS et consensus analystes.</li>
+      </ul>
+    </div>
+    <div class="seg-panel" id="tab-backtest">
+      <ul>
+        <li><strong>Simulateur Python 3 pur (<code>backtest/engine.py</code>, 0 dépendance) :</strong> télécharge 5+ ans d'historique Alpaca SIP avec vos clés Paper, sans biais d'anticipation (clôture J → ouverture J+1, frais 16 bps A/R, stops intraday).</li>
+        <li><strong>Diagnostics ML4T (<code>backtest/ml4t_diagnostics.py</code>) :</strong> CAGR, Sharpe, Sortino, Calmar, MaxDD, VaR/CVaR 95 %, Alpha/Beta vs SPY &amp; QQQ, régimes de volatilité, <strong>PSR</strong>, <strong>Deflated Sharpe (DSR)</strong> et <strong>CSCV / PBO</strong>.</li>
+      </ul>
+    </div>
+    <div class="seg-panel" id="tab-guards">
+      <ul>
+        <li><strong>Verrous non contournables :</strong> 100 % Cash-Only (levier max 1.0x, 0 % marge, 0 % Short), ordres d'achat Limit (+0,30 %), anti-doublons sur ordres ouverts.</li>
+        <li><strong>Data Guard &amp; Kill Switch :</strong> stoppe le cycle si données périmées ; bloque tout nouvel achat (<code>HALT</code>) si perte jour ≤ <code>-3 %</code> ou drawdown ≤ <code>-15 %</code>.</li>
+        <li><strong>Discord HD :</strong> alertes temps réel + graphique PNG haute définition chaque soir à 22h15 (Paris) face au S&amp;P 500 et au Nasdaq 100.</li>
+      </ul>
+    </div>
+  </section>
 
-<div class="toast" id="toast">Copié !</div>
+  <!-- ÉTAPE 0 : GITHUB PRIVÉ & IDE IA -->
+  <section class="card" id="sec-github">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 0 · 5 min</div>
+        <h2>Créer votre dépôt GitHub privé &amp; choisir votre outil IA</h2>
+      </div>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary btn-sm" href="https://github.com/new" target="_blank" rel="noopener">Nouveau dépôt privé ↗</a>
+        <a class="btn btn-sm" href="https://github.com/signup" target="_blank" rel="noopener">Créer un compte ↗</a>
+      </div>
+    </div>
+    <p class="lead">Copiez ce kit dans votre propre dépôt GitHub privé pour faire évoluer votre stratégie en totale autonomie et en toute confidentialité.</p>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_gh_1')"><input type="checkbox" id="chk_gh_1"><span>Créer un nouveau dépôt sur <strong>github.com/new</strong> en cochant bien <strong>Private 🔒</strong> (ne rien cocher pour README ni .gitignore).</span></li>
+      <li onclick="toggleCheck(this, 'chk_gh_2')"><input type="checkbox" id="chk_gh_2"><span>Cloner le kit et le pousser sur <strong>mon dépôt privé</strong> avec les commandes ci-dessous.</span></li>
+      <li onclick="toggleCheck(this, 'chk_gh_3')"><input type="checkbox" id="chk_gh_3"><span>Ouvrir mon dossier local dans l'assistant IA de code de mon choix (ou dans l'éditeur Google Cloud Shell).</span></li>
+    </ul>
+
+    <div class="form-grid">
+      <div class="field"><label for="inpGhUser">Votre pseudo GitHub</label><input type="text" id="inpGhUser" placeholder="ex : mon-pseudo" oninput="updateAll()"></div>
+      <div class="field"><label for="inpGhRepo">Nom de votre dépôt privé</label><input type="text" id="inpGhRepo" value="mon-bot-trading-ia" oninput="updateAll()"></div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Terminal — Initialiser votre dépôt privé</span></div>
+        <button class="copy-btn" onclick="copyById('cmdGithub', this)">Copier</button>
+      </div>
+      <pre id="cmdGithub"></pre>
+    </div>
+
+    <h3>Quel outil choisir pour coder avec votre IA ?</h3>
+    <p class="lead" style="font-size:14px"><strong>Antigravity</strong> est idéal si vous utilisez Gemini, mais vous êtes libre de choisir l'outil adapté à votre IA préférée :</p>
+    <table>
+      <thead><tr><th>Votre IA</th><th>Outil recommandé</th><th>Points forts</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Google Gemini</strong></td><td><strong>Antigravity</strong> <em>(ou Gemini CLI)</em></td><td>Agent complet : édite <code>my_strategy.mjs</code>, lance backtests &amp; tests, gère Git</td></tr>
+        <tr><td><strong>Anthropic Claude</strong></td><td><strong>Claude Code</strong> <em>(ou Cursor)</em></td><td>Excellent sur le raisonnement financier, l'architecture et la revue de code</td></tr>
+        <tr><td><strong>OpenAI (ChatGPT)</strong></td><td><strong>OpenAI Codex</strong> / VS Code Copilot</td><td>Intégration directe avec votre compte OpenAI / GitHub</td></tr>
+        <tr><td><strong>Mistral / DeepSeek / Multi-IA</strong></td><td><strong>Cursor</strong>, <strong>Windsurf</strong> ou VS Code + Cline</td><td>Permet de brancher n'importe quelle clé API (Mistral, DeepSeek, Groq…)</td></tr>
+        <tr><td><strong>Sans installation</strong></td><td><strong>Chat Web IA + Cloud Shell</strong></td><td>100 % dans le navigateur : copiez votre code directement dans Cloud Shell</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ÉTAPE 1 : ALPACA -->
+  <section class="card" id="sec-alpaca">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 1 · 5 min</div>
+        <h2>Créer son compte Alpaca Paper Trading</h2>
+      </div>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary btn-sm" href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">Créer mon compte ↗</a>
+        <a class="btn btn-sm" href="https://app.alpaca.markets/paper/dashboard/overview" target="_blank" rel="noopener">Dashboard Paper ↗</a>
+      </div>
+    </div>
+    <p class="lead">Compte gratuit de <strong>100 000 $ virtuels</strong> avec flux boursiers US (SIP/IEX) et actualités Benzinga, sans carte bancaire ni pièce d'identité.</p>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_alpaca_1')"><input type="checkbox" id="chk_alpaca_1"><span>Créer un compte sur <strong>app.alpaca.markets/signup</strong> et confirmer mon adresse email.</span></li>
+      <li onclick="toggleCheck(this, 'chk_alpaca_2')"><input type="checkbox" id="chk_alpaca_2"><span>Sélectionner <strong>Paper Trading</strong> en haut à gauche (bandeau jaune/orange — ignorer le compte Live).</span></li>
+      <li onclick="toggleCheck(this, 'chk_alpaca_3')"><input type="checkbox" id="chk_alpaca_3"><span>Cliquer sur <strong>API Keys → Generate New Key</strong> et copier la clé (<code>PK...</code>) et le Secret (affiché une seule fois).</span></li>
+    </ul>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="inpAlpacaKey">ALPACA_API_KEY_ID (commence par PK...)</label>
+        <input type="text" id="inpAlpacaKey" placeholder="PK..." oninput="updateAll()">
+        <div class="hint" id="alpacaKeyHint">Vérification automatique Paper vs Live.</div>
+      </div>
+      <div class="field">
+        <label for="inpAlpacaSecret">ALPACA_API_SECRET_KEY</label>
+        <input type="password" id="inpAlpacaSecret" placeholder="Collez votre Secret Key Alpaca" oninput="updateAll()">
+        <div class="hint"><label style="display:inline;font-weight:500;cursor:pointer"><input type="checkbox" onchange="toggleSecret('inpAlpacaSecret', this.checked)"> Afficher</label></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 2 : CLÉ API IA -->
+  <section class="card" id="sec-ai">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 2 · 5 min</div>
+        <h2>Choisir votre IA &amp; obtenir votre clé API</h2>
+      </div>
+    </div>
+    <p class="lead">Sélectionnez un fournisseur ci-dessous pour afficher le pas-à-pas exact — ou choisissez <strong>Sans IA</strong> pour une stratégie 100 % mathématique à 0 €.</p>
+
+    <div class="ai-grid" id="aiGrid">
+      <div class="ai-card selected" data-provider="gemini" onclick="selectAi('gemini')"><div class="ai-top"><span class="ai-name">⭐ Google Gemini</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Recommandé. Tier gratuit sans CB via AI Studio.</div></div>
+      <div class="ai-card" data-provider="groq" onclick="selectAi('groq')"><div class="ai-top"><span class="ai-name">⚡ Groq (Llama 3.3)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Ultra-rapide, gratuit et sans CB.</div></div>
+      <div class="ai-card" data-provider="mistral" onclick="selectAi('mistral')"><div class="ai-top"><span class="ai-name">🇫🇷 Mistral AI</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">IA française, plan gratuit Experiment.</div></div>
+      <div class="ai-card" data-provider="openai" onclick="selectAi('openai')"><div class="ai-top"><span class="ai-name">🟢 OpenAI (GPT)</span><span class="badge badge-paid">~2-4 €</span></div><div class="ai-desc">API gpt-4.1-mini (crédit prépayé 5 $).</div></div>
+      <div class="ai-card" data-provider="anthropic" onclick="selectAi('anthropic')"><div class="ai-top"><span class="ai-name">🟠 Anthropic Claude</span><span class="badge badge-paid">~3-8 €</span></div><div class="ai-desc">API Claude Sonnet / Haiku (crédit 5 $).</div></div>
+      <div class="ai-card" data-provider="openrouter" onclick="selectAi('openrouter')"><div class="ai-top"><span class="ai-name">🌐 OpenRouter</span><span class="badge badge-free">0-1 €</span></div><div class="ai-desc">Multi-modèles (DeepSeek, Gemini, Qwen…).</div></div>
+      <div class="ai-card" data-provider="openai_compatible" onclick="selectAi('openai_compatible')"><div class="ai-top"><span class="ai-name">🧩 DeepSeek / Custom</span><span class="badge badge-paid">~1 €</span></div><div class="ai-desc">Toute API compatible OpenAI.</div></div>
+      <div class="ai-card" data-provider="none" onclick="selectAi('none')"><div class="ai-top"><span class="ai-name">🧮 Sans IA (Quant)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">100 % mathématique, aucune clé requise.</div></div>
+    </div>
+    <div class="ai-detail" id="aiDetailBox"></div>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_ai_1')"><input type="checkbox" id="chk_ai_1"><span>J'ai choisi mon fournisseur d'IA (ou le mode sans IA) et récupéré ma clé API.</span></li>
+    </ul>
+  </section>
+
+  <!-- ÉTAPE 3 : DISCORD & FINNHUB -->
+  <section class="card" id="sec-discord">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 3 · 4 min</div>
+        <h2>Configurer Discord &amp; Finnhub</h2>
+      </div>
+      <div class="btn-row" style="margin:0">
+        <a class="btn btn-primary btn-sm" href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord ↗</a>
+        <a class="btn btn-sm" href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub gratuit ↗</a>
+      </div>
+    </div>
+    <p class="lead">Recevez les alertes d'ordres en temps réel et un graphique PNG haute définition chaque soir à 22h15 directement sur votre téléphone.</p>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_disc_1')"><input type="checkbox" id="chk_disc_1"><span>Créer un serveur Discord privé (<code>+</code> → <em>Créer le mien → Pour mes amis et moi</em>) et un salon <code>#mon-bot</code>.</span></li>
+      <li onclick="toggleCheck(this, 'chk_disc_2')"><input type="checkbox" id="chk_disc_2"><span>⚙️ du salon → <strong>Intégrations → Webhooks → Nouveau Webhook → Copier l'URL</strong>.</span></li>
+      <li onclick="toggleCheck(this, 'chk_disc_3')"><input type="checkbox" id="chk_disc_3"><span><em>(Optionnel)</em> Créer une clé gratuite sur <strong>finnhub.io/register</strong> pour le calendrier Earnings 14j.</span></li>
+    </ul>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="inpDiscord">DISCORD_WEBHOOK_URL</label>
+        <input type="text" id="inpDiscord" placeholder="https://discord.com/api/webhooks/..." oninput="updateAll()">
+        <div class="hint" id="discordHint">Pour recevoir vos alertes et rapports quotidiens PNG HD.</div>
+      </div>
+      <div class="field">
+        <label for="inpFinnhub">FINNHUB_API_KEY (optionnel)</label>
+        <input type="text" id="inpFinnhub" placeholder="Laissez vide si non utilisé" oninput="updateAll()">
+        <div class="hint">Calendrier Earnings 14j, surprises EPS et consensus analystes.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 4 : ATELIER STRATÉGIE -->
+  <section class="card" id="sec-strategy">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 4 · 10 min</div>
+        <h2>Atelier Stratégie — Concevoir la vôtre avec votre IA</h2>
+      </div>
+    </div>
+    <p class="lead">Indiquez simplement vos envies ci-dessous, puis copiez votre prompt personnalisé et collez-le dans votre IA (ou dans Antigravity / Claude Code / Cursor). Elle générera <code>strategy/my_strategy.mjs</code> et <code>backtest/my_strategy_backtest.py</code>.</p>
+
+    <div class="form-grid">
+      <div class="field"><label for="stAuthor">Votre prénom / pseudo</label><input type="text" id="stAuthor" value="Mon Prénom" oninput="updatePrompt()"></div>
+      <div class="field"><label for="stBotName">Nom de votre bot</label><input type="text" id="stBotName" value="Mon Bot Perso" oninput="updatePrompt()"></div>
+      <div class="field">
+        <label for="stHorizon">Horizon souhaité</label>
+        <select id="stHorizon" onchange="updatePrompt()">
+          <option value="À définir ensemble avec l'IA">Je ne sais pas encore — aide-moi à choisir</option>
+          <option value="Swing court terme (quelques jours à 2 semaines)">Swing court terme (quelques jours à 2 sem.)</option>
+          <option value="Moyen terme / Hebdomadaire (plusieurs semaines)">Moyen terme / Rééquilibrage hebdo</option>
+          <option value="Long terme / Mensuel (faible rotation)">Long terme / Mensuel (peu d'ordres)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stRisk">Tolérance au risque (Kill Switch)</label>
+        <select id="stRisk" onchange="updatePrompt()">
+          <option value="Prudent (perte jour max -2%, drawdown max -10%)">Prudent (jour -2 %, drawdown -10 %)</option>
+          <option value="Modéré (perte jour max -3%, drawdown max -15%)" selected>Modéré (jour -3 %, drawdown -15 %)</option>
+          <option value="Offensif (perte jour max -4%, drawdown max -20%)">Offensif (jour -4 %, drawdown -20 %)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stMode">IA en séance</label>
+        <select id="stMode" onchange="updatePrompt()">
+          <option value="Hybride : filtres quantitatifs + validation par mon API IA (ctx.ai)">Hybride : quant + validation IA en séance</option>
+          <option value="100 % mathématique déterministe (0 appel IA en séance, coût 0 €)">100 % mathématique (0 appel IA)</option>
+          <option value="À discuter avec l'IA selon ma stratégie">Je laisse l'IA me conseiller</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stUniverse">Univers d'actifs</label>
+        <select id="stUniverse" onchange="updatePrompt()">
+          <option value="Univers dynamique mensuel de 72 grandes capitalisations US inclus">Univers dynamique 72 actions US</option>
+          <option value="ETFs macro uniquement (SPY, QQQ, IWM, TLT, GLD, SMH...)">ETFs macro uniquement (SPY, QQQ, GLD…)</option>
+          <option value="Liste personnalisée d'actions / ETFs que nous définirons ensemble">Liste personnalisée de tickers US</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Sources de données à explorer</label>
+      <div class="chip-row" id="sourceChips">
+        <span class="chip on" onclick="toggleChip(this)">Indicateurs techniques</span>
+        <span class="chip on" onclick="toggleChip(this)">Macro &amp; Breadth</span>
+        <span class="chip on" onclick="toggleChip(this)">Bilans SEC EDGAR</span>
+        <span class="chip on" onclick="toggleChip(this)">Earnings Finnhub</span>
+        <span class="chip" onclick="toggleChip(this)">News Benzinga 36h</span>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="stNotes">Idées ou contraintes personnelles (optionnel)</label>
+      <textarea id="stNotes" rows="2" placeholder="Ex : limiter le nombre d'ordres par semaine, privilégier les entreprises rentables..." oninput="updatePrompt()"></textarea>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Votre Prompt Stratégie personnalisé</span></div>
+        <button class="copy-btn" onclick="copyById('generatedPrompt', this)">Copier</button>
+      </div>
+      <pre id="generatedPrompt"></pre>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="copyById('generatedPrompt')">Copier mon Prompt</button>
+      <a class="btn btn-sm" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
+      <a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
+      <a class="btn btn-sm" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
+      <a class="btn btn-sm" href="https://chat.mistral.ai" target="_blank" rel="noopener">Le Chat ↗</a>
+    </div>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_strat_1')"><input type="checkbox" id="chk_strat_1"><span>J'ai conçu ma stratégie (ou je démarre en mode observation le temps de valider l'infrastructure).</span></li>
+    </ul>
+  </section>
+
+  <!-- ÉTAPE 5 : .ENV & CLOUD RUN -->
+  <section class="card" id="sec-deploy">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 5 · 10 min</div>
+        <h2>Générer votre <code>.env</code> &amp; déployer sur Google Cloud Run</h2>
+      </div>
+      <a class="btn btn-primary btn-sm" href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console ↗</a>
+    </div>
+    <p class="lead">Tout se fait dans votre navigateur via Google Cloud Shell. Votre bot reste largement sous le quota gratuit permanent (<strong>0 €/mois</strong>).</p>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_gcp_1')"><input type="checkbox" id="chk_gcp_1"><span>Créer un nouveau projet sur <strong>console.cloud.google.com</strong> et noter son <strong>ID de projet</strong> exact.</span></li>
+      <li onclick="toggleCheck(this, 'chk_gcp_2')"><input type="checkbox" id="chk_gcp_2"><span>Activer la facturation + créer une <strong>alerte budget à 1 €</strong> dans <em>Facturation → Budgets et alertes</em>.</span></li>
+      <li onclick="toggleCheck(this, 'chk_gcp_3')"><input type="checkbox" id="chk_gcp_3"><span>Ouvrir <strong>Cloud Shell</strong> (icône <code>&gt;_</code> en haut à droite de la console) — rien à installer sur votre PC.</span></li>
+    </ul>
+
+    <div class="form-grid">
+      <div class="field"><label for="inpGcpProject">GCP_PROJECT_ID</label><input type="text" id="inpGcpProject" placeholder="ex : petitgateau-trading-428109" oninput="updateAll()"></div>
+      <div class="field">
+        <label for="inpGcpRegion">Région Cloud Run</label>
+        <select id="inpGcpRegion" onchange="updateAll()">
+          <option value="europe-west1" selected>europe-west1 (Belgique — recommandé)</option>
+          <option value="europe-west9">europe-west9 (Paris)</option>
+          <option value="us-central1">us-central1 (USA)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="inpResetCode">KILL_SWITCH_RESET_CODE</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="inpResetCode" placeholder="Code secret déblocage" oninput="updateAll()">
+          <button class="btn btn-sm" type="button" onclick="genResetCode()">Générer</button>
+        </div>
+      </div>
+      <div class="field"><label for="inpSecEmail">Email / pseudo pour SEC EDGAR</label><input type="text" id="inpSecEmail" placeholder="mon-pseudo@example.com" oninput="updateAll()"></div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">.env — généré localement dans votre navigateur</span></div>
+        <button class="copy-btn" onclick="copyById('envPreview', this)">Copier</button>
+      </div>
+      <pre id="envPreview"></pre>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="downloadEnv()">Télécharger le fichier .env</button>
+      <button class="btn" onclick="copyById('envPreview')">Copier dans le presse-papiers</button>
+    </div>
+
+    <h3>Commandes à exécuter dans Google Cloud Shell</h3>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Google Cloud Shell — Déploiement en 1 commande</span></div>
+        <button class="copy-btn" onclick="copyById('cmdDeploy', this)">Copier</button>
+      </div>
+      <pre id="cmdDeploy"></pre>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Tester vos 2 jobs déployés (DRY RUN + Rapport PNG Discord)</span></div>
+        <button class="copy-btn" onclick="copyById('cmdTest', this)">Copier</button>
+      </div>
+      <pre id="cmdTest"></pre>
+    </div>
+
+    <ul class="tasks">
+      <li onclick="toggleCheck(this, 'chk_gcp_4')"><input type="checkbox" id="chk_gcp_4"><span>J'ai exécuté <code>./scripts/deploy_gcp.sh</code> et reçu mon premier graphique PNG dans Discord !</span></li>
+    </ul>
+  </section>
+
+  <!-- ÉTAPE 6 : BACKTEST, KILL SWITCH & SÉCURITÉ -->
+  <section class="card" id="sec-backtest">
+    <div class="card-head">
+      <div>
+        <div class="step-kicker">Étape 6 · Référence</div>
+        <h2>Backtest 5 ans ML4T, Kill Switch &amp; Sécurité</h2>
+      </div>
+    </div>
+    <p class="lead">Avant de laisser votre stratégie tourner en continu, testez-la sur 5 ans d'historique réel avec zéro dépendance Python.</p>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Backtest 5 ans &amp; Diagnostics ML4T</span></div>
+        <button class="copy-btn" onclick="copyById('cmdBacktest', this)">Copier</button>
+      </div>
+      <pre id="cmdBacktest">python3 backtest/my_strategy_backtest.py</pre>
+    </div>
+
+    <h3>Niveaux automatiques du Kill Switch</h3>
+    <table>
+      <thead><tr><th>Niveau</th><th>Déclencheur par défaut</th><th>Action automatique</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:var(--green)">GREEN</strong></td><td>Normal</td><td>Exécution normale (100 %)</td></tr>
+        <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>Drawdown HWM ≤ <code>-10 %</code></td><td>Taille des nouveaux achats réduite à <strong>75 %</strong></td></tr>
+        <tr><td><strong style="color:var(--red)">HALT</strong></td><td>Perte jour ≤ <code>-3 %</code> ou Drawdown ≤ <code>-15 %</code></td><td><strong>Bloque tous les nouveaux achats</strong> + alerte rouge Discord</td></tr>
+      </tbody>
+    </table>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Maintenance &amp; Déverrouillage Kill Switch</span></div>
+        <button class="copy-btn" onclick="copyById('cmdMaint', this)">Copier</button>
+      </div>
+      <pre id="cmdMaint"></pre>
+    </div>
+
+    <div class="notice notice-danger">
+      <strong>🔒 Les 4 règles d'or de sécurité :</strong>
+      (1) Ne commitez jamais <code>.env</code> sur GitHub (vérifiez toujours <code>git status</code>). ·
+      (2) Ne collez jamais vos clés API dans un chat IA ou Discord. ·
+      (3) Conservez votre alerte budget à 1 € sur Google Cloud (et un plafond si API IA payante). ·
+      (4) Observez votre stratégie plusieurs mois en Paper Trading avant d'envisager l'argent réel.
+    </div>
+  </section>
+
+  <footer class="footer">
+    PetitGateauTrading · 100 % local, open-source et sans télémétrie · Documentation complète dans <code>docs/</code> et <code>Guide_Demarrage_PetitGateauTrading.pdf</code>
+  </footer>
+</main>
+
+<div class="toast" id="toast">Copié</div>
 
 <script>
 const AI_PROVIDERS = {
-  gemini: { name: 'Google Gemini (AI Studio)', envKey: 'GEMINI_API_KEY', defaultModel: 'gemini-2.5-flash', url: 'https://aistudio.google.com/apikey', placeholder: 'AIzaSy...', steps: ['Ouvrez <strong>aistudio.google.com/apikey</strong> avec votre compte Google.', 'Cliquez sur <strong>Create API key → Create API key in new project</strong>.', 'Copiez la clé (<code>AIza...</code>) ci-dessous. <strong>Aucune CB requise !</strong>'] },
+  gemini: { name: 'Google Gemini (AI Studio)', envKey: 'GEMINI_API_KEY', defaultModel: 'gemini-2.5-flash', url: 'https://aistudio.google.com/apikey', placeholder: 'AIzaSy...', steps: ['Ouvrez <strong>aistudio.google.com/apikey</strong> avec votre compte Google.', 'Cliquez sur <strong>Create API key → Create API key in new project</strong>.', 'Copiez la clé (<code>AIza...</code>) ci-dessous. <strong>Aucune carte bancaire requise.</strong>'] },
   groq: { name: 'Groq Cloud (Llama 3.3 70B)', envKey: 'GROQ_API_KEY', defaultModel: 'llama-3.3-70b-versatile', url: 'https://console.groq.com/keys', placeholder: 'gsk_...', steps: ['Créez un compte gratuit sur <strong>console.groq.com</strong>.', 'Allez dans <strong>API Keys → Create API Key</strong>.', 'Copiez la clé (<code>gsk_...</code>) ci-dessous.'] },
   mistral: { name: 'Mistral AI (Français)', envKey: 'MISTRAL_API_KEY', defaultModel: 'mistral-small-latest', url: 'https://console.mistral.ai/api-keys', placeholder: 'Votre clé Mistral...', steps: ['Créez un compte sur <strong>console.mistral.ai</strong>.', 'Activez le plan gratuit <em>Experiment</em> dans <strong>Workspace → Billing</strong>.', 'Créez votre clé dans <strong>API Keys → Create new key</strong>.'] },
   openai: { name: 'OpenAI API (GPT-4.1-mini)', envKey: 'OPENAI_API_KEY', defaultModel: 'gpt-4.1-mini', url: 'https://platform.openai.com/api-keys', placeholder: 'sk-proj-...', steps: ['Connectez-vous sur <strong>platform.openai.com</strong> (distinct de ChatGPT Plus).', 'Ajoutez 5 $ prépayés dans <em>Billing</em> et fixez un plafond <strong>5 $</strong> dans <em>Limits</em>.', 'Créez votre clé dans <strong>API keys → + Create new secret key</strong>.'] },
   anthropic: { name: 'Anthropic API (Claude)', envKey: 'ANTHROPIC_API_KEY', defaultModel: 'claude-sonnet-4-20250514', url: 'https://console.anthropic.com/settings/keys', placeholder: 'sk-ant-...', steps: ['Connectez-vous sur <strong>console.anthropic.com</strong> (distinct de Claude Pro).', 'Ajoutez 5 $ prépayés dans <em>Billing</em> et fixez un plafond dans <em>Limits</em>.', 'Créez votre clé dans <strong>API Keys → + Create Key</strong>.'] },
   openrouter: { name: 'OpenRouter (Multi-modèles)', envKey: 'OPENROUTER_API_KEY', defaultModel: 'google/gemini-2.5-flash', url: 'https://openrouter.ai/keys', placeholder: 'sk-or-v1-...', steps: ['Créez un compte sur <strong>openrouter.ai</strong>.', 'Allez dans <strong>Keys → Create Key</strong> (<code>sk-or-v1-...</code>).', 'Optionnel : indiquez un modèle gratuit (suffixe <code>:free</code>) dans <code>AI_MODEL</code>.'] },
   openai_compatible: { name: 'API compatible OpenAI (DeepSeek…)', envKey: 'AI_API_KEY', defaultModel: 'deepseek-chat', url: 'https://platform.deepseek.com/api_keys', placeholder: 'sk-...', needsBaseUrl: true, steps: ['Renseignez l’URL de base (ex : <code>https://api.deepseek.com/v1</code>) et votre clé API.', 'Indiquez le nom exact du modèle (ex : <code>deepseek-chat</code>).'] },
-  none: { name: 'Mode 100 % Mathématique (0 € / 0 IA)', envKey: '', defaultModel: '', url: '', placeholder: '', steps: ['Aucune clé API IA n’est requise !', 'Votre stratégie <code>strategy/my_strategy.mjs</code> tourne en 100 % mathématique déterministe.'] }
+  none: { name: 'Mode 100 % Mathématique (0 € / 0 IA)', envKey: '', defaultModel: '', url: '', placeholder: '', steps: ['Aucune clé API IA n’est requise.', 'Votre stratégie <code>strategy/my_strategy.mjs</code> tourne en 100 % mathématique déterministe.'] }
 };
 
-const STORAGE_KEY = 'petitgateau_gh_guide_v1';
-let state = { theme: 'dark', provider: 'gemini', aiKey: '', aiModel: '', aiBaseUrl: 'https://api.deepseek.com/v1', checks: {} };
+const STORAGE_KEY = 'petitgateau_apple_guide_v1';
+let state = { theme: 'light', provider: 'gemini', aiKey: '', aiModel: '', aiBaseUrl: 'https://api.deepseek.com/v1', checks: {} };
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
   if (saved && typeof saved === 'object') {
-    state.theme = saved.theme || 'dark';
+    state.theme = saved.theme || 'light';
     state.provider = saved.provider || 'gemini';
     state.checks = saved.checks || {};
   }
@@ -1107,7 +1064,6 @@ try {
 
 function saveState() {
   try {
-    // Aucune clé API ni stratégie n'est stockée dans localStorage
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: state.theme, provider: state.provider, checks: state.checks }));
   } catch {}
 }
@@ -1116,11 +1072,7 @@ function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ Clair' : '🌙 Sombre';
 }
-function toggleTheme() {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  applyTheme();
-  saveState();
-}
+function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -1133,8 +1085,8 @@ function showToast(msg) {
 function toggleSecret(id, show) { document.getElementById(id).type = show ? 'text' : 'password'; }
 
 function openTab(evt, panelId) {
-  document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.seg-panel').forEach(p => p.classList.remove('active'));
   evt.currentTarget.classList.add('active');
   document.getElementById(panelId).classList.add('active');
 }
@@ -1151,11 +1103,11 @@ function toggleCheck(li, id) {
 }
 
 function updateProgress() {
-  const all = Array.from(document.querySelectorAll('.task-list input[type="checkbox"]'));
+  const all = Array.from(document.querySelectorAll('.tasks input[type="checkbox"]'));
   const done = all.filter(c => c.checked).length;
   const pct = all.length ? Math.round((done / all.length) * 100) : 0;
   document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('progressLabel').textContent = `${done}/${all.length} (${pct}%)`;
+  document.getElementById('progressLabel').textContent = `${pct}%`;
 
   const groups = {
     github: ['chk_gh_1', 'chk_gh_2', 'chk_gh_3'],
@@ -1184,17 +1136,17 @@ function selectAi(provider) {
   const linkBtn = p.url ? `<a class="btn btn-primary btn-sm" href="${p.url}" target="_blank" rel="noopener">Ouvrir ${p.name} ↗</a>` : '';
   const inputsHtml = provider === 'none'
     ? ''
-    : `<div class="form-grid" style="margin-top:10px">
+    : `<div class="form-grid" style="margin-top:12px">
         ${p.needsBaseUrl ? `<div class="field"><label>AI_BASE_URL</label><input type="text" id="inpAiBaseUrl" value="${state.aiBaseUrl}" oninput="state.aiBaseUrl=this.value;updateAll()"></div>` : ''}
-        <div class="field"><label>${p.envKey}</label><input type="password" id="inpAiKey" value="${state.aiKey}" placeholder="${p.placeholder}" oninput="state.aiKey=this.value;updateAll()"><div class="field-hint"><label style="display:inline;font-weight:500;cursor:pointer"><input type="checkbox" onchange="toggleSecret('inpAiKey', this.checked)"> Afficher</label></div></div>
+        <div class="field"><label>${p.envKey}</label><input type="password" id="inpAiKey" value="${state.aiKey}" placeholder="${p.placeholder}" oninput="state.aiKey=this.value;updateAll()"><div class="hint"><label style="display:inline;font-weight:500;cursor:pointer"><input type="checkbox" onchange="toggleSecret('inpAiKey', this.checked)"> Afficher</label></div></div>
         <div class="field"><label>AI_MODEL (optionnel — défaut : ${p.defaultModel})</label><input type="text" id="inpAiModel" value="${state.aiModel}" placeholder="${p.defaultModel}" oninput="state.aiModel=this.value;updateAll()"></div>
       </div>`;
 
   document.getElementById('aiDetailBox').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-      <strong style="font-size:13.5px">${p.name}</strong>${linkBtn}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <strong style="font-size:15px">${p.name}</strong>${linkBtn}
     </div>
-    <ol style="margin:0 0 6px 0;padding-left:18px;font-size:13px">${p.steps.map(s => `<li style="margin-bottom:4px">${s}</li>`).join('')}</ol>
+    <ol style="margin:0 0 6px 0;padding-left:20px;font-size:14px">${p.steps.map(s => `<li style="margin-bottom:4px">${s}</li>`).join('')}</ol>
     ${inputsHtml}
   `;
   updateAll();
@@ -1205,7 +1157,7 @@ function genResetCode() {
   const pick = () => words[Math.floor(Math.random() * words.length)];
   document.getElementById('inpResetCode').value = `${pick()}-${pick()}-${Math.floor(1000 + Math.random() * 9000)}`;
   updateAll();
-  showToast('Code Kill Switch généré !');
+  showToast('Code Kill Switch généré');
 }
 
 function updatePrompt() {
@@ -1273,16 +1225,16 @@ git remote add origin ${userRepoUrl}
 git push -u origin main`;
 
   const hint = document.getElementById('alpacaKeyHint');
-  if (!alpKey) { hint.className = 'field-hint'; hint.textContent = 'Vérification automatique Paper vs Live.'; }
-  else if (alpKey.startsWith('PK')) { hint.className = 'field-hint status-good'; hint.textContent = '✅ Clé Paper Trading détectée (PK...).'; }
-  else if (alpKey.startsWith('AK')) { hint.className = 'field-hint status-bad'; hint.textContent = '🚨 ATTENTION : préfixe AK détecté (compte RÉEL Live) ! Utilisez une clé Paper (PK...).'; }
-  else { hint.className = 'field-hint'; hint.textContent = 'Vérifiez que la clé provient bien du dashboard Paper.'; }
+  if (!alpKey) { hint.className = 'hint'; hint.textContent = 'Vérification automatique Paper vs Live.'; }
+  else if (alpKey.startsWith('PK')) { hint.className = 'hint ok-text'; hint.textContent = '✓ Clé Paper Trading détectée (PK...).'; }
+  else if (alpKey.startsWith('AK')) { hint.className = 'hint bad-text'; hint.textContent = 'Attention : préfixe AK détecté (compte RÉEL Live). Utilisez une clé Paper (PK...).'; }
+  else { hint.className = 'hint'; hint.textContent = 'Vérifiez que la clé provient bien du dashboard Paper.'; }
 
   const dHint = document.getElementById('discordHint');
-  if (!disc) { dHint.className = 'field-hint'; dHint.textContent = 'Reçoit les alertes d’ordres et les graphiques PNG HD chaque soir.'; }
+  if (!disc) { dHint.className = 'hint'; dHint.textContent = 'Pour recevoir vos alertes et rapports quotidiens PNG HD.'; }
   else if (disc.startsWith('https://discord.com/api/webhooks/') || disc.startsWith('https://discordapp.com/api/webhooks/')) {
-    dHint.className = 'field-hint status-good'; dHint.textContent = '✅ Format d’URL Webhook Discord valide.';
-  } else { dHint.className = 'field-hint status-bad'; dHint.textContent = '⚠️ L’URL doit commencer par https://discord.com/api/webhooks/...'; }
+    dHint.className = 'hint ok-text'; dHint.textContent = '✓ Format d’URL Webhook Discord valide.';
+  } else { dHint.className = 'hint bad-text'; dHint.textContent = 'L’URL doit commencer par https://discord.com/api/webhooks/...'; }
 
   const p = AI_PROVIDERS[state.provider];
   const aiLines = [`AI_PROVIDER="${state.provider}"`];
@@ -1341,14 +1293,14 @@ gcloud storage rm "gs://${gcpProj}-trading-state/state/kill_switch.json"`;
 
 function copyById(elId, btn) {
   navigator.clipboard.writeText(document.getElementById(elId).textContent).then(() => {
-    showToast('✅ Copié dans le presse-papiers !');
+    showToast('Copié dans le presse-papiers');
     if (btn) {
       const orig = btn.textContent;
-      btn.textContent = 'Copied!';
+      btn.textContent = 'Copié ✓';
       btn.classList.add('copied');
       setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
     }
-  }).catch(() => showToast('Sélectionnez le texte et faites Ctrl+C'));
+  }).catch(() => showToast('Sélectionnez le texte puis Ctrl+C'));
 }
 
 function downloadEnv() {
@@ -1358,21 +1310,21 @@ function downloadEnv() {
   a.download = '.env';
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('⬇️ .env téléchargé (ne le commitez jamais sur Git)');
+  showToast('Fichier .env téléchargé');
 }
 
 function resetProgress() {
   state.checks = {};
-  document.querySelectorAll('.task-list input[type="checkbox"]').forEach(cb => {
+  document.querySelectorAll('.tasks input[type="checkbox"]').forEach(cb => {
     cb.checked = false;
     cb.closest('li').classList.remove('checked');
   });
   saveState();
   updateProgress();
-  showToast('Progression réinitialisée.');
+  showToast('Progression réinitialisée');
 }
 
-document.querySelectorAll('.tab-counter').forEach(d => { d.dataset.orig = d.textContent; });
+document.querySelectorAll('.step-dot').forEach(d => { d.dataset.orig = d.textContent; });
 for (const [id, val] of Object.entries(state.checks || {})) {
   const cb = document.getElementById(id);
   if (cb && val) { cb.checked = true; cb.closest('li').classList.add('checked'); }
@@ -1386,9 +1338,9 @@ const sections = document.querySelectorAll('main > section[id]');
 window.addEventListener('scroll', () => {
   let current = 'sec-overview';
   for (const s of sections) {
-    if (window.scrollY >= s.offsetTop - 150) current = s.id;
+    if (window.scrollY >= s.offsetTop - 160) current = s.id;
   }
-  document.querySelectorAll('.gh-tab').forEach(a => {
+  document.querySelectorAll('.step-link').forEach(a => {
     a.classList.toggle('active', a.getAttribute('href') === '#' + current);
   });
 }, { passive: true });
