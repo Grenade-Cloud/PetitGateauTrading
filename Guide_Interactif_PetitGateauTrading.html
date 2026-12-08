@@ -1414,26 +1414,27 @@
     </div>
 
     <div class="quick-ai-box" id="lbFieldsBox" style="display:none;margin-top:8px">
-      <div class="form-grid" style="margin:0;align-items:start">
-        <div class="field">
-          <label for="inpLbName">Votre pseudo dans le classement (obligatoire *)</label>
-          <input type="text" id="inpLbName" placeholder="ex : Alex, Tom, Camille..." required oninput="updateAll()">
-          <div class="hint bad-text" id="lbNameHint">Pseudo obligatoire (minimum 2 caractères) pour participer au classement.</div>
-        </div>
-        <div class="field">
-          <label for="inpLbToken">Code d'invitation du groupe (LEADERBOARD_TOKEN)</label>
-          <div class="secret-wrap">
-            <input type="password" id="inpLbToken" placeholder="Code fourni sur Discord" oninput="updateAll()">
-            <button type="button" class="secret-toggle" onclick="toggleSecret('inpLbToken', this)">Afficher</button>
-          </div>
-          <div class="hint">Demandé à l'organisateur du classement sur Discord.</div>
-        </div>
-        <div class="field">
-          <label for="inpLbUrl">Adresse du classement (LEADERBOARD_URL)</label>
-          <input type="text" id="inpLbUrl" value="https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app" oninput="updateAll()">
-          <div class="hint">Pré-remplie pour le classement PetitGateau (modifiable si vous hébergez le vôtre).</div>
-        </div>
+      <div class="field">
+        <label for="inpLbName">Votre pseudo dans le classement (obligatoire *)</label>
+        <input type="text" id="inpLbName" placeholder="ex : Alex, Tom, Camille..." required oninput="updateAll()">
+        <div class="hint bad-text" id="lbNameHint">Pseudo obligatoire (minimum 2 caractères) pour participer au classement.</div>
       </div>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)">Paramètres du serveur classement (déjà pré-remplis, rien à toucher) ▾</summary>
+        <div class="form-grid" style="margin:10px 0 0 0;align-items:start">
+          <div class="field">
+            <label for="inpLbUrl">Adresse du classement (LEADERBOARD_URL)</label>
+            <input type="text" id="inpLbUrl" value="https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app" oninput="updateAll()">
+          </div>
+          <div class="field">
+            <label for="inpLbToken">Code d'accès groupe (LEADERBOARD_TOKEN)</label>
+            <div class="secret-wrap">
+              <input type="password" id="inpLbToken" value="pgt-0800b5e03dd51a7f12b8" oninput="updateAll()">
+              <button type="button" class="secret-toggle" onclick="toggleSecret('inpLbToken', this)">Afficher</button>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -3033,7 +3034,7 @@ ${aiLines.join('\n')}
 DISCORD_WEBHOOK_URL="${disc || 'https://discord.com/api/webhooks/REMPLACEZ_PAR_VOTRE_WEBHOOK'}"
 FINNHUB_API_KEY="${finn}"
 KILL_SWITCH_RESET_CODE="${resetCode}"
-SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"${state.lbOptIn ? `\n\n# Classement partagé Discord (pourcentages uniquement, 0 $ ni position)\nLEADERBOARD_URL="${lbUrl || 'https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app'}"\nLEADERBOARD_TOKEN="${lbToken || 'REMPLACEZ_PAR_LE_CODE_GROUPE_DISCORD'}"\nLEADERBOARD_NAME="${lbName || 'PSEUDO_OBLIGATOIRE'}"` : ''}`;
+SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"${state.lbOptIn ? `\n\n# Classement partagé Discord (pourcentages uniquement, 0 $ ni position)\nLEADERBOARD_URL="${lbUrl || 'https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app'}"\nLEADERBOARD_TOKEN="${lbToken || 'pgt-0800b5e03dd51a7f12b8'}"\nLEADERBOARD_NAME="${lbName || 'PSEUDO_OBLIGATOIRE'}"` : ''}`;
 
   const cloneLine = ghUser ? `git clone https://github.com/${ghUser}/${ghRepo}.git\ncd ${ghRepo}` : `git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git\ncd PetitGateauTrading`;
   document.getElementById('cmdDeploy').textContent =
