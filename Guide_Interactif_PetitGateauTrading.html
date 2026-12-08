@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none';">
-<title>PetitGateauTrading — Guide Interactif</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; form-action 'none';">
+<title>PetitGateauTrading : guide interactif</title>
 <style>
   :root, [data-theme="light"] {
     --bg: #f5f5f7;
@@ -425,6 +425,30 @@
     border-color: var(--blue);
     box-shadow: 0 0 0 4px var(--blue-soft);
   }
+  .field input[type="checkbox"] { width: auto; padding: 0; }
+  .secret-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .secret-wrap input { padding-right: 88px; }
+  .secret-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .secret-toggle:hover { color: var(--ink); border-color: var(--blue); }
   .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
   .ok-text { color: var(--green); font-weight: 600; }
   .bad-text { color: var(--red); font-weight: 600; }
@@ -432,7 +456,7 @@
   /* AI Provider Cards */
   .ai-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
     gap: 10px;
     margin: 14px 0;
   }
@@ -449,10 +473,10 @@
     border-color: var(--blue);
     background: var(--blue-soft);
   }
-  .ai-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .ai-name { font-weight: 600; font-size: 13.8px; color: var(--ink); }
+  .ai-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+  .ai-name { font-weight: 600; font-size: 13.8px; color: var(--ink); line-height: 1.3; min-width: 0; }
   .ai-desc { font-size: 12.2px; color: var(--muted); line-height: 1.4; }
-  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 980px; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 980px; white-space: nowrap; flex-shrink: 0; line-height: 1.4; }
   .badge-free { background: var(--green-soft); color: var(--green); }
   .badge-paid { background: var(--amber-soft); color: var(--amber); }
   .ai-detail {
@@ -542,22 +566,471 @@
   }
   tr:last-child td { border-bottom: none; }
 
-  /* Filter Chips */
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  /* Structured Toggle Grid (macOS Settings style) */
+  .chip-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
   .chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 13px; border-radius: 980px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 13px;
+    border-radius: 12px;
     border: 1px solid var(--hairline-strong);
     background: var(--surface);
     color: var(--muted);
-    font-size: 13px; font-weight: 500; cursor: pointer; user-select: none;
+    font-size: 12.8px;
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+    user-select: none;
     transition: all 0.15s ease;
   }
+  .chip::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--hairline-strong);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--blue); color: var(--ink); }
   .chip.on {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .chip.on::after {
+    content: "✓";
     background: var(--blue);
     border-color: var(--blue);
     color: #ffffff;
+  }
+
+  /* Atelier IA Interactif (Studio Stratégie) */
+  .studio-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    margin: 14px 0 18px 0;
+  }
+  .studio-conn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--subtle);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .status-dot.warn { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .status-dot.err { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+
+  .track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 10px 0 16px 0;
+  }
+  .track-card {
+    border: 1.5px solid var(--hairline);
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 13px 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .track-card:hover { border-color: var(--hairline-strong); transform: translateY(-1px); }
+  .track-card.selected {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .track-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .track-tag {
+    font-size: 10.5px;
     font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 980px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--hairline);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .track-card.selected .track-tag { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  .track-desc { font-size: 12px; color: var(--muted); line-height: 1.42; }
+
+  .studio-details {
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin: 12px 0 16px 0;
+  }
+  .studio-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.8px;
+    color: var(--ink);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .studio-details summary::-webkit-details-marker { display: none; }
+  .studio-details[open] summary { margin-bottom: 12px; }
+
+  .studio-panel { display: none; margin-top: 12px; }
+  .studio-panel.active { display: block; }
+
+  .phase-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .phase-btn {
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 980px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .phase-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+  .chat-shell {
+    border: 1px solid var(--hairline-strong);
+    border-radius: 20px;
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-messages {
+    min-height: 320px;
+    max-height: 540px;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .msg {
+    max-width: 90%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .msg-user {
+    align-self: flex-end;
+    background: var(--blue);
+    color: #ffffff;
+    border-bottom-right-radius: 6px;
+  }
+  .msg-ai {
+    align-self: flex-start;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-bottom-left-radius: 6px;
+    box-shadow: var(--shadow-sm);
+    max-width: 96%;
+  }
+  .msg-sys {
+    align-self: center;
+    background: var(--amber-soft);
+    color: var(--ink);
+    font-size: 12.8px;
+    border-radius: 12px;
+    max-width: 100%;
+    text-align: left;
+  }
+  .msg-meta {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.72;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .msg-body h3, .msg-body h4 { margin: 12px 0 6px 0; font-size: 14.8px; }
+  .msg-body p { margin: 0 0 8px 0; }
+  .msg-body p:last-child { margin-bottom: 0; }
+  .msg-body ul, .msg-body ol { margin: 4px 0 8px 0; padding-left: 20px; }
+  .msg-body li { margin-bottom: 4px; }
+  .msg-body pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    font-size: 12px;
+    max-height: 300px;
+    overflow: auto;
+  }
+  .msg-user code { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+
+  .chat-composer {
+    border-top: 1px solid var(--hairline);
+    background: var(--surface);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chat-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .chat-input-row textarea {
+    flex: 1;
+    resize: vertical;
+    min-height: 46px;
+    max-height: 180px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .chat-input-row textarea:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-soft);
+  }
+  .chat-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .typing-dots span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    margin: 0 2px;
+    animation: bounceDot 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounceDot {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  .artifact-card {
+    border: 1px solid var(--hairline-strong);
+    border-radius: 18px;
+    background: var(--surface-2);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .artifact-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 980px;
+    background: var(--green);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 5px;
+  }
+  .check-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .check-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 980px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+  }
+  .check-pill.ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
+  .check-pill.warn { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+
+  .quick-ai-box {
+    border: 1px dashed var(--hairline-strong);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: var(--surface);
+  }
+  .quick-ai-box .form-grid {
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+
+  /* Vulgarisation & Glossaire débutant */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin: 12px 0 18px 0;
+  }
+  .app-card {
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 13px 15px;
+  }
+  .app-card-title {
+    font-size: 13.8px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .app-card-role {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--blue);
+    margin-bottom: 5px;
+  }
+  .app-card-desc {
+    font-size: 12.6px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .explainer {
+    background: var(--surface-2);
+    border-left: 3px solid var(--blue);
+    border-radius: 12px;
+    padding: 11px 15px;
+    margin: 0 0 16px 0;
+    font-size: 13.6px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .explainer strong { color: var(--blue); }
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 8px;
+    font-size: 12.6px;
+  }
+  .glossary-item {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 9px 11px;
+    line-height: 1.42;
+  }
+  .glossary-item b { color: var(--ink); display: block; margin-bottom: 2px; }
+  .glossary-item span { color: var(--muted); }
+
+  /* Captures d'écran du tutoriel + zoom */
+  .shot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .shot-figure {
+    margin: 14px 0;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .shot-grid .shot-figure { margin: 0; }
+  .shot-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 340px;
+    object-fit: contain;
+    background: var(--code-bg);
+    cursor: zoom-in;
+    border-bottom: 1px solid var(--hairline);
+    transition: opacity 0.15s ease;
+  }
+  .shot-figure img:hover { opacity: 0.92; }
+  .shot-figure figcaption {
+    padding: 9px 13px;
+    font-size: 12.4px;
+    color: var(--muted);
+    line-height: 1.42;
+  }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: min(1160px, 95vw);
+    max-height: 88vh;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   }
 
   /* Footer */
@@ -600,26 +1073,26 @@
 <header class="nav">
   <div class="nav-inner">
     <div class="nav-top">
-      <div class="brand">🧁 PetitGateauTrading</div>
+      <div class="brand">PetitGateauTrading</div>
       <div class="nav-controls">
         <div class="progress-pill" aria-label="Progression">
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
           <span id="progressLabel">0%</span>
         </div>
-        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">🌙 Sombre</button>
+        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">Mode sombre</button>
         <button class="btn btn-sm" onclick="window.print()">Imprimer / PDF</button>
         <button class="btn btn-sm" onclick="resetProgress()">Réinitialiser</button>
       </div>
     </div>
     <nav class="step-strip" aria-label="Navigation par étape">
       <a class="step-link active" href="#sec-overview" data-nav="overview">Aperçu</a>
-      <a class="step-link" href="#sec-github" data-nav="github"><span class="step-dot" id="dot-github">0</span> GitHub &amp; IA</a>
+      <a class="step-link" href="#sec-github" data-nav="github"><span class="step-dot" id="dot-github">0</span> GitHub et IA</a>
       <a class="step-link" href="#sec-alpaca" data-nav="alpaca"><span class="step-dot" id="dot-alpaca">1</span> Alpaca</a>
       <a class="step-link" href="#sec-ai" data-nav="ai"><span class="step-dot" id="dot-ai">2</span> Clé IA</a>
       <a class="step-link" href="#sec-discord" data-nav="discord"><span class="step-dot" id="dot-discord">3</span> Discord</a>
       <a class="step-link" href="#sec-strategy" data-nav="strategy"><span class="step-dot" id="dot-strategy">4</span> Stratégie</a>
       <a class="step-link" href="#sec-deploy" data-nav="deploy"><span class="step-dot" id="dot-deploy">5</span> Cloud Run</a>
-      <a class="step-link" href="#sec-backtest" data-nav="backtest"><span class="step-dot" id="dot-backtest">6</span> Backtest</a>
+      <a class="step-link" href="#sec-backtest" data-nav="backtest"><span class="step-dot" id="dot-backtest">6</span> Sécurité</a>
     </nav>
   </div>
 </header>
@@ -627,64 +1100,122 @@
 <main class="container">
   <!-- HERO -->
   <section class="hero" id="sec-overview">
-    <span class="eyebrow">Kit Clé en Main • 100 % Local &amp; Privé</span>
-    <h1>Votre bot de trading IA. Pensé par vous, prêt en 30 minutes.</h1>
-    <p>Créez vos accès gratuits, hébergez votre propre dépôt privé, concevez votre stratégie avec l'IA de votre choix, backtestez-la sur 5 ans et déployez-la gratuitement sur Google Cloud Run.</p>
+    <span class="eyebrow">Guide interactif local</span>
+    <h1>Créez votre propre bot de trading avec votre IA</h1>
+    <p>Ouvrez vos comptes gratuits, copiez le projet sur votre GitHub privé, définissez vos règles avec votre IA, testez-les sur 5 ans de bourse puis mettez le bot en ligne sur Google Cloud Run.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#sec-github">Commencer l'Étape 0</a>
-      <a class="btn btn-secondary" href="#sec-strategy">Aller à l'Atelier Stratégie</a>
+      <a class="btn btn-primary" href="#sec-github">Commencer à l'étape 0</a>
+      <a class="btn btn-secondary" href="#sec-strategy">Aller à l'atelier stratégie</a>
     </div>
 
     <div class="bento-4">
-      <div class="bento-card"><div class="bento-val">0 € / mois</div><div class="bento-lbl">Hébergement Always Free GCP</div></div>
-      <div class="bento-card"><div class="bento-val">100 000 $</div><div class="bento-lbl">Argent virtuel Paper Alpaca</div></div>
-      <div class="bento-card"><div class="bento-val">100 % Cash</div><div class="bento-lbl">0 % levier • 0 % Short</div></div>
-      <div class="bento-card"><div class="bento-val">Feuille blanche</div><div class="bento-lbl">Aucune stratégie imposée</div></div>
+      <div class="bento-card"><div class="bento-val">0 € / mois</div><div class="bento-lbl">Hébergement gratuit sur Google Cloud</div></div>
+      <div class="bento-card"><div class="bento-val">Capital libre</div><div class="bento-lbl">Argent virtuel Alpaca (100 000 $ par défaut)</div></div>
+      <div class="bento-card"><div class="bento-val">100 % Cash</div><div class="bento-lbl">Aucun crédit, aucune vente à découvert</div></div>
+      <div class="bento-card"><div class="bento-val">Feuille blanche</div><div class="bento-lbl">Vous décidez de vos propres règles</div></div>
     </div>
   </section>
 
   <!-- OVERVIEW RESOURCES -->
   <section class="card">
     <div class="notice notice-ok" style="margin-top:0">
-      <strong>🔒 Zéro télémétrie, 100 % privé :</strong> Cette page applique une politique navigateur stricte (<code>connect-src 'none'</code>). Aucune clé API, aucune note et aucune stratégie saisie ici ne quitte jamais votre ordinateur.
+      <strong>Confidentialité :</strong> cette page fonctionne sur votre ordinateur sans suivi ni statistiques. Vos clés API restent en mémoire locale. Seuls les messages que vous envoyez dans l'atelier partent directement vers le fournisseur d'IA que vous avez choisi (ou vers votre serveur local).
     </div>
     <div class="notice notice-warn">
-      <strong>⚠️ Mode Paper Trading :</strong> Ce projet est éducatif et expérimental. Par défaut, <code>strategy/my_strategy.mjs</code> est en mode observation (0 ordre) jusqu'à ce que vous écriviez vos propres règles. Ceci ne constitue pas un conseil en investissement financier.
+      <strong>Argent virtuel uniquement :</strong> ce projet sert à apprendre et à expérimenter en mode Paper Trading. Vous n'avez besoin d'aucune base en programmation ni en finance : votre IA traduit vos idées en code et explique chaque terme. Par défaut, le bot reste en mode observation (zéro ordre) tant que vous n'avez pas défini votre stratégie. Ce guide ne constitue pas un conseil en investissement.
+    </div>
+    <div class="notice notice-info">
+      <strong>Quasi-automatique grâce à votre IA :</strong> les lignes de commande affichées dans ce guide peuvent impressionner si vous n'avez jamais programmé, mais vous n'avez pas à les taper ni à les comprendre par cœur. Une fois vos comptes gratuits créés (GitHub, Alpaca, clé IA, Discord et Google Cloud), votre assistant IA (Antigravity, Claude Code, Cursor ou Codex) peut exécuter presque tout à votre place : copier le projet sur GitHub, coder la stratégie, lancer les tests et le backtest 5 ans, programmer Google Cloud Run, lire les logs et tenir vos notes à jour.
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-weight:600;color:var(--blue);font-size:13.5px">Afficher le prompt prêt à coller dans Antigravity, Claude Code, Cursor ou Codex ▾</summary>
+        <div class="terminal" style="margin:10px 0 0 0">
+          <div class="terminal-bar">
+            <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Prompt pilote automatique (à coller dans votre assistant IA)</span></div>
+            <button class="copy-btn" onclick="copyById('autoPilotPrompt', this)">Copier</button>
+          </div>
+          <pre id="autoPilotPrompt"></pre>
+        </div>
+      </details>
     </div>
 
-    <h3>Toutes les ressources incluses dans votre kit</h3>
+    <h3>Les outils utilisés dans le projet</h3>
+    <p class="lead" style="font-size:14px;margin-bottom:10px">Chaque application a un rôle précis. Vous pouvez toutes les utiliser gratuitement pour démarrer.</p>
+    <div class="app-grid">
+      <div class="app-card">
+        <div class="app-card-title">GitHub (dépôt privé)</div>
+        <div class="app-card-role">Coffre-fort et carnet de bord</div>
+        <div class="app-card-desc">Stocke votre code, l'historique de vos versions et vos notes de stratégie dans <code>docs/project_notes/</code>. Personne d'autre n'y a accès.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">Votre IA (Gemini, Claude, ChatGPT...)</div>
+        <div class="app-card-role">Copilote technique et financier</div>
+        <div class="app-card-desc">Vous échangez avec elle en français courant. Elle traduit vos règles en code, vérifie les biais ML4T et rédige vos notes GitHub.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">Alpaca Markets (Paper)</div>
+        <div class="app-card-role">Simulateur de Bourse US</div>
+        <div class="app-card-desc">Fournit les vrais cours américains et un portefeuille virtuel dont vous choisissez le montant de départ (100 000 $ par défaut, modifiable à volonté), sans risquer d'argent réel.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">SEC EDGAR et Finnhub</div>
+        <div class="app-card-role">Bilans et agenda des résultats</div>
+        <div class="app-card-desc">SEC EDGAR (gratuit, sans inscription) donne les comptes officiels des entreprises. Finnhub (en option) signale si une entreprise publie ses résultats dans moins de 48h.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">Discord</div>
+        <div class="app-card-role">Suivi sur téléphone</div>
+        <div class="app-card-desc">Le bot y envoie une alerte à chaque ordre exécuté, plus un graphique chaque soir à 22h15 pour comparer votre portefeuille au S&amp;P 500 et au Nasdaq 100.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">Google Cloud Run</div>
+        <div class="app-card-role">Serveur automatique gratuit</div>
+        <div class="app-card-desc">Réveille votre bot pendant les heures d'ouverture de la Bourse US (15h30 à 22h00 heure de Paris) puis le met en veille, même quand votre PC est éteint.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">Backtest 5 ans et ML4T</div>
+        <div class="app-card-role">Simulation historique</div>
+        <div class="app-card-desc">Rejoue votre stratégie sur les cinq dernières années de marché, krachs compris, puis contrôle si les résultats tiennent sans sur-ajustement.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">Kill Switch et Data Guard</div>
+        <div class="app-card-role">Disjoncteur de sécurité</div>
+        <div class="app-card-desc">Coupe les nouveaux achats si une séance dérape (-3 % par défaut) ou si les prix reçus paraissent anormaux. Le moteur interdit tout crédit et toute vente à découvert.</div>
+      </div>
+    </div>
+
+    <h3>Ressources techniques disponibles dans le kit</h3>
     <div class="segmented" role="tablist">
-      <button class="seg-btn active" onclick="openTab(event, 'tab-data')">Données &amp; Indicateurs</button>
-      <button class="seg-btn" onclick="openTab(event, 'tab-fund')">Bilans, Earnings &amp; News</button>
-      <button class="seg-btn" onclick="openTab(event, 'tab-backtest')">Backtest 5 ans &amp; ML4T</button>
-      <button class="seg-btn" onclick="openTab(event, 'tab-guards')">Sécurité &amp; Discord HD</button>
+      <button class="seg-btn active" onclick="openTab(event, 'tab-data')">Données et indicateurs</button>
+      <button class="seg-btn" onclick="openTab(event, 'tab-fund')">Bilans, résultats et news</button>
+      <button class="seg-btn" onclick="openTab(event, 'tab-backtest')">Backtest 5 ans et ML4T</button>
+      <button class="seg-btn" onclick="openTab(event, 'tab-guards')">Sécurité et Discord</button>
     </div>
     <div class="seg-panel active" id="tab-data">
       <ul>
-        <li><strong>Alpaca SIP + IEX :</strong> ~270 séances journalières ajustées splits + prix temps réel IEX + horloge officielle NYSE/NASDAQ.</li>
-        <li><strong>Univers dynamique mensuel (72 actions US) :</strong> grandes capitalisations liquides S&amp;P 100 / Nasdaq 100 (≥ 15 $, ≥ 150 M$/j) — ou votre propre liste personnalisée.</li>
-        <li><strong>8 Baromètres Macro :</strong> <code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>VIXY</code>, <code>TLT</code>, <code>HYG</code>, <code>SMH</code>, <code>GLD</code> + Breadth SMA50 / SMA200.</li>
-        <li><strong>30+ Indicateurs précalculés (<code>cloudrun/indicators.mjs</code>) :</strong> SMA 20/50/200, EMA 9/21, RSI 2/14, ATR 14, Volatilité 21/63j, Momentum, RS Rating (1–99), Beta/Alpha 60j, Donchian, OBV.</li>
+        <li>Alpaca SIP et IEX : environ 270 séances journalières ajustées des splits, prix temps réel IEX et horloge officielle NYSE/NASDAQ.</li>
+        <li>Univers dynamique mensuel (72 actions US) : grandes capitalisations liquides du S&amp;P 100 et du Nasdaq 100 (prix >= 15 $, volume >= 150 M$/j), ou votre propre liste de tickers.</li>
+        <li>8 baromètres macro : <code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>VIXY</code>, <code>TLT</code>, <code>HYG</code>, <code>SMH</code>, <code>GLD</code>, ainsi que le Breadth SMA50 et SMA200.</li>
+        <li>Plus de 30 indicateurs précalculés dans <code>cloudrun/indicators.mjs</code> : SMA 20/50/200, EMA 9/21, RSI 2/14, ATR 14, volatilité 21/63j, momentum, RS Rating (1 à 99), Beta/Alpha 60j, Donchian et OBV.</li>
       </ul>
     </div>
     <div class="seg-panel" id="tab-fund">
       <ul>
-        <li><strong>SEC EDGAR XBRL (gratuit, sans clé) :</strong> bilans officiels 10-K / 10-Q en cache GCS (croissance CA YoY, EPS YoY, marge opérationnelle, FCF, dette).</li>
-        <li><strong>Alpaca News / Benzinga :</strong> actualités 36h automatiquement nettoyées contre la prompt-injection.</li>
-        <li><strong>Finnhub Free (optionnel) :</strong> calendrier Earnings 14j (<code>imminent_48h</code>), surprises EPS et consensus analystes.</li>
+        <li>SEC EDGAR XBRL (gratuit, sans clé) : bilans officiels 10-K et 10-Q mis en cache (croissance du chiffre d'affaires, bénéfice par action, marge opérationnelle, flux de trésorerie, dette).</li>
+        <li>Alpaca News / Benzinga : actualités des 36 dernières heures filtrées contre l'injection de prompts.</li>
+        <li>Finnhub Free (optionnel) : calendrier des publications de résultats sur 14 jours (<code>imminent_48h</code>), surprises de bénéfices et consensus des analystes.</li>
       </ul>
     </div>
     <div class="seg-panel" id="tab-backtest">
       <ul>
-        <li><strong>Simulateur Python 3 pur (<code>backtest/engine.py</code>, 0 dépendance) :</strong> télécharge 5+ ans d'historique Alpaca SIP avec vos clés Paper, sans biais d'anticipation (clôture J → ouverture J+1, frais 16 bps A/R, stops intraday).</li>
-        <li><strong>Diagnostics ML4T (<code>backtest/ml4t_diagnostics.py</code>) :</strong> CAGR, Sharpe, Sortino, Calmar, MaxDD, VaR/CVaR 95 %, Alpha/Beta vs SPY &amp; QQQ, régimes de volatilité, <strong>PSR</strong>, <strong>Deflated Sharpe (DSR)</strong> et <strong>CSCV / PBO</strong>.</li>
+        <li>Simulateur Python 3 pur (<code>backtest/engine.py</code>, sans bibliothèque externe) : télécharge plus de 5 ans d'historique Alpaca SIP avec vos clés Paper, décide à la clôture J et exécute à l'ouverture J+1 avec 16 bps de frais aller-retour.</li>
+        <li>Diagnostics ML4T (<code>backtest/ml4t_diagnostics.py</code>) : CAGR, Sharpe, Sortino, Calmar, drawdown maximal, VaR/CVaR 95 %, Alpha/Beta face à SPY et QQQ, régimes de volatilité, PSR, Deflated Sharpe (DSR) et CSCV/PBO.</li>
       </ul>
     </div>
     <div class="seg-panel" id="tab-guards">
       <ul>
-        <li><strong>Verrous non contournables :</strong> 100 % Cash-Only (levier max 1.0x, 0 % marge, 0 % Short), ordres d'achat Limit (+0,30 %), anti-doublons sur ordres ouverts.</li>
-        <li><strong>Data Guard &amp; Kill Switch :</strong> stoppe le cycle si données périmées ; bloque tout nouvel achat (<code>HALT</code>) si perte jour ≤ <code>-3 %</code> ou drawdown ≤ <code>-15 %</code>.</li>
-        <li><strong>Discord HD :</strong> alertes temps réel + graphique PNG haute définition chaque soir à 22h15 (Paris) face au S&amp;P 500 et au Nasdaq 100.</li>
+        <li>Verrous non contournables : 100 % Cash-Only (levier maximal 1.0x, aucune marge, aucune vente à découvert), achats en ordre Limit (+0,30 %) et protection contre les doublons.</li>
+        <li>Data Guard et Kill Switch : bloque le cycle si les cours sont périmés, puis suspend tout nouvel achat (<code>HALT</code>) si la perte du jour atteint <code>-3 %</code> ou si la baisse depuis le pic atteint <code>-15 %</code>.</li>
+        <li>Discord : alertes en direct et graphique PNG chaque soir à 22h15 (heure de Paris) face au S&amp;P 500 et au Nasdaq 100.</li>
       </ul>
     </div>
   </section>
@@ -694,19 +1225,24 @@
     <div class="card-head">
       <div>
         <div class="step-kicker">Étape 0 · 5 min</div>
-        <h2>Créer votre dépôt GitHub privé &amp; choisir votre outil IA</h2>
+        <h2>Créer votre dépôt GitHub privé et choisir votre outil IA</h2>
       </div>
       <div class="btn-row" style="margin:0">
         <a class="btn btn-primary btn-sm" href="https://github.com/new" target="_blank" rel="noopener">Nouveau dépôt privé ↗</a>
         <a class="btn btn-sm" href="https://github.com/signup" target="_blank" rel="noopener">Créer un compte ↗</a>
       </div>
     </div>
-    <p class="lead">Copiez ce kit dans votre propre dépôt GitHub privé pour faire évoluer votre stratégie en totale autonomie et en toute confidentialité.</p>
+    <p class="lead">GitHub fonctionne comme un disque dur privé en ligne pour vos fichiers de projet. Chaque modification reste historisée, ce qui vous permet de revenir en arrière à tout moment et de conserver vos notes de stratégie dans <code>docs/project_notes/</code> (lues automatiquement par votre IA grâce à <code>AGENTS.md</code>).</p>
+
+    <figure class="shot-figure">
+      <img src="docs/images/github-new-repo.png" alt="Créer un dépôt privé sur GitHub" loading="lazy" onclick="openLightbox(this)">
+      <figcaption>Sur github.com/new : saisissez un nom dans Repository name, choisissez Private dans Choose visibility, puis laissez Add README et Add .gitignore désactivés. Cliquez sur l'image pour agrandir.</figcaption>
+    </figure>
 
     <ul class="tasks">
-      <li onclick="toggleCheck(this, 'chk_gh_1')"><input type="checkbox" id="chk_gh_1"><span>Créer un nouveau dépôt sur <strong>github.com/new</strong> en cochant bien <strong>Private 🔒</strong> (ne rien cocher pour README ni .gitignore).</span></li>
-      <li onclick="toggleCheck(this, 'chk_gh_2')"><input type="checkbox" id="chk_gh_2"><span>Cloner le kit et le pousser sur <strong>mon dépôt privé</strong> avec les commandes ci-dessous.</span></li>
-      <li onclick="toggleCheck(this, 'chk_gh_3')"><input type="checkbox" id="chk_gh_3"><span>Ouvrir mon dossier local dans l'assistant IA de code de mon choix (ou dans l'éditeur Google Cloud Shell).</span></li>
+      <li onclick="toggleCheck(this, 'chk_gh_1')"><input type="checkbox" id="chk_gh_1"><span>Ouvrir <strong>github.com/new</strong>, choisir un nom de projet et cocher <strong>Private</strong> (laisser les options README et .gitignore décochées).</span></li>
+      <li onclick="toggleCheck(this, 'chk_gh_2')"><input type="checkbox" id="chk_gh_2"><span>Copier le kit sur mon ordinateur puis l'envoyer sur mon dépôt privé avec les commandes ci-dessous.</span></li>
+      <li onclick="toggleCheck(this, 'chk_gh_3')"><input type="checkbox" id="chk_gh_3"><span>Ouvrir le dossier dans mon outil IA (ou travailler directement dans le navigateur avec Google Cloud Shell).</span></li>
     </ul>
 
     <div class="form-grid">
@@ -716,24 +1252,35 @@
 
     <div class="terminal">
       <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Terminal — Initialiser votre dépôt privé</span></div>
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Terminal : initialiser votre dépôt privé (ou demandez à votre IA de le faire)</span></div>
         <button class="copy-btn" onclick="copyById('cmdGithub', this)">Copier</button>
       </div>
       <pre id="cmdGithub"></pre>
     </div>
 
     <h3>Quel outil choisir pour coder avec votre IA ?</h3>
-    <p class="lead" style="font-size:14px"><strong>Antigravity</strong> est idéal si vous utilisez Gemini, mais vous êtes libre de choisir l'outil adapté à votre IA préférée :</p>
+    <p class="lead" style="font-size:14px">Si vous utilisez Gemini, Antigravity prend en charge l'édition des fichiers, les tests et Git. Si vous préférez une autre IA, choisissez l'outil correspondant ci-dessous.</p>
     <table>
-      <thead><tr><th>Votre IA</th><th>Outil recommandé</th><th>Points forts</th></tr></thead>
+      <thead><tr><th>Votre IA</th><th>Outil recommandé</th><th>Usage</th></tr></thead>
       <tbody>
-        <tr><td><strong>Google Gemini</strong></td><td><strong>Antigravity</strong> <em>(ou Gemini CLI)</em></td><td>Agent complet : édite <code>my_strategy.mjs</code>, lance backtests &amp; tests, gère Git</td></tr>
-        <tr><td><strong>Anthropic Claude</strong></td><td><strong>Claude Code</strong> <em>(ou Cursor)</em></td><td>Excellent sur le raisonnement financier, l'architecture et la revue de code</td></tr>
-        <tr><td><strong>OpenAI (ChatGPT)</strong></td><td><strong>OpenAI Codex</strong> / VS Code Copilot</td><td>Intégration directe avec votre compte OpenAI / GitHub</td></tr>
-        <tr><td><strong>Mistral / DeepSeek / Multi-IA</strong></td><td><strong>Cursor</strong>, <strong>Windsurf</strong> ou VS Code + Cline</td><td>Permet de brancher n'importe quelle clé API (Mistral, DeepSeek, Groq…)</td></tr>
-        <tr><td><strong>Sans installation</strong></td><td><strong>Chat Web IA + Cloud Shell</strong></td><td>100 % dans le navigateur : copiez votre code directement dans Cloud Shell</td></tr>
+        <tr><td>Google Gemini</td><td>Antigravity <em>(ou Gemini CLI)</em></td><td>Modifie <code>my_strategy.mjs</code>, lance les backtests et les tests, gère Git et vos notes</td></tr>
+        <tr><td>Anthropic Claude</td><td>Claude Code <em>(ou Cursor)</em></td><td>Solide pour discuter d'architecture, de gestion du risque et relire le code</td></tr>
+        <tr><td>OpenAI (ChatGPT)</td><td>OpenAI Codex / VS Code Copilot</td><td>Connecté directement à votre compte OpenAI ou GitHub</td></tr>
+        <tr><td>Mistral / DeepSeek / Multi-IA</td><td>Cursor, Windsurf ou VS Code + Cline</td><td>Accepte n'importe quelle clé API (Mistral, DeepSeek, Groq...)</td></tr>
+        <tr><td>Sans installation sur le PC</td><td>Atelier IA intégré + Cloud Shell</td><td>Tout se fait dans le navigateur, sans installer de logiciel</td></tr>
       </tbody>
     </table>
+
+    <div class="notice notice-info" style="margin-top:14px">
+      <strong>Option Antigravity :</strong> vous pouvez installer la bibliothèque de 67 skills (61 skills quantitatifs ML4T, mémoire projet et bonnes pratiques de code) avec cette commande PowerShell :
+      <div class="terminal" style="margin:8px 0 0 0">
+        <div class="terminal-bar">
+          <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">PowerShell : installer les 67 skills Antigravity</span></div>
+          <button class="copy-btn" onclick="copyById('cmdSkills', this)">Copier</button>
+        </div>
+        <pre id="cmdSkills">git clone https://github.com/Grenade-Cloud/antigravity-skills.git "$env:USERPROFILE\.gemini\config\skills"</pre>
+      </div>
+    </div>
   </section>
 
   <!-- ÉTAPE 1 : ALPACA -->
@@ -741,31 +1288,48 @@
     <div class="card-head">
       <div>
         <div class="step-kicker">Étape 1 · 5 min</div>
-        <h2>Créer son compte Alpaca Paper Trading</h2>
+        <h2>Créer votre compte Alpaca Paper Trading</h2>
       </div>
       <div class="btn-row" style="margin:0">
         <a class="btn btn-primary btn-sm" href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">Créer mon compte ↗</a>
         <a class="btn btn-sm" href="https://app.alpaca.markets/paper/dashboard/overview" target="_blank" rel="noopener">Dashboard Paper ↗</a>
       </div>
     </div>
-    <p class="lead">Compte gratuit de <strong>100 000 $ virtuels</strong> avec flux boursiers US (SIP/IEX) et actualités Benzinga, sans carte bancaire ni pièce d'identité.</p>
+    <p class="lead">Alpaca est un courtier américain qui propose un mode simulateur appelé Paper Trading. Il fournit les vrais cours de Wall Street et un portefeuille d'argent virtuel, sans carte bancaire ni pièce d'identité.</p>
+    <div class="explainer">
+      <strong>Montant de départ au choix :</strong> le compte Paper s'ouvre avec 100 000 $ virtuels par défaut, mais vous pouvez choisir exactement le montant de départ que vous voulez simuler (par exemple 1 000 $, 5 000 $, 10 000 $ ou 50 000 $) lors de la création ou gestion de votre compte Paper dans <strong>Account Management</strong>. Si vous choisissez un petit capital, pensez à demander à votre IA à l'étape 4 d'abaisser <code>minOrderNotional</code> (fixé à 500 $ par défaut).
+    </div>
+
+    <div class="shot-grid">
+      <figure class="shot-figure">
+        <img src="docs/images/alpaca-paper-switcher.png" alt="Menu Paper Trading sur Alpaca" loading="lazy" onclick="openLightbox(this)">
+        <figcaption>1. Vérifiez en haut à gauche que l'onglet Paper est bien sélectionné (et non Live). Le menu Account Management en bas de la liste permet de gérer vos comptes Paper.</figcaption>
+      </figure>
+      <figure class="shot-figure">
+        <img src="docs/images/alpaca-api-keys.png" alt="Bloc API Keys sur Alpaca Paper" loading="lazy" onclick="openLightbox(this)">
+        <figcaption>2. Sur la droite du tableau de bord, le bloc API Keys affiche l'adresse Paper et votre clé (PK...). Cliquez sur Generate / Regenerate pour obtenir votre clé et votre Secret (affiché une seule fois).</figcaption>
+      </figure>
+    </div>
 
     <ul class="tasks">
-      <li onclick="toggleCheck(this, 'chk_alpaca_1')"><input type="checkbox" id="chk_alpaca_1"><span>Créer un compte sur <strong>app.alpaca.markets/signup</strong> et confirmer mon adresse email.</span></li>
-      <li onclick="toggleCheck(this, 'chk_alpaca_2')"><input type="checkbox" id="chk_alpaca_2"><span>Sélectionner <strong>Paper Trading</strong> en haut à gauche (bandeau jaune/orange — ignorer le compte Live).</span></li>
-      <li onclick="toggleCheck(this, 'chk_alpaca_3')"><input type="checkbox" id="chk_alpaca_3"><span>Cliquer sur <strong>API Keys → Generate New Key</strong> et copier la clé (<code>PK...</code>) et le Secret (affiché une seule fois).</span></li>
+      <li onclick="toggleCheck(this, 'chk_alpaca_1')"><input type="checkbox" id="chk_alpaca_1"><span>Créer mon compte sur <strong>app.alpaca.markets/signup</strong> et confirmer mon adresse email.</span></li>
+      <li onclick="toggleCheck(this, 'chk_alpaca_2')"><input type="checkbox" id="chk_alpaca_2"><span>Ouvrir <strong>Paper Trading</strong> en haut à gauche (sans ouvrir de compte Live) et choisir le montant virtuel de départ souhaité si besoin dans <strong>Account Management</strong>.</span></li>
+      <li onclick="toggleCheck(this, 'chk_alpaca_3')"><input type="checkbox" id="chk_alpaca_3"><span>Aller dans <strong>API Keys</strong>, cliquer sur <strong>Generate New Key</strong> et copier la clé (<code>PK...</code>) ainsi que le Secret (affiché une seule fois).</span></li>
     </ul>
 
     <div class="form-grid">
       <div class="field">
         <label for="inpAlpacaKey">ALPACA_API_KEY_ID (commence par PK...)</label>
         <input type="text" id="inpAlpacaKey" placeholder="PK..." oninput="updateAll()">
-        <div class="hint" id="alpacaKeyHint">Vérification automatique Paper vs Live.</div>
+        <div class="hint" id="alpacaKeyHint">Vérifie automatiquement que la clé vient bien d'un compte Paper.</div>
       </div>
       <div class="field">
         <label for="inpAlpacaSecret">ALPACA_API_SECRET_KEY</label>
-        <input type="password" id="inpAlpacaSecret" placeholder="Collez votre Secret Key Alpaca" oninput="updateAll()">
-        <div class="hint"><label style="display:inline;font-weight:500;cursor:pointer"><input type="checkbox" onchange="toggleSecret('inpAlpacaSecret', this.checked)"> Afficher</label></div>
+        <div class="secret-wrap">
+          <input type="password" id="inpAlpacaSecret" placeholder="Collez votre Secret Key Alpaca" oninput="updateAll()">
+          <button type="button" class="secret-toggle" onclick="toggleSecret('inpAlpacaSecret', this)">Afficher</button>
+        </div>
+        <div class="hint">Reste uniquement dans votre navigateur (jamais envoyée sur GitHub).</div>
       </div>
     </div>
   </section>
@@ -775,20 +1339,20 @@
     <div class="card-head">
       <div>
         <div class="step-kicker">Étape 2 · 5 min</div>
-        <h2>Choisir votre IA &amp; obtenir votre clé API</h2>
+        <h2>Choisir votre IA et obtenir votre clé API</h2>
       </div>
     </div>
-    <p class="lead">Sélectionnez un fournisseur ci-dessous pour afficher le pas-à-pas exact — ou choisissez <strong>Sans IA</strong> pour une stratégie 100 % mathématique à 0 €.</p>
+    <p class="lead">Une clé API est un mot de passe personnel qui autorise l'atelier ci-dessous (et votre bot, si vous activez l'IA en séance) à dialoguer avec le fournisseur de votre choix. Gemini, Groq et Mistral ont tous une formule gratuite sans carte bancaire. Vous pouvez aussi sélectionner le mode sans IA pour une stratégie purement mathématique.</p>
 
     <div class="ai-grid" id="aiGrid">
-      <div class="ai-card selected" data-provider="gemini" onclick="selectAi('gemini')"><div class="ai-top"><span class="ai-name">⭐ Google Gemini</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Recommandé. Tier gratuit sans CB via AI Studio.</div></div>
-      <div class="ai-card" data-provider="groq" onclick="selectAi('groq')"><div class="ai-top"><span class="ai-name">⚡ Groq (Llama 3.3)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Ultra-rapide, gratuit et sans CB.</div></div>
-      <div class="ai-card" data-provider="mistral" onclick="selectAi('mistral')"><div class="ai-top"><span class="ai-name">🇫🇷 Mistral AI</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">IA française, plan gratuit Experiment.</div></div>
-      <div class="ai-card" data-provider="openai" onclick="selectAi('openai')"><div class="ai-top"><span class="ai-name">🟢 OpenAI (GPT)</span><span class="badge badge-paid">~2-4 €</span></div><div class="ai-desc">API gpt-4.1-mini (crédit prépayé 5 $).</div></div>
-      <div class="ai-card" data-provider="anthropic" onclick="selectAi('anthropic')"><div class="ai-top"><span class="ai-name">🟠 Anthropic Claude</span><span class="badge badge-paid">~3-8 €</span></div><div class="ai-desc">API Claude Sonnet / Haiku (crédit 5 $).</div></div>
-      <div class="ai-card" data-provider="openrouter" onclick="selectAi('openrouter')"><div class="ai-top"><span class="ai-name">🌐 OpenRouter</span><span class="badge badge-free">0-1 €</span></div><div class="ai-desc">Multi-modèles (DeepSeek, Gemini, Qwen…).</div></div>
-      <div class="ai-card" data-provider="openai_compatible" onclick="selectAi('openai_compatible')"><div class="ai-top"><span class="ai-name">🧩 DeepSeek / Custom</span><span class="badge badge-paid">~1 €</span></div><div class="ai-desc">Toute API compatible OpenAI.</div></div>
-      <div class="ai-card" data-provider="none" onclick="selectAi('none')"><div class="ai-top"><span class="ai-name">🧮 Sans IA (Quant)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">100 % mathématique, aucune clé requise.</div></div>
+      <div class="ai-card selected" data-provider="gemini" onclick="selectAi('gemini')"><div class="ai-top"><span class="ai-name">Google Gemini</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Recommandé. Accès gratuit sans carte bancaire via AI Studio.</div></div>
+      <div class="ai-card" data-provider="groq" onclick="selectAi('groq')"><div class="ai-top"><span class="ai-name">Groq (Llama 3.3)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Très rapide, gratuit et sans carte bancaire.</div></div>
+      <div class="ai-card" data-provider="mistral" onclick="selectAi('mistral')"><div class="ai-top"><span class="ai-name">Mistral AI</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Éditeur français, plan gratuit Experiment.</div></div>
+      <div class="ai-card" data-provider="openai" onclick="selectAi('openai')"><div class="ai-top"><span class="ai-name">OpenAI (GPT)</span><span class="badge badge-paid">~2-4 €</span></div><div class="ai-desc">API gpt-4.1-mini avec crédit prépayé de 5 $.</div></div>
+      <div class="ai-card" data-provider="anthropic" onclick="selectAi('anthropic')"><div class="ai-top"><span class="ai-name">Claude</span><span class="badge badge-paid">~3-8 €</span></div><div class="ai-desc">API Anthropic Claude Sonnet ou Haiku (crédit 5 $).</div></div>
+      <div class="ai-card" data-provider="openrouter" onclick="selectAi('openrouter')"><div class="ai-top"><span class="ai-name">OpenRouter</span><span class="badge badge-free">0-1 €</span></div><div class="ai-desc">Accès multi-modèles (DeepSeek, Gemini, Qwen...).</div></div>
+      <div class="ai-card" data-provider="openai_compatible" onclick="selectAi('openai_compatible')"><div class="ai-top"><span class="ai-name">DeepSeek / API</span><span class="badge badge-paid">~1 €</span></div><div class="ai-desc">Toute API compatible avec le format OpenAI.</div></div>
+      <div class="ai-card" data-provider="none" onclick="selectAi('none')"><div class="ai-top"><span class="ai-name">Sans IA</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Stratégie 100 % mathématique, aucune clé en séance.</div></div>
     </div>
     <div class="ai-detail" id="aiDetailBox"></div>
 
@@ -802,116 +1366,372 @@
     <div class="card-head">
       <div>
         <div class="step-kicker">Étape 3 · 4 min</div>
-        <h2>Configurer Discord &amp; Finnhub</h2>
+        <h2>Configurer Discord et Finnhub</h2>
       </div>
       <div class="btn-row" style="margin:0">
         <a class="btn btn-primary btn-sm" href="https://discord.com/app" target="_blank" rel="noopener">Ouvrir Discord ↗</a>
         <a class="btn btn-sm" href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub gratuit ↗</a>
       </div>
     </div>
-    <p class="lead">Recevez les alertes d'ordres en temps réel et un graphique PNG haute définition chaque soir à 22h15 directement sur votre téléphone.</p>
+    <p class="lead">Discord sert de tableau de bord sur votre téléphone : un Webhook est simplement une adresse privée sur laquelle votre bot poste chaque ordre exécuté ainsi qu'un graphique chaque soir à 22h15. Finnhub (facultatif) fournit le calendrier des résultats trimestriels pour éviter d'acheter juste avant une annonce sensible.</p>
+
+    <div class="shot-grid" style="grid-template-columns: minmax(210px, 1fr) minmax(300px, 1.8fr);">
+      <figure class="shot-figure">
+        <img src="docs/images/discord-create-server.png" alt="Fenêtre Créer un serveur dans Discord" loading="lazy" onclick="openLightbox(this)">
+        <figcaption>1. Cliquez sur le bouton + dans la barre gauche de Discord, puis sélectionnez Créer le mien (Pour mes amis et moi).</figcaption>
+      </figure>
+      <figure class="shot-figure">
+        <img src="docs/images/discord-webhooks.png" alt="Menu Intégrations et Webhooks dans Discord" loading="lazy" onclick="openLightbox(this)">
+        <figcaption>2. Ouvrez les paramètres de votre salon (roue crantée), cliquez sur Intégrations puis sur Créer un webhook pour copier son URL.</figcaption>
+      </figure>
+    </div>
 
     <ul class="tasks">
-      <li onclick="toggleCheck(this, 'chk_disc_1')"><input type="checkbox" id="chk_disc_1"><span>Créer un serveur Discord privé (<code>+</code> → <em>Créer le mien → Pour mes amis et moi</em>) et un salon <code>#mon-bot</code>.</span></li>
-      <li onclick="toggleCheck(this, 'chk_disc_2')"><input type="checkbox" id="chk_disc_2"><span>⚙️ du salon → <strong>Intégrations → Webhooks → Nouveau Webhook → Copier l'URL</strong>.</span></li>
-      <li onclick="toggleCheck(this, 'chk_disc_3')"><input type="checkbox" id="chk_disc_3"><span><em>(Optionnel)</em> Créer une clé gratuite sur <strong>finnhub.io/register</strong> pour le calendrier Earnings 14j.</span></li>
+      <li onclick="toggleCheck(this, 'chk_disc_1')"><input type="checkbox" id="chk_disc_1"><span>Créer un serveur Discord privé (bouton <code>+</code>, puis <em>Créer le mien</em> et <em>Pour mes amis et moi</em>) avec un salon <code>#mon-bot</code>.</span></li>
+      <li onclick="toggleCheck(this, 'chk_disc_2')"><input type="checkbox" id="chk_disc_2"><span>Ouvrir les paramètres du salon, aller dans <strong>Intégrations</strong>, cliquer sur <strong>Webhooks</strong> puis <strong>Nouveau Webhook</strong> et copier l'URL.</span></li>
+      <li onclick="toggleCheck(this, 'chk_disc_3')"><input type="checkbox" id="chk_disc_3"><span>(Optionnel) Créer une clé gratuite sur <strong>finnhub.io/register</strong> pour le calendrier des résultats sur 14 jours.</span></li>
     </ul>
 
     <div class="form-grid">
       <div class="field">
         <label for="inpDiscord">DISCORD_WEBHOOK_URL</label>
         <input type="text" id="inpDiscord" placeholder="https://discord.com/api/webhooks/..." oninput="updateAll()">
-        <div class="hint" id="discordHint">Pour recevoir vos alertes et rapports quotidiens PNG HD.</div>
+        <div class="hint" id="discordHint">Adresse utilisée pour les alertes d'ordres et le bilan graphique du soir.</div>
       </div>
       <div class="field">
         <label for="inpFinnhub">FINNHUB_API_KEY (optionnel)</label>
         <input type="text" id="inpFinnhub" placeholder="Laissez vide si non utilisé" oninput="updateAll()">
-        <div class="hint">Calendrier Earnings 14j, surprises EPS et consensus analystes.</div>
+        <div class="hint">Calendrier des résultats sur 14 jours, surprises EPS et consensus analystes.</div>
       </div>
     </div>
   </section>
 
-  <!-- ÉTAPE 4 : ATELIER STRATÉGIE -->
+  <!-- ÉTAPE 4 : ATELIER STRATÉGIE IA INTERACTIF -->
   <section class="card" id="sec-strategy">
     <div class="card-head">
       <div>
-        <div class="step-kicker">Étape 4 · 10 min</div>
-        <h2>Atelier Stratégie — Concevoir la vôtre avec votre IA</h2>
+        <div class="step-kicker">Étape 4 · Atelier IA</div>
+        <h2>Concevoir votre stratégie en direct avec votre IA</h2>
+      </div>
+      <div class="btn-row" style="margin:0">
+        <button class="btn btn-sm" type="button" onclick="testStudioConnection()">Tester mon IA</button>
+        <a class="btn btn-sm" href="#sec-ai">Régler la clé IA ↑</a>
       </div>
     </div>
-    <p class="lead">Indiquez simplement vos envies ci-dessous, puis copiez votre prompt personnalisé et collez-le dans votre IA (ou dans Antigravity / Claude Code / Cursor). Elle générera <code>strategy/my_strategy.mjs</code> et <code>backtest/my_strategy_backtest.py</code>.</p>
+    <p class="lead">Branchez le moteur d'IA choisi à l'étape 2 et discutez librement avec lui. Vous n'avez pas besoin de savoir coder ni de maîtriser la finance : l'IA explique chaque notion en français simple, applique les règles de vérification ML4T, écrit les deux fichiers de code, prépare vos notes GitHub dans <code>docs/project_notes/</code> et peut lancer le backtest 5 ans à votre place. Un lexique complet de tous les termes utilisés se trouve juste en bas de cet atelier.</p>
 
-    <div class="form-grid">
-      <div class="field"><label for="stAuthor">Votre prénom / pseudo</label><input type="text" id="stAuthor" value="Mon Prénom" oninput="updatePrompt()"></div>
-      <div class="field"><label for="stBotName">Nom de votre bot</label><input type="text" id="stBotName" value="Mon Bot Perso" oninput="updatePrompt()"></div>
-      <div class="field">
-        <label for="stHorizon">Horizon souhaité</label>
-        <select id="stHorizon" onchange="updatePrompt()">
-          <option value="À définir ensemble avec l'IA">Je ne sais pas encore — aide-moi à choisir</option>
-          <option value="Swing court terme (quelques jours à 2 semaines)">Swing court terme (quelques jours à 2 sem.)</option>
-          <option value="Moyen terme / Hebdomadaire (plusieurs semaines)">Moyen terme / Rééquilibrage hebdo</option>
-          <option value="Long terme / Mensuel (faible rotation)">Long terme / Mensuel (peu d'ordres)</option>
-        </select>
+    <!-- Barre de statut connexion IA -->
+    <div class="studio-bar" id="studioStatusBar">
+      <div class="studio-conn">
+        <span class="status-dot warn" id="studioDot"></span>
+        <strong id="studioConnTitle">Moteur IA prêt à être connecté</strong>
+        <span style="color:var(--muted)" id="studioConnSub">Renseignez votre clé API à l'étape 2 (ou ci-dessous) pour discuter en direct.</span>
       </div>
-      <div class="field">
-        <label for="stRisk">Tolérance au risque (Kill Switch)</label>
-        <select id="stRisk" onchange="updatePrompt()">
-          <option value="Prudent (perte jour max -2%, drawdown max -10%)">Prudent (jour -2 %, drawdown -10 %)</option>
-          <option value="Modéré (perte jour max -3%, drawdown max -15%)" selected>Modéré (jour -3 %, drawdown -15 %)</option>
-          <option value="Offensif (perte jour max -4%, drawdown max -20%)">Offensif (jour -4 %, drawdown -20 %)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="stMode">IA en séance</label>
-        <select id="stMode" onchange="updatePrompt()">
-          <option value="Hybride : filtres quantitatifs + validation par mon API IA (ctx.ai)">Hybride : quant + validation IA en séance</option>
-          <option value="100 % mathématique déterministe (0 appel IA en séance, coût 0 €)">100 % mathématique (0 appel IA)</option>
-          <option value="À discuter avec l'IA selon ma stratégie">Je laisse l'IA me conseiller</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="stUniverse">Univers d'actifs</label>
-        <select id="stUniverse" onchange="updatePrompt()">
-          <option value="Univers dynamique mensuel de 72 grandes capitalisations US inclus">Univers dynamique 72 actions US</option>
-          <option value="ETFs macro uniquement (SPY, QQQ, IWM, TLT, GLD, SMH...)">ETFs macro uniquement (SPY, QQQ, GLD…)</option>
-          <option value="Liste personnalisée d'actions / ETFs que nous définirons ensemble">Liste personnalisée de tickers US</option>
-        </select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-free" title="Protocole ML4T et pédagogie en français simple">Protocole ML4T · Français simple</span>
+        <span class="badge badge-free" id="studioModeBadge">Mode navigateur direct</span>
       </div>
     </div>
 
-    <div class="field">
-      <label>Sources de données à explorer</label>
-      <div class="chip-row" id="sourceChips">
-        <span class="chip on" onclick="toggleChip(this)">Indicateurs techniques</span>
-        <span class="chip on" onclick="toggleChip(this)">Macro &amp; Breadth</span>
-        <span class="chip on" onclick="toggleChip(this)">Bilans SEC EDGAR</span>
-        <span class="chip on" onclick="toggleChip(this)">Earnings Finnhub</span>
-        <span class="chip" onclick="toggleChip(this)">News Benzinga 36h</span>
+    <!-- Connecteur rapide si l'utilisateur a choisi "none" à l'étape 2 ou n'a pas encore collé sa clé -->
+    <div class="quick-ai-box" id="quickAiBox" style="display:none">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">Connexion rapide pour l'atelier (utile même si votre bot tourne sans IA pendant la bourse) :</div>
+      <div class="form-grid" style="margin:0">
+        <div class="field">
+          <label for="studioQuickProvider">Fournisseur IA</label>
+          <select id="studioQuickProvider" onchange="syncQuickAi()">
+            <option value="gemini">Google Gemini (gratuit)</option>
+            <option value="groq">Groq Llama 3.3 (gratuit)</option>
+            <option value="mistral">Mistral AI (gratuit)</option>
+            <option value="openai">OpenAI (GPT-4.1-mini)</option>
+            <option value="anthropic">Anthropic (Claude Sonnet)</option>
+            <option value="openrouter">OpenRouter (multi-modèles)</option>
+            <option value="openai_compatible">API compatible OpenAI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="studioQuickKey">Clé API (mémoire locale)</label>
+          <div class="secret-wrap">
+            <input type="password" id="studioQuickKey" placeholder="Collez votre clé API..." oninput="syncQuickAi()">
+            <button type="button" class="secret-toggle" onclick="toggleSecret('studioQuickKey', this)">Afficher</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="studioQuickModel">Modèle (optionnel)</label>
+          <input type="text" id="studioQuickModel" placeholder="Défaut du fournisseur" oninput="syncQuickAi()">
+        </div>
       </div>
     </div>
-    <div class="field" style="margin-top:12px">
-      <label for="stNotes">Idées ou contraintes personnelles (optionnel)</label>
-      <textarea id="stNotes" rows="2" placeholder="Ex : limiter le nombre d'ordres par semaine, privilégier les entreprises rentables..." oninput="updatePrompt()"></textarea>
-    </div>
 
-    <div class="terminal">
-      <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Votre Prompt Stratégie personnalisé</span></div>
-        <button class="copy-btn" onclick="copyById('generatedPrompt', this)">Copier</button>
+    <!-- 1. Grandes pistes d'orientation (multi-sélectionnables, aucune imposée) -->
+    <h3 style="margin-top:6px">1. Pistes de départ <span style="font-weight:400;color:var(--muted);font-size:13px">(facultatives et combinables librement)</span></h3>
+    <div class="track-grid" id="trackGrid"></div>
+
+    <!-- 2. Cadrage & Ressources mises à disposition de l'IA -->
+    <details class="studio-details" open>
+      <summary>
+        <span>2. Cadrage, univers, sources de données et garde-fous ML4T transmis à l'IA</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:500">Afficher / Masquer ▾</span>
+      </summary>
+      <div class="form-grid" style="margin-top:4px">
+        <div class="field"><label for="stAuthor">Votre prénom ou pseudo</label><input type="text" id="stAuthor" value="Mon Prénom" oninput="updateStudioContext()"></div>
+        <div class="field"><label for="stBotName">Nom de votre bot</label><input type="text" id="stBotName" value="Mon Bot Perso" oninput="updateStudioContext()"></div>
+        <div class="field">
+          <label for="stHorizon">Horizon et rythme souhaité</label>
+          <select id="stHorizon" onchange="updateStudioContext()">
+            <option value="À définir ensemble avec l'IA">Je ne sais pas encore (aide-moi à choisir)</option>
+            <option value="Swing court terme (quelques jours à 2 semaines)">Court terme (quelques jours à 2 semaines)</option>
+            <option value="Moyen terme / Rééquilibrage hebdomadaire ou progressif par tranches">Moyen terme (ajustement chaque semaine ou progressif)</option>
+            <option value="Long terme / Mensuel ou Trimestriel (peu d'ordres)">Long terme (mensuel ou trimestriel, peu d'ordres)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stRisk">Tolérance au risque (Kill Switch)</label>
+          <select id="stRisk" onchange="updateStudioContext()">
+            <option value="Prudent (perte jour max -2%, drawdown max -10%)">Prudent (jour -2 %, drawdown -10 %)</option>
+            <option value="Modéré (perte jour max -3%, drawdown max -15%)" selected>Modéré (jour -3 %, drawdown -15 %)</option>
+            <option value="Offensif (perte jour max -4%, drawdown max -20%)">Offensif (jour -4 %, drawdown -20 %)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stMode">Rôle de l'IA pendant les séances de bourse</label>
+          <select id="stMode" onchange="updateStudioContext()">
+            <option value="100 % mathématique déterministe en séance (0 appel IA, coût 0 €)">100 % mathématique en séance (0 € API)</option>
+            <option value="Hybride : filtres quantitatifs + veto/scoring IA sur news et earnings (ctx.ai)" selected>Hybride : filtres quant + veto ou score IA (ctx.ai)</option>
+            <option value="Comité IA en séance avec garde-fous quantitatifs stricts et fallback">Comité IA en séance avec secours mathématique</option>
+            <option value="À décider ensemble selon ma stratégie">Je laisse l'IA me conseiller</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stUniverse">Univers d'actifs</label>
+          <select id="stUniverse" onchange="updateStudioContext()">
+            <option value="Univers dynamique mensuel de 72 grandes capitalisations US inclus">Univers dynamique de 72 actions US</option>
+            <option value="Mix ETFs macro (SPY, QQQ, IWM, SMH, TLT, GLD) + actions leaders de l'univers 72">Mix ETFs macro et actions leaders (72)</option>
+            <option value="ETFs macro uniquement (SPY, QQQ, IWM, TLT, HYG, SMH, GLD)">ETFs macro uniquement (SPY, QQQ, GLD...)</option>
+            <option value="Liste personnalisée de tickers US (à définir ensemble)">Liste personnalisée de tickers US</option>
+          </select>
+        </div>
       </div>
-      <pre id="generatedPrompt"></pre>
+
+      <div class="field">
+        <label>Sources de données activées pour la conception</label>
+        <div class="chip-row" id="sourceChips">
+          <span class="chip on" onclick="toggleChip(this)">Indicateurs techniques (prix, tendances)</span>
+          <span class="chip on" onclick="toggleChip(this)">Macro et santé du marché (8 ETFs + Breadth)</span>
+          <span class="chip on" onclick="toggleChip(this)">Bilans financiers SEC EDGAR</span>
+          <span class="chip on" onclick="toggleChip(this)">Agenda des résultats Finnhub (14j)</span>
+          <span class="chip on" onclick="toggleChip(this)">Actualités Benzinga 36h</span>
+          <span class="chip on" onclick="toggleChip(this)">Mémoire entre séances (ctx.state)</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label>Garde-fous scientifiques (ML4T) transmis à l'IA</label>
+        <div class="chip-row" id="guardChips">
+          <span class="chip on" onclick="toggleChip(this)">Éviter trop d'achats/ventes (marge de tolérance)</span>
+          <span class="chip on" onclick="toggleChip(this)">Stops adaptés à la volatilité (éviter les faux signaux)</span>
+          <span class="chip on" onclick="toggleChip(this)">Protection en marché baissier (Or ou Cash)</span>
+          <span class="chip on" onclick="toggleChip(this)">Diversification et limite par secteur</span>
+          <span class="chip on" onclick="toggleChip(this)">Peu de paramètres et contrôle anti-hasard (DSR)</span>
+          <span class="chip on" onclick="toggleChip(this)">Sécurité du code et secours si l'IA ne répond pas</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="stNotes">Vos idées ou contraintes personnelles (champ libre)</label>
+        <textarea id="stNotes" rows="2" placeholder="Ex : un socle calme en ETFs et une poche d'entreprises rentables, au plus 2 ordres par semaine, pas d'achat avant les résultats..." oninput="updateStudioContext()"></textarea>
+      </div>
+    </details>
+
+    <!-- Onglets de l'Atelier -->
+    <div class="segmented" role="tablist" aria-label="Modes de l'atelier">
+      <button class="seg-btn active" type="button" id="tabBtnChat" onclick="switchStudioTab('chat')">Discuter avec mon IA</button>
+      <button class="seg-btn" type="button" id="tabBtnCode" onclick="switchStudioTab('code')">Code et notes GitHub <span class="pill-count" id="codeCountPill" style="display:none">0</span></button>
+      <button class="seg-btn" type="button" id="tabBtnPrompt" onclick="switchStudioTab('prompt')">Prompt complet (IA externe)</button>
     </div>
 
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="copyById('generatedPrompt')">Copier mon Prompt</button>
-      <a class="btn btn-sm" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
-      <a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
-      <a class="btn btn-sm" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
-      <a class="btn btn-sm" href="https://chat.mistral.ai" target="_blank" rel="noopener">Le Chat ↗</a>
+    <!-- PANNEAU 1 : CHAT DIRECT IA -->
+    <div class="studio-panel active" id="studioPanel-chat">
+      <div class="phase-bar">
+        <button class="phase-btn" type="button" onclick="triggerPhase(1)">1. Lancer l'interview</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(2)">2. Rédiger et vérifier la SPEC</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(3)">3. Générer le code JS + Python</button>
+        <button class="phase-btn" type="button" onclick="toggleBacktestAuditBox()">4. Auditer un backtest</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(5)">5. Rédiger mes notes GitHub</button>
+        <button class="phase-btn" type="button" onclick="exportChatMarkdown()">Exporter (.md)</button>
+        <button class="phase-btn" type="button" onclick="resetStudioChat()">Nouvelle session</button>
+      </div>
+
+      <!-- Zone optionnelle pour coller un rapport de backtest 5 ans -->
+      <div class="quick-ai-box" id="backtestAuditBox" style="display:none">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">Collez ici la sortie console de <code>python3 backtest/my_strategy_backtest.py</code> :</div>
+        <textarea id="backtestPasteInput" rows="5" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--hairline-strong);background:var(--surface-2);color:var(--ink);font-family:monospace;font-size:12px" placeholder="Collez votre rapport ML4T (CAGR, Sharpe, MaxDD, régimes Low/Mid/High Vol, DSR...)"></textarea>
+        <div class="btn-row" style="margin:8px 0 0 0">
+          <button class="btn btn-primary btn-sm" type="button" onclick="sendBacktestForAudit()">Envoyer à mon IA pour audit</button>
+          <button class="btn btn-sm" type="button" onclick="toggleBacktestAuditBox(false)">Fermer</button>
+        </div>
+      </div>
+
+      <div class="chat-shell">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-composer">
+          <div class="chat-input-row">
+            <textarea id="chatInput" rows="2" placeholder="Expliquez votre idée avec vos propres mots, répondez aux questions de l'IA ou demandez des variantes... (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)" onkeydown="handleChatKey(event)"></textarea>
+            <button class="btn btn-primary" type="button" id="chatSendBtn" onclick="sendChatMessage()">Envoyer</button>
+          </div>
+          <div class="chat-foot">
+            <span id="chatHintLine">Les données <code>ctx.*</code> et vos réglages sont transmis à l'IA à chaque message.</span>
+            <span id="studioServerHint">Optionnel : lancez <code>node scripts/studio.mjs</code> pour enregistrer les fichiers et lancer les tests depuis cette page.</span>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- PANNEAU 2 : CODE GÉNÉRÉ & EXPORT / STUDIO LOCAL -->
+    <div class="studio-panel" id="studioPanel-code">
+      <div class="notice notice-info" id="codeEmptyNotice">
+        Les fichiers <code>strategy/my_strategy.mjs</code>, <code>backtest/my_strategy_backtest.py</code> et vos notes <code>docs/project_notes/</code> apparaîtront ici dès que votre IA les aura générés (boutons <strong>3. Générer le code</strong> et <strong>5. Rédiger mes notes GitHub</strong>).
+      </div>
+
+      <!-- Barre d'actions Studio Local (visible quand node scripts/studio.mjs tourne) -->
+      <div class="studio-bar" id="localActionsBar" style="display:none">
+        <div class="studio-conn">
+          <span class="status-dot ok"></span>
+          <strong>Studio local connecté</strong>
+          <span style="color:var(--muted)">Enregistrez directement dans votre dépôt puis lancez les tests et le backtest.</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" type="button" onclick="saveArtifactsToRepo()">Enregistrer dans mon dépôt</button>
+          <button class="btn btn-sm" type="button" onclick="runLocalCommand('selftest')">Lancer selftest.mjs</button>
+          <button class="btn btn-sm" type="button" onclick="runLocalCommand('backtest')">Lancer le backtest 5 ans</button>
+        </div>
+      </div>
+
+      <div class="artifact-card">
+        <div class="artifact-head">
+          <div>
+            <strong>strategy/my_strategy.mjs</strong>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px" id="jsLinesMeta">En attente de génération</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" onclick="copyArtifact('js')">Copier</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="downloadArtifact('js')">Télécharger my_strategy.mjs</button>
+          </div>
+        </div>
+        <div class="check-pills" id="jsChecks"></div>
+        <div class="terminal" style="margin:8px 0 0 0">
+          <div class="terminal-bar">
+            <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">strategy/my_strategy.mjs</span></div>
+            <button class="copy-btn" onclick="copyArtifact('js', this)">Copier</button>
+          </div>
+          <pre id="artifactJsPre">// Aucun code JS généré pour le moment.</pre>
+        </div>
+      </div>
+
+      <div class="artifact-card">
+        <div class="artifact-head">
+          <div>
+            <strong>backtest/my_strategy_backtest.py</strong>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px" id="pyLinesMeta">En attente de génération</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" onclick="copyArtifact('py')">Copier</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="downloadArtifact('py')">Télécharger my_strategy_backtest.py</button>
+          </div>
+        </div>
+        <div class="check-pills" id="pyChecks"></div>
+        <div class="terminal" style="margin:8px 0 0 0">
+          <div class="terminal-bar">
+            <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">backtest/my_strategy_backtest.py</span></div>
+            <button class="copy-btn" onclick="copyArtifact('py', this)">Copier</button>
+          </div>
+          <pre id="artifactPyPre"># Aucun code Python de backtest généré pour le moment.</pre>
+        </div>
+      </div>
+
+      <div class="artifact-card">
+        <div class="artifact-head">
+          <div>
+            <strong>Notes GitHub (<code>docs/project_notes/</code>)</strong>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px" id="notesLinesMeta">En attente (phase 5 : décisions, versions et retours d'expérience)</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" onclick="copyArtifact('notes')">Copier</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="downloadArtifact('notes')">Télécharger les notes (.md)</button>
+          </div>
+        </div>
+        <div class="check-pills" id="notesChecks"></div>
+        <div class="terminal" style="margin:8px 0 0 0">
+          <div class="terminal-bar">
+            <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">docs/project_notes/ (décisions, journal et retours d'expérience)</span></div>
+            <button class="copy-btn" onclick="copyArtifact('notes', this)">Copier</button>
+          </div>
+          <pre id="artifactNotesPre"># Cliquez sur « 5. Rédiger mes notes GitHub » dans le chat après votre conception ou votre backtest pour générer vos entrées.</pre>
+        </div>
+      </div>
+
+      <!-- Sortie console du Studio Local -->
+      <div class="artifact-card" id="localConsoleCard" style="display:none">
+        <div class="artifact-head">
+          <strong id="localConsoleTitle">Sortie du studio local</strong>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="sendConsoleToAi()">Envoyer ce résultat à mon IA</button>
+        </div>
+        <div class="terminal" style="margin:0">
+          <div class="terminal-bar">
+            <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Console</span></div>
+            <button class="copy-btn" onclick="copyById('localConsoleOut', this)">Copier</button>
+          </div>
+          <pre id="localConsoleOut"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANNEAU 3 : PROMPT EXTERNE (ChatGPT, Claude.ai, Gemini, Antigravity, Cursor) -->
+    <div class="studio-panel" id="studioPanel-prompt">
+      <p class="lead" style="font-size:14px;margin-bottom:10px">Si vous préférez travailler dans Antigravity, Cursor, ChatGPT, Claude.ai ou Le Chat, copiez le prompt ci-dessous. Il reprend vos pistes cochées, vos sources de données et le protocole ML4T.</p>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Prompt complet prêt à coller</span></div>
+          <button class="copy-btn" onclick="copyById('generatedPrompt', this)">Copier</button>
+        </div>
+        <pre id="generatedPrompt"></pre>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="copyById('generatedPrompt')">Copier mon prompt</button>
+        <a class="btn btn-sm" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
+        <a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
+        <a class="btn btn-sm" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
+        <a class="btn btn-sm" href="https://chat.mistral.ai" target="_blank" rel="noopener">Le Chat ↗</a>
+      </div>
+    </div>
+
+    <!-- Lexique complet en bas de l'atelier -->
+    <details class="studio-details" id="studioGlossary" style="margin-top:18px" open>
+      <summary>
+        <span>Lexique de l'atelier : tous les termes boursiers expliqués simplement</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:500">Afficher / Masquer ▾</span>
+      </summary>
+      <div class="glossary-grid">
+        <div class="glossary-item"><b>ETF (SPY, QQQ, GLD, TLT...)</b><span>Un panier tout prêt qui suit d'un coup 500 grandes entreprises US (SPY), la Tech (QQQ), l'Or (GLD) ou les obligations d'État américaines (TLT).</span></div>
+        <div class="glossary-item"><b>SMA200 (moyenne mobile 200 jours)</b><span>Le prix moyen d'une action sur les 200 derniers jours de bourse. Au-dessus, la tendance de fond reste haussière ; en dessous, le marché est fragile.</span></div>
+        <div class="glossary-item"><b>Momentum (élan de hausse)</b><span>Mesure si un titre monte régulièrement sur les derniers mois. Les stratégies momentum misent sur les titres déjà bien orientés plutôt que sur ceux qui chutent.</span></div>
+        <div class="glossary-item"><b>Volatilité et ATR</b><span>Mesure l'amplitude habituelle des secousses quotidiennes d'une action. Plus un titre bouge fort, plus on adapte la taille de la position et l'écart du stop-loss.</span></div>
+        <div class="glossary-item"><b>Breadth (santé interne du marché)</b><span>Pourcentage des 72 grandes actions suivies qui sont en tendance haussière. Permet de voir si la hausse repose sur tout le marché ou seulement sur 3 géants.</span></div>
+        <div class="glossary-item"><b>Bear Market (marché baissier)</b><span>Période de baisse prolongée de la bourse (souvent plus de 15 à 20 % sous le plus haut). Un bouclier macro réduit alors les actions au profit de l'Or ou du Cash.</span></div>
+        <div class="glossary-item"><b>Drawdown (baisse maximale)</b><span>Le plus gros recul subi depuis un record du portefeuille. Par exemple, -15 % signifie qu'un pic à 100 000 $ est redescendu à 85 000 $.</span></div>
+        <div class="glossary-item"><b>Stop-loss et Whipsaw (faux signal)</b><span>Un stop-loss vend automatiquement si un titre baisse trop. S'il est trop serré sur une action nerveuse, le bot vend sur un simple bruit juste avant que le cours remonte (whipsaw).</span></div>
+        <div class="glossary-item"><b>Tranchage (achats progressifs)</b><span>Au lieu de tout rééquilibrer d'un seul coup un mauvais jour, le bot n'ajuste qu'une fraction du portefeuille chaque semaine pour lisser son timing.</span></div>
+        <div class="glossary-item"><b>Deadband (marge de tolérance)</b><span>Écart minimal en dessous duquel le bot ne touche à rien (ex. +-5 %). Cela évite de passer des ordres inutiles et économise des frais.</span></div>
+        <div class="glossary-item"><b>Frais et slippage</b><span>Les frais de passage d'ordre et le petit décalage de prix entre la décision et l'exécution réelle. Trop d'ordres finissent par manger la performance.</span></div>
+        <div class="glossary-item"><b>Backtest et ML4T</b><span>Simulation sur les 5 dernières années de vrais cours de bourse. ML4T regroupe des tests statistiques pour vérifier que la stratégie tient sur différents climats de marché.</span></div>
+        <div class="glossary-item"><b>Ratio de Sharpe et DSR</b><span>Le Sharpe compare le gain obtenu au risque pris (plus il est élevé, mieux c'est). Le DSR contrôle que ce bon score ne vient pas juste du hasard après trop d'essais.</span></div>
+        <div class="glossary-item"><b>Overfitting (sur-ajustement)</b><span>Quand une stratégie a trop de règles calibrées sur mesure pour le passé : elle paraît parfaite en simulation, puis échoue dès qu'elle tourne en vrai.</span></div>
+        <div class="glossary-item"><b>Paper Trading et Kill Switch</b><span>Le Paper Trading teste votre bot en direct avec de l'argent virtuel (4 semaines conseillées). Le Kill Switch coupe les achats si une journée dérape.</span></div>
+      </div>
+    </details>
 
     <ul class="tasks">
-      <li onclick="toggleCheck(this, 'chk_strat_1')"><input type="checkbox" id="chk_strat_1"><span>J'ai conçu ma stratégie (ou je démarre en mode observation le temps de valider l'infrastructure).</span></li>
+      <li onclick="toggleCheck(this, 'chk_strat_1')"><input type="checkbox" id="chk_strat_1"><span>J'ai défini ma stratégie avec mon IA (ou je démarre en mode observation le temps de vérifier l'installation).</span></li>
     </ul>
   </section>
 
@@ -920,16 +1740,34 @@
     <div class="card-head">
       <div>
         <div class="step-kicker">Étape 5 · 10 min</div>
-        <h2>Générer votre <code>.env</code> &amp; déployer sur Google Cloud Run</h2>
+        <h2>Générer votre fichier <code>.env</code> et déployer sur Google Cloud Run</h2>
       </div>
       <a class="btn btn-primary btn-sm" href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console ↗</a>
     </div>
-    <p class="lead">Tout se fait dans votre navigateur via Google Cloud Shell. Votre bot reste largement sous le quota gratuit permanent (<strong>0 €/mois</strong>).</p>
+    <p class="lead">Google Cloud Run fait tourner votre bot sur un serveur Google pendant les heures d'ouverture de la Bourse américaine (15h30 à 22h00, heure de Paris), puis le coupe automatiquement. Le quota gratuit mensuel couvre largement cet usage (0 €/mois). Le fichier <code>.env</code> rassemble vos clés API sur ce serveur et ne doit jamais être envoyé sur GitHub.</p>
+    <div class="explainer">
+      <strong>Mode quasi-automatique :</strong> vous n'avez besoin de faire à la main que la création du projet Google Cloud et l'alerte budget à 1 €. Toute la suite (préparation du <code>.env</code>, déploiement sur Cloud Run, création des tâches planifiées et tests à blanc) peut être lancée automatiquement par votre IA ou par le script unique <code>./scripts/deploy_gcp.sh</code> dans Cloud Shell.
+    </div>
+
+    <div class="shot-grid">
+      <figure class="shot-figure">
+        <img src="docs/images/gcp-new-project.png" alt="Créer un projet dans Google Cloud Console" loading="lazy" onclick="openLightbox(this)">
+        <figcaption>1. Cliquez sur le sélecteur de projet en haut à gauche puis sur Nouveau projet. Relevez ensuite la valeur affichée dans la colonne Identifiant.</figcaption>
+      </figure>
+      <figure class="shot-figure">
+        <img src="docs/images/gcp-budgets.png" alt="Menu Facturation et Budgets et plafonds dans Google Cloud Console" loading="lazy" onclick="openLightbox(this)">
+        <figcaption>2. Dans le menu Facturation, ouvrez Budgets et plafonds puis cliquez sur + Créer pour poser votre alerte à 1 €.</figcaption>
+      </figure>
+    </div>
+    <figure class="shot-figure">
+      <img src="docs/images/gcp-cloud-run-shell.png" alt="Barre du haut Google Cloud Console et icône Cloud Shell" loading="lazy" onclick="openLightbox(this)">
+      <figcaption>3. Vérifiez que votre projet est sélectionné en haut à gauche, puis cliquez sur l'icône Cloud Shell (&gt;_) en haut à droite pour ouvrir le terminal dans le navigateur. Cliquez sur chaque image pour agrandir.</figcaption>
+    </figure>
 
     <ul class="tasks">
-      <li onclick="toggleCheck(this, 'chk_gcp_1')"><input type="checkbox" id="chk_gcp_1"><span>Créer un nouveau projet sur <strong>console.cloud.google.com</strong> et noter son <strong>ID de projet</strong> exact.</span></li>
-      <li onclick="toggleCheck(this, 'chk_gcp_2')"><input type="checkbox" id="chk_gcp_2"><span>Activer la facturation + créer une <strong>alerte budget à 1 €</strong> dans <em>Facturation → Budgets et alertes</em>.</span></li>
-      <li onclick="toggleCheck(this, 'chk_gcp_3')"><input type="checkbox" id="chk_gcp_3"><span>Ouvrir <strong>Cloud Shell</strong> (icône <code>&gt;_</code> en haut à droite de la console) — rien à installer sur votre PC.</span></li>
+      <li onclick="toggleCheck(this, 'chk_gcp_1')"><input type="checkbox" id="chk_gcp_1"><span>Créer un projet sur <strong>console.cloud.google.com</strong> et noter son identifiant exact (colonne Identifiant).</span></li>
+      <li onclick="toggleCheck(this, 'chk_gcp_2')"><input type="checkbox" id="chk_gcp_2"><span>Activer la facturation puis créer une alerte budget à 1 € dans <em>Facturation</em>, section <em>Budgets et plafonds</em>.</span></li>
+      <li onclick="toggleCheck(this, 'chk_gcp_3')"><input type="checkbox" id="chk_gcp_3"><span>Ouvrir <strong>Cloud Shell</strong> (icône <code>&gt;_</code> en haut à droite) directement dans le navigateur.</span></li>
     </ul>
 
     <div class="form-grid">
@@ -937,24 +1775,24 @@
       <div class="field">
         <label for="inpGcpRegion">Région Cloud Run</label>
         <select id="inpGcpRegion" onchange="updateAll()">
-          <option value="europe-west1" selected>europe-west1 (Belgique — recommandé)</option>
+          <option value="europe-west1" selected>europe-west1 (Belgique, recommandé)</option>
           <option value="europe-west9">europe-west9 (Paris)</option>
-          <option value="us-central1">us-central1 (USA)</option>
+          <option value="us-central1">us-central1 (États-Unis)</option>
         </select>
       </div>
       <div class="field">
         <label for="inpResetCode">KILL_SWITCH_RESET_CODE</label>
         <div style="display:flex;gap:8px">
-          <input type="text" id="inpResetCode" placeholder="Code secret déblocage" oninput="updateAll()">
+          <input type="text" id="inpResetCode" placeholder="Code secret de déblocage" oninput="updateAll()">
           <button class="btn btn-sm" type="button" onclick="genResetCode()">Générer</button>
         </div>
       </div>
-      <div class="field"><label for="inpSecEmail">Email / pseudo pour SEC EDGAR</label><input type="text" id="inpSecEmail" placeholder="mon-pseudo@example.com" oninput="updateAll()"></div>
+      <div class="field"><label for="inpSecEmail">Email ou pseudo pour SEC EDGAR</label><input type="text" id="inpSecEmail" placeholder="mon-pseudo@example.com" oninput="updateAll()"></div>
     </div>
 
     <div class="terminal">
       <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">.env — généré localement dans votre navigateur</span></div>
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">.env (généré localement dans votre navigateur)</span></div>
         <button class="copy-btn" onclick="copyById('envPreview', this)">Copier</button>
       </div>
       <pre id="envPreview"></pre>
@@ -964,10 +1802,10 @@
       <button class="btn" onclick="copyById('envPreview')">Copier dans le presse-papiers</button>
     </div>
 
-    <h3>Commandes à exécuter dans Google Cloud Shell</h3>
+    <h3>Commandes à lancer dans Google Cloud Shell</h3>
     <div class="terminal">
       <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Google Cloud Shell — Déploiement en 1 commande</span></div>
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Google Cloud Shell : déploiement</span></div>
         <button class="copy-btn" onclick="copyById('cmdDeploy', this)">Copier</button>
       </div>
       <pre id="cmdDeploy"></pre>
@@ -975,79 +1813,91 @@
 
     <div class="terminal">
       <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Tester vos 2 jobs déployés (DRY RUN + Rapport PNG Discord)</span></div>
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Tester les 2 jobs déployés (DRY RUN et rapport Discord)</span></div>
         <button class="copy-btn" onclick="copyById('cmdTest', this)">Copier</button>
       </div>
       <pre id="cmdTest"></pre>
     </div>
 
     <ul class="tasks">
-      <li onclick="toggleCheck(this, 'chk_gcp_4')"><input type="checkbox" id="chk_gcp_4"><span>J'ai exécuté <code>./scripts/deploy_gcp.sh</code> et reçu mon premier graphique PNG dans Discord !</span></li>
+      <li onclick="toggleCheck(this, 'chk_gcp_4')"><input type="checkbox" id="chk_gcp_4"><span>J'ai lancé <code>./scripts/deploy_gcp.sh</code> et reçu mon premier graphique dans Discord.</span></li>
     </ul>
   </section>
 
-  <!-- ÉTAPE 6 : BACKTEST, KILL SWITCH & SÉCURITÉ -->
+  <!-- ÉTAPE 6 : KILL SWITCH, MAINTENANCE & SÉCURITÉ -->
   <section class="card" id="sec-backtest">
     <div class="card-head">
       <div>
         <div class="step-kicker">Étape 6 · Référence</div>
-        <h2>Backtest 5 ans ML4T, Kill Switch &amp; Sécurité</h2>
+        <h2>Kill Switch, maintenance et règles de sécurité</h2>
       </div>
     </div>
-    <p class="lead">Avant de laisser votre stratégie tourner en continu, testez-la sur 5 ans d'historique réel avec zéro dépendance Python.</p>
+    <p class="lead">Le Kill Switch fonctionne comme un disjoncteur électrique : il se déclenche tout seul quand le portefeuille perd trop vite, puis attend votre feu vert manuel avant de reprendre les achats. Pour relancer ou auditer un backtest sur 5 ans, revenez à l'<a href="#sec-strategy">étape 4 (Atelier stratégie)</a> ou demandez directement à votre IA.</p>
 
-    <div class="terminal">
-      <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Backtest 5 ans &amp; Diagnostics ML4T</span></div>
-        <button class="copy-btn" onclick="copyById('cmdBacktest', this)">Copier</button>
+    <h3>Comment fonctionne le Kill Switch</h3>
+    <div class="app-grid">
+      <div class="app-card">
+        <div class="app-card-title">1. Déclenchement automatique</div>
+        <div class="app-card-role">Vérifié toutes les 10 minutes en séance</div>
+        <div class="app-card-desc">À chaque cycle, le bot compare automatiquement votre solde actuel à celui du matin (perte du jour) et à votre record historique (drawdown). Vous n'avez rien à surveiller : si un seuil est franchi, la protection s'active immédiatement.</div>
       </div>
-      <pre id="cmdBacktest">python3 backtest/my_strategy_backtest.py</pre>
+      <div class="app-card">
+        <div class="app-card-title">2. Blocage des achats, ventes autorisées</div>
+        <div class="app-card-role">Mémoire conservée dans Google Cloud</div>
+        <div class="app-card-desc">En mode HALT, tout nouvel achat est refusé et vous recevez une alerte rouge sur Discord. Les ventes de protection (stop-loss) restent autorisées pour sortir d'un titre qui chute. L'état est enregistré dans <code>state/kill_switch.json</code> et reste verrouillé même le lendemain.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-card-title">3. Déblocage manuel après vérification</div>
+        <div class="app-card-role">Vous gardez le dernier mot</div>
+        <div class="app-card-desc">Le bot ne redémarre jamais les achats tout seul après un HALT. Une fois la baisse comprise, vous le réarmez soit par la commande ci-dessous dans Cloud Shell (ou via votre IA), soit sur Discord avec <code>/unlock MAIN &lt;votre-code&gt;</code> si le bot Q&amp;A est activé.</div>
+      </div>
     </div>
 
-    <h3>Niveaux automatiques du Kill Switch</h3>
+    <h3>Seuils par défaut (réglables dans <code>strategy/my_strategy.mjs</code>)</h3>
     <table>
-      <thead><tr><th>Niveau</th><th>Déclencheur par défaut</th><th>Action automatique</th></tr></thead>
+      <thead><tr><th>Niveau</th><th>Condition automatique</th><th>Ce que fait le bot</th></tr></thead>
       <tbody>
-        <tr><td><strong style="color:var(--green)">GREEN</strong></td><td>Normal</td><td>Exécution normale (100 %)</td></tr>
-        <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>Drawdown HWM ≤ <code>-10 %</code></td><td>Taille des nouveaux achats réduite à <strong>75 %</strong></td></tr>
-        <tr><td><strong style="color:var(--red)">HALT</strong></td><td>Perte jour ≤ <code>-3 %</code> ou Drawdown ≤ <code>-15 %</code></td><td><strong>Bloque tous les nouveaux achats</strong> + alerte rouge Discord</td></tr>
+        <tr><td><strong style="color:var(--green)">GREEN</strong></td><td>Situation normale</td><td>Achats et ventes normaux (100 % de la taille prévue)</td></tr>
+        <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>Baisse &le; <code>-10 %</code> sous le plus haut</td><td>Achats toujours actifs mais réduits automatiquement à 75 % de leur taille</td></tr>
+        <tr><td><strong style="color:var(--red)">HALT</strong></td><td>Perte du jour &le; <code>-3 %</code> ou baisse &le; <code>-15 %</code> sous le plus haut</td><td>Achats verrouillés (ventes de protection autorisées) + alerte rouge Discord jusqu'à votre déblocage manuel</td></tr>
       </tbody>
     </table>
 
     <div class="terminal">
       <div class="terminal-bar">
-        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Maintenance &amp; Déverrouillage Kill Switch</span></div>
+        <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">Maintenance et déverrouillage du Kill Switch (ou via votre IA)</span></div>
         <button class="copy-btn" onclick="copyById('cmdMaint', this)">Copier</button>
       </div>
       <pre id="cmdMaint"></pre>
     </div>
 
     <div class="notice notice-danger">
-      <strong>🔒 Les 4 règles d'or de sécurité :</strong>
-      (1) Ne commitez jamais <code>.env</code> sur GitHub (vérifiez toujours <code>git status</code>). ·
-      (2) Ne collez jamais vos clés API dans un chat IA ou Discord. ·
-      (3) Conservez votre alerte budget à 1 € sur Google Cloud (et un plafond si API IA payante). ·
-      (4) Observez votre stratégie plusieurs mois en Paper Trading avant d'envisager l'argent réel.
+      <strong>Quatre règles de sécurité à garder en tête :</strong>
+      (1) ne commitez jamais <code>.env</code> sur GitHub (vérifiez toujours <code>git status</code>) ;
+      (2) ne collez jamais vos clés API dans un chat IA public ni sur Discord ;
+      (3) gardez votre alerte budget à 1 € sur Google Cloud (et un plafond si votre API IA est payante) ;
+      (4) observez votre stratégie plusieurs semaines en Paper Trading avant toute décision en argent réel.
     </div>
   </section>
 
   <footer class="footer">
-    PetitGateauTrading · 100 % local, open-source et sans télémétrie · Documentation complète dans <code>docs/</code> et <code>Guide_Demarrage_PetitGateauTrading.pdf</code>
+    PetitGateauTrading · Projet local et open-source · Guides détaillés dans <code>docs/</code> et <code>Guide_Demarrage_PetitGateauTrading.pdf</code>
   </footer>
 </main>
 
+<div class="lightbox" id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" src="" alt="Aperçu agrandi"></div>
 <div class="toast" id="toast">Copié</div>
 
 <script>
 const AI_PROVIDERS = {
-  gemini: { name: 'Google Gemini (AI Studio)', envKey: 'GEMINI_API_KEY', defaultModel: 'gemini-2.5-flash', url: 'https://aistudio.google.com/apikey', placeholder: 'AIzaSy...', steps: ['Ouvrez <strong>aistudio.google.com/apikey</strong> avec votre compte Google.', 'Cliquez sur <strong>Create API key → Create API key in new project</strong>.', 'Copiez la clé (<code>AIza...</code>) ci-dessous. <strong>Aucune carte bancaire requise.</strong>'] },
-  groq: { name: 'Groq Cloud (Llama 3.3 70B)', envKey: 'GROQ_API_KEY', defaultModel: 'llama-3.3-70b-versatile', url: 'https://console.groq.com/keys', placeholder: 'gsk_...', steps: ['Créez un compte gratuit sur <strong>console.groq.com</strong>.', 'Allez dans <strong>API Keys → Create API Key</strong>.', 'Copiez la clé (<code>gsk_...</code>) ci-dessous.'] },
-  mistral: { name: 'Mistral AI (Français)', envKey: 'MISTRAL_API_KEY', defaultModel: 'mistral-small-latest', url: 'https://console.mistral.ai/api-keys', placeholder: 'Votre clé Mistral...', steps: ['Créez un compte sur <strong>console.mistral.ai</strong>.', 'Activez le plan gratuit <em>Experiment</em> dans <strong>Workspace → Billing</strong>.', 'Créez votre clé dans <strong>API Keys → Create new key</strong>.'] },
-  openai: { name: 'OpenAI API (GPT-4.1-mini)', envKey: 'OPENAI_API_KEY', defaultModel: 'gpt-4.1-mini', url: 'https://platform.openai.com/api-keys', placeholder: 'sk-proj-...', steps: ['Connectez-vous sur <strong>platform.openai.com</strong> (distinct de ChatGPT Plus).', 'Ajoutez 5 $ prépayés dans <em>Billing</em> et fixez un plafond <strong>5 $</strong> dans <em>Limits</em>.', 'Créez votre clé dans <strong>API keys → + Create new secret key</strong>.'] },
-  anthropic: { name: 'Anthropic API (Claude)', envKey: 'ANTHROPIC_API_KEY', defaultModel: 'claude-sonnet-4-20250514', url: 'https://console.anthropic.com/settings/keys', placeholder: 'sk-ant-...', steps: ['Connectez-vous sur <strong>console.anthropic.com</strong> (distinct de Claude Pro).', 'Ajoutez 5 $ prépayés dans <em>Billing</em> et fixez un plafond dans <em>Limits</em>.', 'Créez votre clé dans <strong>API Keys → + Create Key</strong>.'] },
-  openrouter: { name: 'OpenRouter (Multi-modèles)', envKey: 'OPENROUTER_API_KEY', defaultModel: 'google/gemini-2.5-flash', url: 'https://openrouter.ai/keys', placeholder: 'sk-or-v1-...', steps: ['Créez un compte sur <strong>openrouter.ai</strong>.', 'Allez dans <strong>Keys → Create Key</strong> (<code>sk-or-v1-...</code>).', 'Optionnel : indiquez un modèle gratuit (suffixe <code>:free</code>) dans <code>AI_MODEL</code>.'] },
-  openai_compatible: { name: 'API compatible OpenAI (DeepSeek…)', envKey: 'AI_API_KEY', defaultModel: 'deepseek-chat', url: 'https://platform.deepseek.com/api_keys', placeholder: 'sk-...', needsBaseUrl: true, steps: ['Renseignez l’URL de base (ex : <code>https://api.deepseek.com/v1</code>) et votre clé API.', 'Indiquez le nom exact du modèle (ex : <code>deepseek-chat</code>).'] },
-  none: { name: 'Mode 100 % Mathématique (0 € / 0 IA)', envKey: '', defaultModel: '', url: '', placeholder: '', steps: ['Aucune clé API IA n’est requise.', 'Votre stratégie <code>strategy/my_strategy.mjs</code> tourne en 100 % mathématique déterministe.'] }
+  gemini: { name: 'Google Gemini (AI Studio)', envKey: 'GEMINI_API_KEY', defaultModel: 'gemini-2.5-flash', url: 'https://aistudio.google.com/apikey', placeholder: 'AIzaSy...', steps: ['Ouvrez <strong>aistudio.google.com/apikey</strong> avec votre compte Google.', 'Cliquez sur <strong>Create API key</strong> puis <strong>Create API key in new project</strong>.', 'Copiez la clé (<code>AIza...</code>) ci-dessous. Aucune carte bancaire n’est demandée.'] },
+  groq: { name: 'Groq Cloud (Llama 3.3 70B)', envKey: 'GROQ_API_KEY', defaultModel: 'llama-3.3-70b-versatile', url: 'https://console.groq.com/keys', placeholder: 'gsk_...', steps: ['Créez un compte gratuit sur <strong>console.groq.com</strong>.', 'Allez dans <strong>API Keys</strong> puis cliquez sur <strong>Create API Key</strong>.', 'Copiez la clé (<code>gsk_...</code>) ci-dessous.'] },
+  mistral: { name: 'Mistral AI (Français)', envKey: 'MISTRAL_API_KEY', defaultModel: 'mistral-small-latest', url: 'https://console.mistral.ai/api-keys', placeholder: 'Votre clé Mistral...', steps: ['Créez un compte sur <strong>console.mistral.ai</strong>.', 'Activez le plan gratuit <em>Experiment</em> dans <strong>Workspace</strong> puis <strong>Billing</strong>.', 'Créez votre clé dans <strong>API Keys</strong> puis <strong>Create new key</strong>.'] },
+  openai: { name: 'OpenAI API (GPT-4.1-mini)', envKey: 'OPENAI_API_KEY', defaultModel: 'gpt-4.1-mini', url: 'https://platform.openai.com/api-keys', placeholder: 'sk-proj-...', steps: ['Connectez-vous sur <strong>platform.openai.com</strong> (compte API séparé de ChatGPT Plus).', 'Ajoutez 5 $ prépayés dans <em>Billing</em> et fixez un plafond à 5 $ dans <em>Limits</em>.', 'Créez votre clé dans <strong>API keys</strong> puis <strong>+ Create new secret key</strong>.'] },
+  anthropic: { name: 'Anthropic API (Claude)', envKey: 'ANTHROPIC_API_KEY', defaultModel: 'claude-sonnet-4-20250514', url: 'https://console.anthropic.com/settings/keys', placeholder: 'sk-ant-...', steps: ['Connectez-vous sur <strong>console.anthropic.com</strong> (compte API séparé de Claude Pro).', 'Ajoutez 5 $ prépayés dans <em>Billing</em> et fixez un plafond dans <em>Limits</em>.', 'Créez votre clé dans <strong>API Keys</strong> puis <strong>+ Create Key</strong>.'] },
+  openrouter: { name: 'OpenRouter (Multi-modèles)', envKey: 'OPENROUTER_API_KEY', defaultModel: 'google/gemini-2.5-flash', url: 'https://openrouter.ai/keys', placeholder: 'sk-or-v1-...', steps: ['Créez un compte sur <strong>openrouter.ai</strong>.', 'Allez dans <strong>Keys</strong> puis <strong>Create Key</strong> (<code>sk-or-v1-...</code>).', 'Optionnel : indiquez un modèle gratuit (suffixe <code>:free</code>) dans <code>AI_MODEL</code>.'] },
+  openai_compatible: { name: 'API compatible OpenAI (DeepSeek...)', envKey: 'AI_API_KEY', defaultModel: 'deepseek-chat', url: 'https://platform.deepseek.com/api_keys', placeholder: 'sk-...', needsBaseUrl: true, steps: ['Renseignez l’URL de base (ex : <code>https://api.deepseek.com/v1</code>) et votre clé API.', 'Indiquez le nom exact du modèle (ex : <code>deepseek-chat</code>).'] },
+  none: { name: 'Mode 100 % mathématique (0 € / sans IA)', envKey: '', defaultModel: '', url: '', placeholder: '', steps: ['Aucune clé API IA n’est nécessaire pour faire tourner le bot en séance.', 'Votre stratégie <code>strategy/my_strategy.mjs</code> repose uniquement sur des règles mathématiques.'] }
 };
 
 const STORAGE_KEY = 'petitgateau_apple_guide_v1';
@@ -1070,9 +1920,23 @@ function saveState() {
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
-  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? 'Mode clair' : 'Mode sombre';
 }
 function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
+
+function openLightbox(imgEl) {
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  if (!lb || !lbImg || !imgEl) return;
+  lbImg.src = imgEl.src;
+  lbImg.alt = imgEl.alt || 'Aperçu agrandi';
+  lb.classList.add('open');
+}
+function closeLightbox() {
+  const lb = document.getElementById('lightbox');
+  if (lb) lb.classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -1082,7 +1946,13 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
 }
 
-function toggleSecret(id, show) { document.getElementById(id).type = show ? 'text' : 'password'; }
+function toggleSecret(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  if (btn) btn.textContent = showing ? 'Afficher' : 'Masquer';
+}
 
 function openTab(evt, panelId) {
   document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
@@ -1091,7 +1961,7 @@ function openTab(evt, panelId) {
   document.getElementById(panelId).classList.add('active');
 }
 
-function toggleChip(el) { el.classList.toggle('on'); updatePrompt(); }
+function toggleChip(el) { el.classList.toggle('on'); updateStudioContext(); }
 
 function toggleCheck(li, id) {
   const cb = document.getElementById(id);
@@ -1138,9 +2008,13 @@ function selectAi(provider) {
     ? ''
     : `<div class="form-grid" style="margin-top:12px">
         ${p.needsBaseUrl ? `<div class="field"><label>AI_BASE_URL</label><input type="text" id="inpAiBaseUrl" value="${state.aiBaseUrl}" oninput="state.aiBaseUrl=this.value;updateAll()"></div>` : ''}
-        <div class="field"><label>${p.envKey}</label><input type="password" id="inpAiKey" value="${state.aiKey}" placeholder="${p.placeholder}" oninput="state.aiKey=this.value;updateAll()"><div class="hint"><label style="display:inline;font-weight:500;cursor:pointer"><input type="checkbox" onchange="toggleSecret('inpAiKey', this.checked)"> Afficher</label></div></div>
-        <div class="field"><label>AI_MODEL (optionnel — défaut : ${p.defaultModel})</label><input type="text" id="inpAiModel" value="${state.aiModel}" placeholder="${p.defaultModel}" oninput="state.aiModel=this.value;updateAll()"></div>
+        <div class="field"><label>${p.envKey}</label><div class="secret-wrap"><input type="password" id="inpAiKey" value="${state.aiKey}" placeholder="${p.placeholder}" oninput="state.aiKey=this.value;updateAll()"><button type="button" class="secret-toggle" onclick="toggleSecret('inpAiKey', this)">Afficher</button></div></div>
+        <div class="field"><label>AI_MODEL (optionnel, défaut : ${p.defaultModel})</label><input type="text" id="inpAiModel" value="${state.aiModel}" placeholder="${p.defaultModel}" oninput="state.aiModel=this.value;updateAll()"></div>
       </div>`;
+
+  const shotHtml = p.shot
+    ? `<figure class="shot-figure" style="margin-top:12px"><img src="${p.shot.src}" alt="${p.name}" loading="lazy" onclick="openLightbox(this)"><figcaption>${p.shot.caption} Cliquez sur l’image pour agrandir.</figcaption></figure>`
+    : '';
 
   document.getElementById('aiDetailBox').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
@@ -1148,6 +2022,7 @@ function selectAi(provider) {
     </div>
     <ol style="margin:0 0 6px 0;padding-left:20px;font-size:14px">${p.steps.map(s => `<li style="margin-bottom:4px">${s}</li>`).join('')}</ol>
     ${inputsHtml}
+    ${shotHtml}
   `;
   updateAll();
 }
@@ -1160,43 +2035,886 @@ function genResetCode() {
   showToast('Code Kill Switch généré');
 }
 
-function updatePrompt() {
-  const author = document.getElementById('stAuthor').value.trim() || 'Mon Prénom';
-  const botName = document.getElementById('stBotName').value.trim() || 'Mon Bot Perso';
-  const horizon = document.getElementById('stHorizon').value;
-  const risk = document.getElementById('stRisk').value;
-  const mode = document.getElementById('stMode').value;
-  const universe = document.getElementById('stUniverse').value;
-  const notes = document.getElementById('stNotes').value.trim();
+/* ============================================================================
+ * ATELIER STRATÉGIE IA INTERACTIF — Connexion directe + Studio Local optionnel
+ * ============================================================================ */
+const STUDIO_STORAGE_KEY = 'petitgateau_studio_v1';
+
+const STUDIO_TRACKS = [
+  {
+    id: 'blank',
+    title: 'Feuille blanche',
+    tag: 'Libre',
+    desc: 'Aucune direction imposée : partez de vos propres idées ou envies.',
+    guideline: 'Feuille blanche : explorer librement les idées originales de l’utilisateur sans préjugé.'
+  },
+  {
+    id: 'allweather',
+    title: 'Équilibré deux poches (tous temps)',
+    tag: 'Équilibré',
+    desc: 'Un socle calme en ETFs (ex. SPY, QQQ, Or) ajusté rarement, complété par une poche d’actions en tendance haussière.',
+    guideline: 'Architecture deux poches Core/Satellite : socle ETFs (faible rotation, rééquilibrage trimestriel/bandes ±6%) + poche satellite actions en tendance (> SMA200, RS fort). Bon comportement sur les 3 régimes de volatilité.'
+  },
+  {
+    id: 'dual_momentum',
+    title: 'Double moteur et achats progressifs',
+    tag: 'Dynamique',
+    desc: 'Un socle d’ETFs et une sélection d’actions en fort élan (momentum), ajustés par petites tranches chaque semaine.',
+    guideline: 'Dual-Engine + Tranchage hebdomadaire (type Jegadeesh-Titman) : socle ETFs Antonacci (Dual Momentum > SMA200) + poche actions Top K multi-facteurs avec Rank-Buffer, cap sectoriel, pondération 1/sqrt(vol) et glissement hebdomadaire pour lisser le timing et éviter le whipsaw.'
+  },
+  {
+    id: 'sec_quality',
+    title: 'Entreprises rentables (bilans SEC)',
+    tag: 'Fondamental',
+    desc: 'Priorité aux sociétés solides (ventes et bénéfices en hausse, trésorerie saine, dette maîtrisée) dont le cours est orienté à la hausse.',
+    guideline: 'Quality + Trend : filtrage sur bilans officiels SEC EDGAR (rev_yoy_pct, eps_yoy_pct, operating_margin_pct, fcf_margin_pct, debt_to_equity) + filtre technique > SMA200 et évitement des Earnings imminents (Finnhub).'
+  },
+  {
+    id: 'macro_shield',
+    title: '100 % ETFs et protection baissière',
+    tag: 'ETFs macro',
+    desc: 'Uniquement des paniers d’indices (SPY, QQQ, IWM, SMH, TLT, GLD), avec repli automatique vers l’Or ou le Cash quand le marché baisse.',
+    guideline: 'Rotation Macro 100% ETFs : sélection par Dual Momentum + ciblage de volatilité + lecture Breadth/VIXY, bascule défensive automatique vers GLD/TLT (si > SMA200) ou Cash USD en marché baissier.'
+  },
+  {
+    id: 'hybrid_ai',
+    title: 'Mathématique + vérification par l’IA',
+    tag: 'Multi-IA',
+    desc: 'Les chiffres filtrent d’abord les meilleures candidates, puis votre IA vérifie les actualités récentes et les dates de résultats avant d’acheter.',
+    guideline: 'Hybride Quant + IA en séance : pré-sélection mathématique stricte (top candidats) puis appel ctx.ai.generateJson() pour veto/re-ranking sur actualités Benzinga 36h (untrusted_evidence) et Earnings Finnhub, avec fallback 100% déterministe obligatoire si l’API échoue.'
+  }
+];
+
+const studio = {
+  localMode: false,
+  localEnvConfigured: false,
+  localProvider: '',
+  localModel: '',
+  quickProvider: 'gemini',
+  quickKey: '',
+  quickModel: '',
+  selectedTracks: ['blank'],
+  messages: [],
+  generatedJs: '',
+  generatedPy: '',
+  generatedNotes: { decisions: '', issues: '', bugs: '' },
+  busy: false,
+  lastConsoleOutput: ''
+};
+
+try {
+  const savedStudio = JSON.parse(localStorage.getItem(STUDIO_STORAGE_KEY) || '{}');
+  if (savedStudio && typeof savedStudio === 'object') {
+    if (Array.isArray(savedStudio.selectedTracks) && savedStudio.selectedTracks.length) {
+      studio.selectedTracks = savedStudio.selectedTracks;
+    }
+    if (Array.isArray(savedStudio.messages)) studio.messages = savedStudio.messages.slice(-40);
+    if (typeof savedStudio.generatedJs === 'string') studio.generatedJs = savedStudio.generatedJs;
+    if (typeof savedStudio.generatedPy === 'string') studio.generatedPy = savedStudio.generatedPy;
+    if (savedStudio.generatedNotes && typeof savedStudio.generatedNotes === 'object') {
+      studio.generatedNotes = {
+        decisions: String(savedStudio.generatedNotes.decisions || ''),
+        issues: String(savedStudio.generatedNotes.issues || ''),
+        bugs: String(savedStudio.generatedNotes.bugs || '')
+      };
+    }
+  }
+} catch {}
+
+function saveStudioState() {
+  try {
+    localStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify({
+      selectedTracks: studio.selectedTracks,
+      messages: studio.messages.slice(-40),
+      generatedJs: studio.generatedJs,
+      generatedPy: studio.generatedPy,
+      generatedNotes: studio.generatedNotes
+    }));
+  } catch {}
+}
+
+function renderTracks() {
+  const grid = document.getElementById('trackGrid');
+  if (!grid) return;
+  grid.innerHTML = STUDIO_TRACKS.map(t => {
+    const sel = studio.selectedTracks.includes(t.id) ? ' selected' : '';
+    return `<button type="button" class="track-card${sel}" onclick="toggleTrack('${t.id}')">
+      <div class="track-head">
+        <span class="track-title">${t.title}</span>
+        <span class="track-tag">${t.tag}</span>
+      </div>
+      <div class="track-desc">${t.desc}</div>
+    </button>`;
+  }).join('');
+}
+
+function toggleTrack(id) {
+  if (id === 'blank') {
+    studio.selectedTracks = ['blank'];
+  } else {
+    studio.selectedTracks = studio.selectedTracks.filter(x => x !== 'blank');
+    if (studio.selectedTracks.includes(id)) {
+      studio.selectedTracks = studio.selectedTracks.filter(x => x !== id);
+    } else {
+      studio.selectedTracks.push(id);
+    }
+    if (studio.selectedTracks.length === 0) studio.selectedTracks = ['blank'];
+  }
+  saveStudioState();
+  renderTracks();
+  updateStudioContext();
+}
+
+function syncQuickAi() {
+  studio.quickProvider = document.getElementById('studioQuickProvider')?.value || 'gemini';
+  studio.quickKey = (document.getElementById('studioQuickKey')?.value || '').trim();
+  studio.quickModel = (document.getElementById('studioQuickModel')?.value || '').trim();
+  updateStudioConnectionBar();
+}
+
+function getActiveStudioAiConfig() {
+  // 1. Si l'utilisateur a choisi un vrai fournisseur IA à l'Étape 2 et saisi sa clé
+  if (state.provider && state.provider !== 'none' && state.aiKey.trim()) {
+    const p = AI_PROVIDERS[state.provider];
+    return {
+      source: 'step2',
+      provider: state.provider,
+      providerName: p.name,
+      apiKey: state.aiKey.trim(),
+      model: state.aiModel.trim() || p.defaultModel,
+      baseUrl: state.aiBaseUrl.trim()
+    };
+  }
+  // 2. Sinon, connecteur rapide dans l'Étape 4
+  if (studio.quickKey) {
+    const p = AI_PROVIDERS[studio.quickProvider] || AI_PROVIDERS.gemini;
+    return {
+      source: 'quick',
+      provider: studio.quickProvider,
+      providerName: p.name,
+      apiKey: studio.quickKey,
+      model: studio.quickModel || p.defaultModel,
+      baseUrl: state.aiBaseUrl.trim()
+    };
+  }
+  // 3. Sinon, si Studio Local est actif avec une clé .env déjà configurée côté serveur
+  if (studio.localMode && studio.localEnvConfigured) {
+    const p = AI_PROVIDERS[studio.localProvider] || { name: studio.localProvider || 'IA (.env)' };
+    return {
+      source: 'local_env',
+      provider: studio.localProvider,
+      providerName: `${p.name} (.env local)`,
+      apiKey: '__USE_SERVER_ENV__',
+      model: studio.localModel || '',
+      baseUrl: ''
+    };
+  }
+  return null;
+}
+
+function updateStudioConnectionBar() {
+  const dot = document.getElementById('studioDot');
+  const title = document.getElementById('studioConnTitle');
+  const sub = document.getElementById('studioConnSub');
+  const badge = document.getElementById('studioModeBadge');
+  const quickBox = document.getElementById('quickAiBox');
+  const localBar = document.getElementById('localActionsBar');
+  const serverHint = document.getElementById('studioServerHint');
+  if (!dot || !title) return;
+
+  const cfg = getActiveStudioAiConfig();
+  if (studio.localMode) {
+    badge.textContent = 'Studio Local Actif (0 CORS)';
+    badge.className = 'badge badge-free';
+    if (localBar) localBar.style.display = 'flex';
+    if (serverHint) serverHint.innerHTML = '🟢 <strong>Studio Local actif</strong> : sauvegarde directe, <code>selftest.mjs</code> et Backtest 5 ans disponibles dans l’onglet Code.';
+  } else {
+    badge.textContent = 'Mode Navigateur Direct';
+    badge.className = 'badge badge-free';
+    if (localBar) localBar.style.display = 'none';
+  }
+
+  if (cfg) {
+    dot.className = 'status-dot ok';
+    title.textContent = `Connecté à ${cfg.providerName}`;
+    sub.textContent = `Modèle : ${cfg.model || 'défaut'} · Prêt à concevoir votre stratégie en direct.`;
+    if (quickBox) quickBox.style.display = (state.provider === 'none' || !state.aiKey.trim()) && !studio.localEnvConfigured ? 'block' : 'none';
+  } else {
+    dot.className = 'status-dot warn';
+    title.textContent = state.provider === 'none'
+      ? 'Bot en mode sans IA : connectez une IA ci-dessous pour concevoir votre stratégie'
+      : 'En attente de votre clé API IA';
+    sub.textContent = 'Collez votre clé à l’étape 2 ou dans le connecteur rapide ci-dessous (ou utilisez l’onglet Prompt complet).';
+    if (quickBox) quickBox.style.display = 'block';
+  }
+}
+
+function buildStudioContextSummary() {
+  const author = document.getElementById('stAuthor')?.value.trim() || 'Mon Prénom';
+  const botName = document.getElementById('stBotName')?.value.trim() || 'Mon Bot Perso';
+  const horizon = document.getElementById('stHorizon')?.value || '';
+  const risk = document.getElementById('stRisk')?.value || '';
+  const mode = document.getElementById('stMode')?.value || '';
+  const universe = document.getElementById('stUniverse')?.value || '';
+  const notes = document.getElementById('stNotes')?.value.trim() || '';
   const sources = Array.from(document.querySelectorAll('#sourceChips .chip.on')).map(c => c.textContent.trim());
+  const guards = Array.from(document.querySelectorAll('#guardChips .chip.on')).map(c => c.textContent.trim());
+  const tracks = STUDIO_TRACKS.filter(t => studio.selectedTracks.includes(t.id));
 
-  document.getElementById('generatedPrompt').textContent =
-`Tu es mon Architecte Quantitatif & Développeur pour le projet open-source "PetitGateauTrading".
-Ce kit me fournit toute l'infrastructure (Alpaca Paper Trading, Google Cloud Run, Discord HD, Kill Switch, Data Guard, Multi-IA, moteur de backtest Python 5 ans + diagnostics ML4T), mais volontairement AUCUNE stratégie prédéfinie : je veux créer MA propre stratégie avec toi !
+  return { author, botName, horizon, risk, mode, universe, notes, sources, guards, tracks };
+}
 
-### MON PROFIL & MES ENVIES
-- Auteur : ${author} | Nom du bot : ${botName}
-- Horizon / rythme : ${horizon}
-- Tolérance au risque (Kill Switch) : ${risk}
-- IA en séance : ${mode}
-- Univers : ${universe}
-- Sources de données souhaitées : ${sources.length ? sources.join(' | ') : 'À définir ensemble'}${notes ? `\n- Notes : ${notes}` : ''}
+function buildStudioSystemPrompt() {
+  const c = buildStudioContextSummary();
+  const trackLines = c.tracks.map(t => `- ${t.title} : ${t.guideline}`).join('\n');
+  const guardLines = c.guards.length
+    ? c.guards.map(g => `- ${g}`).join('\n')
+    : '- Laisser une liberté totale tout en respectant les garde-fous durs Cash-Only du moteur.';
 
-### CE QUE JE TE DEMANDE (EN 2 TEMPS)
-1. Pose-moi 4 à 6 questions courtes pour affiner ma logique d'entrée, sortie, gestion du risque et taille de positions. Attends mes réponses avant de coder !
-2. Une fois validé, génère :
-   - \`strategy/my_strategy.mjs\` (Node.js 22 ES Module, 0 dépendance npm) exportant \`STRATEGY_META\` et \`async function evaluateStrategy(ctx)\`.
-   - \`backtest/my_strategy_backtest.py\` compatible avec \`backtest/engine.py\` et \`backtest/ml4t_diagnostics.py\` pour tester ma stratégie sur 5 ans d'historique Alpaca SIP.
+  return `Tu es l'Architecte Quantitatif Senior & Coach Pédagogue intégré à l'Atelier "PetitGateauTrading".
+Tu aides l'utilisateur (${c.author}) à inventer, structurer, coder, auditer et documenter SA PROPRE stratégie boursière sur mesure — aucune stratégie n'est imposée, tu laisses libre champ à sa créativité tout en appliquant la rigueur scientifique des skills **ML4T (Machine Learning for Trading)**.
 
-### RESSOURCES DISPONIBLES DANS \`ctx\`
-- \`ctx.account\`, \`ctx.positions\`, \`ctx.openOrders\`, \`ctx.recentOrders\`, \`ctx.nowET\`, \`ctx.universe\`, \`ctx.barsMap[sym]\` (~270j SIP)
-- \`ctx.indicators[sym]\` : price, perf_1d/5d/20d/63d/126d/252d_pct, mom_12m_1m_pct, sma20/50/200, ema9/21, above_sma50/200, rsi2/14, atr14, atr_pct, vol21/63_ann_pct, rs_vs_spy_63d_pct, rs_rating (1-99), beta_60d, alpha_60d_ann_pct, high_52w, dist_high_52w_pct, donchian20_high/low, obv_trend, adv20_usd
-- \`ctx.macro\` (SPY, QQQ, IWM, VIXY, TLT, HYG, SMH, GLD + breadth_sma50_pct / breadth_sma200_pct)
-- \`ctx.fundamentalsMap[sym]\` (SEC EDGAR 10-K/Q), \`ctx.earningsMap[sym]\` (Finnhub 14j + imminent_48h), \`ctx.newsMap[sym]\` (Benzinga 36h assainies)
-- \`ctx.state\` (persistant GCS), \`ctx.killSwitch\`, \`ctx.math\`, \`ctx.ai\` ({ enabled, provider, generateJson, generateText })
-- Retour : \`{ market_regime_analysis, orders: [{ action: "BUY"|"SELL_ALL"|"SELL_PARTIAL", symbol, notional?, sell_pct?, strategy?, reason? }] }\`
+### PÉDAGOGIE & ACCESSIBILITÉ (OBLIGATOIRE)
+- **L'utilisateur n'est pas forcément programmeur ni financier.**
+- Réponds toujours en **français clair, chaleureux et concret**.
+- Vulgarise systématiquement chaque terme financier ou technique (ex. Drawdown = pire baisse depuis un pic, SMA200 = tendance long terme sur 200 jours, Sharpe/DSR = rendement ajusté au risque non dû à la chance, Overfitting = réglage trop parfait sur le passé qui échoue en vrai) avec une explication simple en 1 phrase.
 
-Pose-moi tes questions pour démarrer !`;
+### PROFIL & PISTES D'ORIENTATION CHOISIES PAR L'UTILISATEUR
+- Auteur : ${c.author} | Nom du bot : ${c.botName}
+- Grandes lignes / pistes d'inspiration sélectionnées :
+${trackLines}
+- Horizon / cadence : ${c.horizon}
+- Tolérance au risque (Kill Switch) : ${c.risk}
+- Rôle de l'IA pendant les séances : ${c.mode}
+- Univers souhaité : ${c.universe}
+- Sources de données activées : ${c.sources.length ? c.sources.join(' | ') : 'À définir ensemble'}${c.notes ? `\n- Envies / contraintes libres de l'utilisateur : ${c.notes}` : ''}
+
+### PROTOCOLE SCIENTIFIQUE ML4T COMPLET (INSPIRÉ DES SKILLS ml4t-* & project-memory)
+${guardLines}
+1. **Hypothèse économique avant le code (ml4t-strategy-workflow)** : chaque règle doit avoir une raison logique simple et explicable en 1 phrase.
+2. **Zéro fuite temporelle (ml4t-lookahead-bias / ml4t-data-leakage)** : signal calculé sur clôture J -> exécution à l'ouverture J+1 uniquement.
+3. **Anti-overfitting & DSR (ml4t-backtest-overfitting / ml4t-deflated-sharpe)** : garder peu de paramètres, éviter de « bricoler » 20 seuils pour embellir le passé, contrôler le Deflated Sharpe Ratio (DSR) et le nombre d'essais.
+4. **Biais du survivant (ml4t-survivorship-bias)** : prévenir que choisir manuellement les stars actuelles gonfle artificiellement le backtest ; valoriser l'univers dynamique mensuel 72 actions ou les ETFs.
+5. **Coûts réels & anti-sur-rotation (ml4t-transaction-costs)** : compter 16 bps A/R (frais + slippage) et préférer une cadence posée (hebdo/tranchée/mensuelle) + deadband / Rank-Buffer.
+6. **Conscience des régimes (ml4t-regime-awareness)** : vérifier la tenue en volatilité Basse / Moyenne / Haute + bouclier Bear Market (\`SPY\` + \`Breadth\` + refuge \`GLD\`/Cash).
+7. **Taille de position & protection (ml4t-position-sizing / ml4t-kill-switch)** : diversification suffisante, cap sectoriel, sizing adapté à la volatilité, 100 % Cash-Only, Kill Switch actif.
+8. **Hygiène code JS & IA (ml4t-agent-governance)** : TOUJOURS utiliser \`??\` (jamais \`||\`) sur une métrique pouvant valoir \`0\` (ex. \`breadth_sma200_pct = 0\`) ; traiter \`ctx.newsMap\` comme donnée non fiable ; fallback déterministe obligatoire si \`ctx.ai\` échoue.
+9. **Mise en production progressive (ml4t-production-readiness)** : \`selftest.mjs\` -> backtest 5 ans -> \`DRY_RUN=1\` -> **validation Paper Trading de 4 semaines minimum**.
+10. **Mémoire projet GitHub (project-memory)** : documenter la stratégie, les résultats de backtest et les retours d'expérience dans \`docs/project_notes/\` (\`decisions.md\`, \`issues.md\`, \`bugs.md\`) sans jamais écrire de clés API.
+
+### RESSOURCES EXACTES DU KIT PetitGateauTrading
+1) \`strategy/my_strategy.mjs\` (Node.js 22 ES Module, 0 dépendance npm) :
+   - \`export const STRATEGY_META = { name, author, description, riskGuard: { maxDailyLossPct, maxDrawdownHaltPct, yellowDrawdownPct }, universe: { mode: 'dynamic_72'|'custom', customSymbols: [] }, portfolios: [{ id: 'MAIN', envPrefix: 'MAIN', label, shortLabel, plainLabel, accentColor, maxPositions, maxSinglePositionPct, minOrderNotional, maxOrdersPerCycle, minOpenMinutesET, buyLimitSlippageBps }] };\`
+   - \`export async function evaluateStrategy(ctx)\` retourne :
+     \`{ market_regime_analysis: string, orders: [{ action: 'BUY'|'SELL_ALL'|'SELL_PARTIAL', symbol, notional?, sell_pct?, strategy?, reason? }] }\`
+   - Contenu exact de \`ctx\` :
+     - \`ctx.profile\`, \`ctx.nowET\` ({ date, minutesSinceMidnight, iso }), \`ctx.account\` ({ equity, lastEquity, cash, longMarketValue, buyingPower })
+     - \`ctx.positions\` ([{ symbol, qty, qtyAvailable, marketValue, avgEntryPrice, currentPrice, unrealizedPlUsd, unrealizedPlPct, weightPct, sector }])
+     - \`ctx.openOrders\`, \`ctx.recentOrders\`, \`ctx.universe\` ({ symbols, sectors, source })
+     - \`ctx.barsMap[sym]\` (~270 séances OHLCV SIP ajustées splits : [{ t, o, h, l, c, v }])
+     - \`ctx.indicators[sym]\` : price, prev_close, perf_1d_pct, perf_5d_pct, perf_20d_pct, perf_63d_pct, perf_126d_pct, perf_252d_pct, mom_12m_1m_pct, sma20, sma50, sma200, ema9, ema21, above_sma50, above_sma200, rsi2, rsi14, atr14, atr_pct, vol21_ann_pct, vol63_ann_pct, rs_vs_spy_63d_pct, rs_rating (1-99), beta_60d, alpha_60d_ann_pct, high_52w, dist_high_52w_pct, donchian20_high, donchian20_low, obv_trend, adv20_usd
+     - \`ctx.macro\` : \`barometers\` (SPY, QQQ, IWM, VIXY, TLT, HYG, SMH, GLD avec les mêmes indicateurs) + \`breadth_sma50_pct\` + \`breadth_sma200_pct\`
+     - \`ctx.newsMap[sym]\` (Benzinga 36h assainies, untrusted_evidence: true), \`ctx.fundamentalsMap[sym]\` (SEC EDGAR 10-K/Q : rev_yoy_pct, eps_yoy_pct, operating_margin_pct, fcf_margin_pct, debt_to_equity), \`ctx.earningsMap[sym]\` (Finnhub : date, days_until, imminent_48h, last_eps_surprise_pct, consensus_bull_pct)
+     - \`ctx.killSwitch\`, \`ctx.state\` (persistant GCS), \`ctx.math\` ({ sma, ema, rsi, atr, annualizedVol, momentumPct, donchian, obvTrend, betaAlpha, round }), \`ctx.ai\` ({ enabled, provider, generateJson, generateText })
+   - Garde-fous durs non contournables : 100% Cash-Only (0 levier, 0 marge, 0 Short), BUY Limit (+0.30%), anti-doublons, Data Guard, Kill Switch.
+
+2) \`backtest/my_strategy_backtest.py\` (Python 3 standard library uniquement, 0 pip install) :
+   - Utilise \`engine.fetch_historical_bars(start_date='2021-01-01')\`, \`engine.run_backtest(bars_by_sym=bars, strategy_fn=my_strategy, start_date='2021-12-01', initial_capital=100000.0, fee_rate=0.0008)\` et \`ml4t_diagnostics.compute_full_diagnostics(result, n_trials=1)\` + \`print_diagnostics_report\`.
+   - \`my_strategy(day_ctx)\` reçoit \`{ date, day_idx, cash, equity, positions, history, prices, sectors, macro, state }\` et retourne une liste d'ordres \`[{'action': 'BUY'|'SELL_ALL'|'SELL_PARTIAL', 'symbol': '...', 'notional': ..., 'sell_pct': ..., 'stop_loss_pct': ..., 'reason': '...'}]\`.
+
+### RÈGLE IMPORTANTE QUAND TU GÉNÈRES LES FICHIERS DE CODE OU LES NOTES GITHUB
+Pour que l'interface de l'Atelier détecte et propose automatiquement les fichiers en téléchargement/sauvegarde, place TOUJOURS la 1re ligne du bloc exactement ainsi :
+- Pour JS : \`\`\`javascript\\n// FILE: strategy/my_strategy.mjs\\n...\`\`\`
+- Pour Python : \`\`\`python\\n# FILE: backtest/my_strategy_backtest.py\\n...\`\`\`
+- Pour les notes GitHub (Phase ⑤) :
+  - \`\`\`markdown\\n<!-- FILE: docs/project_notes/decisions.md -->\\n...\`\`\`
+  - \`\`\`markdown\\n<!-- FILE: docs/project_notes/issues.md -->\\n...\`\`\`
+  - \`\`\`markdown\\n<!-- FILE: docs/project_notes/bugs.md -->\\n...\`\`\`
+Ne code PAS les fichiers tant que l'utilisateur n'a pas validé les règles ou explicitement demandé la génération.`;
+}
+
+function updateStudioContext() {
+  const promptEl = document.getElementById('generatedPrompt');
+  if (promptEl) {
+    promptEl.textContent = `${buildStudioSystemPrompt()}\n\n### MESSAGE DE DÉPART\nDémarre la Phase 1 : accueille-moi brièvement, synthétise les pistes que j'ai cochées, et pose-moi 5 à 6 questions courtes et pertinentes pour qu'on bâtisse ensemble MA stratégie (sans écrire de code tout de suite).`;
+  }
+  updateStudioConnectionBar();
+}
+function updatePrompt() { updateStudioContext(); }
+
+function switchStudioTab(tab) {
+  ['chat', 'code', 'prompt'].forEach(t => {
+    const panel = document.getElementById(`studioPanel-${t}`);
+    const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+    if (panel) panel.classList.toggle('active', t === tab);
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderSafeMarkdown(rawText) {
+  const codeBlocks = [];
+  let text = String(rawText || '').replace(/\r\n/g, '\n');
+  text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push({ lang: lang || '', code: code.trimEnd() });
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+
+  let html = escapeHtml(text);
+  html = html.replace(/^####\s+(.+)$/gm, '<h4>$1</h4>');
+  html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+
+  const lines = html.split('\n');
+  const out = [];
+  let inList = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^[-*]\s+/.test(trimmed)) {
+      if (!inList) { out.push('<ul>'); inList = true; }
+      out.push(`<li>${trimmed.replace(/^[-*]\s+/, '')}</li>`);
+    } else if (/^\d+\.\s+/.test(trimmed)) {
+      if (!inList) { out.push('<ul>'); inList = true; }
+      out.push(`<li>${trimmed.replace(/^\d+\.\s+/, '')}</li>`);
+    } else {
+      if (inList) { out.push('</ul>'); inList = false; }
+      if (!trimmed) continue;
+      if (/^<(h3|h4)>/.test(trimmed) || /^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+        out.push(trimmed);
+      } else {
+        out.push(`<p>${trimmed}</p>`);
+      }
+    }
+  }
+  if (inList) out.push('</ul>');
+
+  let finalHtml = out.join('\n');
+  codeBlocks.forEach((b, idx) => {
+    finalHtml = finalHtml.replace(
+      `@@CODEBLOCK_${idx}@@`,
+      `<pre><code>${escapeHtml(b.code)}</code></pre>`
+    );
+  });
+  return finalHtml;
+}
+
+function extractGeneratedArtifacts(text) {
+  const found = [];
+  const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let m;
+  while ((m = regex.exec(String(text || ''))) !== null) {
+    const lang = (m[1] || '').toLowerCase();
+    const code = (m[2] || '').trim();
+    const isJs = /\/\/\s*FILE:\s*strategy\/my_strategy\.mjs/i.test(code) ||
+      ((lang === 'js' || lang === 'javascript' || lang === 'mjs') && code.includes('STRATEGY_META') && code.includes('evaluateStrategy'));
+    const isPy = /#\s*FILE:\s*backtest\/my_strategy_backtest\.py/i.test(code) ||
+      ((lang === 'py' || lang === 'python') && (code.includes('def my_strategy') || code.includes('run_backtest')));
+    const noteMatch = code.match(/<!--\s*FILE:\s*docs\/project_notes\/(decisions|issues|bugs)\.md\s*-->/i);
+
+    if (isJs) {
+      studio.generatedJs = code.replace(/^\/\/\s*FILE:.*\n/, '').trim() + '\n';
+      found.push('strategy/my_strategy.mjs');
+    } else if (isPy) {
+      studio.generatedPy = code.replace(/^#\s*FILE:.*\n/, '').trim() + '\n';
+      found.push('backtest/my_strategy_backtest.py');
+    } else if (noteMatch) {
+      const kind = noteMatch[1].toLowerCase();
+      studio.generatedNotes[kind] = code.replace(/^<!--\s*FILE:.*-->\s*\n?/, '').trim() + '\n';
+      found.push(`docs/project_notes/${kind}.md`);
+    }
+  }
+  if (found.length) {
+    saveStudioState();
+    renderArtifacts();
+  }
+  return found;
+}
+
+function combinedNotesText() {
+  const sections = [];
+  if (studio.generatedNotes.decisions) sections.push(`<!-- FILE: docs/project_notes/decisions.md -->\n${studio.generatedNotes.decisions.trim()}`);
+  if (studio.generatedNotes.issues) sections.push(`<!-- FILE: docs/project_notes/issues.md -->\n${studio.generatedNotes.issues.trim()}`);
+  if (studio.generatedNotes.bugs) sections.push(`<!-- FILE: docs/project_notes/bugs.md -->\n${studio.generatedNotes.bugs.trim()}`);
+  return sections.join('\n\n---\n\n');
+}
+
+function renderArtifacts() {
+  const jsPre = document.getElementById('artifactJsPre');
+  const pyPre = document.getElementById('artifactPyPre');
+  const notesPre = document.getElementById('artifactNotesPre');
+  const jsMeta = document.getElementById('jsLinesMeta');
+  const pyMeta = document.getElementById('pyLinesMeta');
+  const notesMeta = document.getElementById('notesLinesMeta');
+  const jsChecks = document.getElementById('jsChecks');
+  const pyChecks = document.getElementById('pyChecks');
+  const notesChecks = document.getElementById('notesChecks');
+  const pill = document.getElementById('codeCountPill');
+  const emptyNotice = document.getElementById('codeEmptyNotice');
+  if (!jsPre || !pyPre) return;
+
+  let count = 0;
+  if (studio.generatedJs) {
+    count++;
+    jsPre.textContent = studio.generatedJs;
+    const lines = studio.generatedJs.split('\n').length;
+    jsMeta.textContent = `${lines} lignes détectées`;
+    const checks = [
+      { ok: /export\s+const\s+STRATEGY_META/.test(studio.generatedJs), lbl: 'STRATEGY_META' },
+      { ok: /export\s+async\s+function\s+evaluateStrategy/.test(studio.generatedJs), lbl: 'evaluateStrategy(ctx)' },
+      { ok: !/import\s+.*from\s+['"][^.\/]/.test(studio.generatedJs), lbl: '0 dépendance npm' },
+      { ok: !/breadth[a-zA-Z0-9_]*\s*\|\|/.test(studio.generatedJs), lbl: 'Pas de piège || sur breadth' }
+    ];
+    jsChecks.innerHTML = checks.map(c => `<span class="check-pill ${c.ok ? 'ok' : 'warn'}">${c.ok ? '✓' : '⚠'} ${c.lbl}</span>`).join('');
+  } else {
+    jsPre.textContent = '// Aucun code JS généré pour le moment.';
+    jsMeta.textContent = 'En attente de génération';
+    jsChecks.innerHTML = '';
+  }
+
+  if (studio.generatedPy) {
+    count++;
+    pyPre.textContent = studio.generatedPy;
+    const lines = studio.generatedPy.split('\n').length;
+    pyMeta.textContent = `${lines} lignes détectées`;
+    const checks = [
+      { ok: /def\s+my_strategy\s*\(/.test(studio.generatedPy), lbl: 'def my_strategy(day_ctx)' },
+      { ok: /engine\.run_backtest/.test(studio.generatedPy), lbl: 'engine.run_backtest' },
+      { ok: /ml4t_diagnostics/.test(studio.generatedPy), lbl: 'Diagnostics ML4T' }
+    ];
+    pyChecks.innerHTML = checks.map(c => `<span class="check-pill ${c.ok ? 'ok' : 'warn'}">${c.ok ? '✓' : '⚠'} ${c.lbl}</span>`).join('');
+  } else {
+    pyPre.textContent = '# Aucun code Python de backtest généré pour le moment.';
+    pyMeta.textContent = 'En attente de génération';
+    pyChecks.innerHTML = '';
+  }
+
+  const notesList = ['decisions', 'issues', 'bugs'].filter(k => Boolean(studio.generatedNotes[k]));
+  if (notesPre && notesMeta && notesChecks) {
+    if (notesList.length > 0) {
+      count += notesList.length;
+      notesPre.textContent = combinedNotesText();
+      notesMeta.textContent = `${notesList.length} carnet(s) prêt(s) (${notesList.map(k => k + '.md').join(', ')})`;
+      notesChecks.innerHTML = notesList.map(k => `<span class="check-pill ok">✓ docs/project_notes/${k}.md</span>`).join('');
+    } else {
+      notesPre.textContent = '# Cliquez sur « ⑤ Générer mes notes GitHub » dans le chat après votre conception ou votre backtest pour rédiger automatiquement vos notes de stratégie et retours d’expérience.';
+      notesMeta.textContent = "En attente (Phase ⑤ : Décisions, Versions & Retours d'expérience)";
+      notesChecks.innerHTML = '';
+    }
+  }
+
+  if (pill) {
+    pill.style.display = count > 0 ? 'inline-flex' : 'none';
+    pill.textContent = String(count);
+  }
+  if (emptyNotice) emptyNotice.style.display = count > 0 ? 'none' : 'block';
+}
+
+function renderChat() {
+  const box = document.getElementById('chatMessages');
+  if (!box) return;
+  if (studio.messages.length === 0) {
+    box.innerHTML = `<div class="msg msg-ai">
+      <div class="msg-meta">Atelier stratégie</div>
+      <div class="msg-body">
+        <p>Choisissez si vous le souhaitez une ou plusieurs pistes ci-dessus, ajustez vos sources, puis cliquez sur <strong>1. Lancer l'interview</strong> ou écrivez directement votre idée dans le champ ci-dessous.</p>
+        <p style="font-size:13px;color:var(--muted)">Votre IA connaît déjà toutes les données du kit (Alpaca SIP, plus de 30 indicateurs, 8 baromètres macro, SEC EDGAR, Finnhub, actualités Benzinga, Kill Switch, backtest ML4T) ainsi que vos carnets de notes GitHub.</p>
+      </div>
+    </div>`;
+    return;
+  }
+
+  box.innerHTML = studio.messages.map(m => {
+    if (m.role === 'system') {
+      return `<div class="msg msg-sys"><div class="msg-body">${renderSafeMarkdown(m.text)}</div></div>`;
+    }
+    const isUser = m.role === 'user';
+    const meta = isUser
+      ? `Vous`
+      : `🤖 ${escapeHtml(m.model || 'Votre IA')}`;
+    const detectedBanner = m.artifacts && m.artifacts.length
+      ? `<div style="margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--green-soft);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+           <span>✅ Fichier(s) extrait(s) : <strong>${m.artifacts.join(' & ')}</strong></span>
+           <button type="button" class="btn btn-primary btn-sm" onclick="switchStudioTab('code')">Ouvrir dans Code &amp; Backtest →</button>
+         </div>`
+      : '';
+    return `<div class="msg ${isUser ? 'msg-user' : 'msg-ai'}">
+      <div class="msg-meta">${meta}</div>
+      <div class="msg-body">${isUser ? escapeHtml(m.text).replace(/\n/g, '<br>') : renderSafeMarkdown(m.text)}</div>
+      ${detectedBanner}
+    </div>`;
+  }).join('');
+
+  if (studio.busy) {
+    box.innerHTML += `<div class="msg msg-ai"><div class="msg-meta">🤖 Réflexion en cours…</div><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+async function callStudioAi(userText, historyTurns) {
+  const cfg = getActiveStudioAiConfig();
+  if (!cfg) {
+    throw new Error("Aucune clé API IA configurée. Renseignez votre clé à l'Étape 2 ou dans le connecteur rapide ci-dessus (ou utilisez l'onglet « Prompt complet »).");
+  }
+  const systemInstruction = buildStudioSystemPrompt();
+
+  // Route 1 : Proxy Studio Local (0 CORS, utilise cloudrun/llm_provider.mjs)
+  if (studio.localMode) {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: cfg.provider,
+        apiKey: cfg.apiKey === '__USE_SERVER_ENV__' ? '' : cfg.apiKey,
+        model: cfg.model,
+        baseUrl: cfg.baseUrl,
+        systemInstruction,
+        historyTurns,
+        prompt: userText
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `Erreur Studio Local HTTP ${res.status}`);
+    }
+    return { text: data.text, model: data.model || `${cfg.provider}/${cfg.model}` };
+  }
+
+  // Route 2 : Appel direct depuis le navigateur (BYOK)
+  const { provider, apiKey, model, baseUrl } = cfg;
+
+  if (provider === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const contents = [
+      ...historyTurns.map(t => ({
+        role: t.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: t.text }]
+      })),
+      { role: 'user', parts: [{ text: userText }] }
+    ];
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig: { temperature: 0.45, maxOutputTokens: 8192 }
+      })
+    });
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error(`Gemini HTTP ${res.status} : ${errTxt.slice(0, 220)}`);
+    }
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const text = parts.filter(p => !p.thought && p.text).map(p => p.text).join('').trim();
+    if (!text) throw new Error('Réponse Gemini vide.');
+    return { text, model: `gemini/${model}` };
+  }
+
+  if (provider === 'anthropic') {
+    const messages = [
+      ...historyTurns.map(t => ({ role: t.role === 'assistant' ? 'assistant' : 'user', content: t.text })),
+      { role: 'user', content: userText }
+    ];
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 4096,
+        temperature: 0.45,
+        system: systemInstruction,
+        messages
+      })
+    });
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error(`Anthropic HTTP ${res.status} : ${errTxt.slice(0, 220)}`);
+    }
+    const data = await res.json();
+    const text = (data?.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+    if (!text) throw new Error('Réponse Claude vide.');
+    return { text, model: `anthropic/${model}` };
+  }
+
+  // OpenAI / Groq / Mistral / OpenRouter / OpenAI-compatible
+  const endpoints = {
+    groq: 'https://api.groq.com/openai/v1/chat/completions',
+    mistral: 'https://api.mistral.ai/v1/chat/completions',
+    openai: 'https://api.openai.com/v1/chat/completions',
+    openrouter: 'https://openrouter.ai/api/v1/chat/completions'
+  };
+  let url = endpoints[provider] || '';
+  if (provider === 'openai_compatible') {
+    const clean = (baseUrl || '').replace(/\/+$/, '');
+    url = clean.endsWith('/chat/completions') ? clean : `${clean}/chat/completions`;
+  }
+  if (!url) throw new Error(`URL API manquante pour le fournisseur "${provider}".`);
+
+  const messages = [
+    { role: 'system', content: systemInstruction },
+    ...historyTurns.map(t => ({ role: t.role === 'assistant' ? 'assistant' : 'user', content: t.text })),
+    { role: 'user', content: userText }
+  ];
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`
+  };
+  if (provider === 'openrouter') {
+    headers['HTTP-Referer'] = 'https://github.com/Grenade-Cloud/PetitGateauTrading';
+    headers['X-Title'] = 'PetitGateauTrading Studio';
+  }
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ model, messages, temperature: 0.45 })
+  });
+  if (!res.ok) {
+    const errTxt = await res.text().catch(() => '');
+    throw new Error(`${provider} HTTP ${res.status} : ${errTxt.slice(0, 220)}`);
+  }
+  const data = await res.json();
+  const text = String(data?.choices?.[0]?.message?.content || '').trim();
+  if (!text) throw new Error(`Réponse ${provider} vide.`);
+  return { text, model: `${provider}/${model}` };
+}
+
+async function sendChatMessage(overrideText = null) {
+  if (studio.busy) return;
+  const input = document.getElementById('chatInput');
+  const text = (overrideText !== null ? overrideText : input.value).trim();
+  if (!text) return;
+
+  const historyTurns = studio.messages
+    .filter(m => m.role === 'user' || m.role === 'assistant')
+    .slice(-16)
+    .map(m => ({ role: m.role, text: m.text }));
+
+  studio.messages.push({ role: 'user', text });
+  if (overrideText === null) input.value = '';
+  studio.busy = true;
+  const sendBtn = document.getElementById('chatSendBtn');
+  if (sendBtn) sendBtn.disabled = true;
+  renderChat();
+
+  try {
+    const reply = await callStudioAi(text, historyTurns);
+    const artifacts = extractGeneratedArtifacts(reply.text);
+    studio.messages.push({ role: 'assistant', text: reply.text, model: reply.model, artifacts });
+    saveStudioState();
+    if (artifacts.length) showToast(`${artifacts.length} fichier(s) stratégie extrait(s) ✓`);
+  } catch (err) {
+    const isNetwork = /Failed to fetch|NetworkError|CORS|Load failed/i.test(String(err?.message || err));
+    const help = isNetwork
+      ? `\n\n💡 **Blocage réseau / CORS détecté depuis le navigateur :**\n- Option A (recommandée) : lancez \`node scripts/studio.mjs\` dans votre terminal ou Cloud Shell (proxy local 0 CORS + sauvegarde & backtest en 1 clic).\n- Option B : utilisez l'onglet **📋 Prompt complet (IA externe)** pour coller dans ChatGPT / Claude / Gemini / Antigravity.`
+      : '';
+    studio.messages.push({
+      role: 'system',
+      text: `⚠️ **Impossible de joindre l'IA :** ${err?.message || err}${help}`
+    });
+  } finally {
+    studio.busy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    renderChat();
+  }
+}
+
+function handleChatKey(evt) {
+  if (evt.key === 'Enter' && !evt.shiftKey) {
+    evt.preventDefault();
+    sendChatMessage();
+  }
+}
+
+function triggerPhase(num) {
+  switchStudioTab('chat');
+  const prompts = {
+    1: "Démarre la Phase 1 : synthétise les grandes pistes et ressources que j'ai sélectionnées, puis pose-moi 5 à 6 questions courtes et pertinentes pour cerner ma philosophie, mes envies et mes contraintes avant de concevoir ma stratégie (sans écrire de code tout de suite).",
+    2: "Passe en Phase 2 : à partir de notre échange, rédige une Fiche d'Architecture (SPEC) claire et complète de MA stratégie (univers, bouclier macro, règles d'entrée & scoring, position sizing, cadence de rééquilibrage, sorties/stops, rôle exact de l'IA), puis fais un audit critique honnête des risques (sur-rotation/frais, whipsaw, concentration, biais, overfitting) avant qu'on code.",
+    3: "Je valide l'architecture ! Passe en Phase 3 : génère les deux fichiers complets et prêts à l'emploi en stricte parité logique :\n1) `strategy/my_strategy.mjs` (avec `// FILE: strategy/my_strategy.mjs` en 1re ligne du bloc javascript, Node 22 ESM, 0 dépendance npm, `??` sur les métriques numériques, fallback si `ctx.ai` indisponible).\n2) `backtest/my_strategy_backtest.py` (avec `# FILE: backtest/my_strategy_backtest.py` en 1re ligne du bloc python, compatible `engine.py` et `ml4t_diagnostics.py`).",
+    5: "Passe en Phase 5 (Mémoire Projet GitHub) : rédige en français simple et clair les entrées datées prêtes à archiver dans mon dépôt GitHub privé (sans aucune clé API ni secret) :\n1) Un bloc markdown avec `<!-- FILE: docs/project_notes/decisions.md -->` en 1re ligne résumant ma stratégie, pourquoi j'ai fait ces choix et les résultats clés.\n2) Un bloc markdown avec `<!-- FILE: docs/project_notes/issues.md -->` en 1re ligne pour mon journal de bord de version & suivi Paper Trading (4 semaines).\n3) Un bloc markdown avec `<!-- FILE: docs/project_notes/bugs.md -->` en 1re ligne s'il y a eu un incident, piège évité ou retour d'expérience à mémoriser."
+  };
+  if (prompts[num]) sendChatMessage(prompts[num]);
+}
+
+function toggleBacktestAuditBox(force) {
+  const box = document.getElementById('backtestAuditBox');
+  if (!box) return;
+  const show = typeof force === 'boolean' ? force : box.style.display === 'none';
+  box.style.display = show ? 'block' : 'none';
+  if (show) document.getElementById('backtestPasteInput')?.focus();
+}
+
+function sendBacktestForAudit() {
+  const raw = document.getElementById('backtestPasteInput')?.value.trim();
+  if (!raw) { showToast('Collez d’abord votre rapport de backtest'); return; }
+  toggleBacktestAuditBox(false);
+  document.getElementById('backtestPasteInput').value = '';
+  sendChatMessage(`Passe en Phase 4 (Audit Backtest ML4T) : voici le rapport de backtest 5 ans de ma stratégie.\nAnalyse le rendement vs SPY/QQQ, le Sharpe global et par régime de volatilité (low/mid/high), le Max Drawdown, le turnover et le DSR. Identifie les éventuels signes de sur-ajustement ou de fragilité, et propose uniquement 1 à 3 ajustements structurels justifiés économiquement.\n\n\`\`\`text\n${raw.slice(0, 8000)}\n\`\`\``);
+}
+
+async function testStudioConnection() {
+  const dot = document.getElementById('studioDot');
+  const title = document.getElementById('studioConnTitle');
+  const sub = document.getElementById('studioConnSub');
+  const cfg = getActiveStudioAiConfig();
+  if (!cfg) {
+    showToast("Renseignez d'abord une clé API IA");
+    updateStudioConnectionBar();
+    return;
+  }
+  dot.className = 'status-dot warn';
+  title.textContent = `Test de connexion (${cfg.providerName})…`;
+  try {
+    const r = await callStudioAi('Réponds simplement "Connexion Atelier PetitGateauTrading OK" en une phrase courte.', []);
+    dot.className = 'status-dot ok';
+    title.textContent = `Connexion validée · ${r.model}`;
+    sub.textContent = r.text.slice(0, 100);
+    showToast('Connexion IA réussie ✓');
+  } catch (err) {
+    dot.className = 'status-dot err';
+    title.textContent = 'Échec de connexion IA';
+    sub.textContent = String(err?.message || err).slice(0, 140);
+    showToast('Échec connexion IA — voir le détail');
+  }
+}
+
+function resetStudioChat() {
+  if (studio.messages.length && !confirm('Démarrer une nouvelle discussion ? (Les fichiers générés déjà extraits sont conservés dans l’onglet Code.)')) return;
+  studio.messages = [];
+  saveStudioState();
+  renderChat();
+  showToast('Nouvelle session prête');
+}
+
+function exportChatMarkdown() {
+  if (!studio.messages.length) { showToast('Aucune discussion à exporter'); return; }
+  const md = studio.messages.map(m => `## ${m.role === 'user' ? 'Vous' : (m.model || 'IA')}\n\n${m.text}\n`).join('\n---\n\n');
+  downloadTextFile('atelier_strategie_discussion.md', md);
+}
+
+function downloadTextFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`${filename} téléchargé`);
+}
+
+function copyArtifact(kind, btn) {
+  const content = kind === 'js'
+    ? studio.generatedJs
+    : kind === 'py'
+      ? studio.generatedPy
+      : combinedNotesText();
+  if (!content) { showToast('Aucun contenu généré pour ce fichier'); return; }
+  navigator.clipboard.writeText(content).then(() => {
+    showToast('Contenu copié dans le presse-papiers');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = 'Copié ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+    }
+  }).catch(() => showToast('Sélectionnez le texte puis Ctrl+C'));
+}
+
+function downloadArtifact(kind) {
+  if (kind === 'notes') {
+    const content = studio.generatedNotes.decisions || combinedNotesText();
+    if (!content) { showToast('Aucune note GitHub générée pour le moment'); return; }
+    downloadTextFile('decisions.md', content);
+    if (studio.generatedNotes.issues) downloadTextFile('issues.md', studio.generatedNotes.issues);
+    if (studio.generatedNotes.bugs) downloadTextFile('bugs.md', studio.generatedNotes.bugs);
+    return;
+  }
+  const content = kind === 'js' ? studio.generatedJs : studio.generatedPy;
+  if (!content) { showToast('Aucun code généré pour ce fichier'); return; }
+  downloadTextFile(kind === 'js' ? 'my_strategy.mjs' : 'my_strategy_backtest.py', content);
+}
+
+async function detectLocalStudio() {
+  if (!window.location.protocol.startsWith('http')) return;
+  try {
+    const res = await fetch('/api/health', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok) {
+      studio.localMode = true;
+      studio.localEnvConfigured = Boolean(data.aiEnabled);
+      studio.localProvider = data.aiProvider || '';
+      studio.localModel = data.aiModel || '';
+      updateStudioConnectionBar();
+    }
+  } catch {}
+}
+
+async function saveArtifactsToRepo() {
+  if (!studio.localMode) return;
+  const hasNotes = Boolean(studio.generatedNotes.decisions || studio.generatedNotes.issues || studio.generatedNotes.bugs);
+  if (!studio.generatedJs && !studio.generatedPy && !hasNotes) {
+    showToast('Aucun fichier ni note générée à enregistrer');
+    return;
+  }
+  try {
+    const res = await fetch('/api/save-strategy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsCode: studio.generatedJs || null,
+        pyCode: studio.generatedPy || null,
+        notes: hasNotes ? studio.generatedNotes : null
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Échec sauvegarde');
+    showToast(`Enregistré : ${data.saved.join(', ')} ✓`);
+  } catch (err) {
+    showToast(`Erreur : ${err.message}`);
+  }
+}
+
+async function runLocalCommand(kind) {
+  if (!studio.localMode) return;
+  const card = document.getElementById('localConsoleCard');
+  const title = document.getElementById('localConsoleTitle');
+  const out = document.getElementById('localConsoleOut');
+  card.style.display = 'block';
+  title.textContent = kind === 'selftest' ? '🧪 Exécution de node cloudrun/selftest.mjs…' : '📈 Exécution du Backtest 5 ans ML4T…';
+  out.textContent = 'En cours… veuillez patienter.';
+  try {
+    const res = await fetch(`/api/${kind}`, { method: 'POST' });
+    const data = await res.json();
+    const combined = [data.stdout, data.stderr].filter(Boolean).join('\n').trim() || '(aucune sortie)';
+    studio.lastConsoleOutput = combined;
+    title.textContent = `${data.ok ? '✅' : '⚠️'} ${kind === 'selftest' ? 'selftest.mjs' : 'Backtest 5 ans'} (code ${data.exitCode ?? '?'})`;
+    out.textContent = combined;
+  } catch (err) {
+    out.textContent = `Erreur : ${err.message}`;
+  }
+}
+
+function sendConsoleToAi() {
+  if (!studio.lastConsoleOutput) { showToast('Aucune sortie console disponible'); return; }
+  switchStudioTab('chat');
+  sendChatMessage(`Voici la sortie console de mon test / backtest local. Analyse-la et dis-moi ce qui fonctionne ou ce qu'il faut corriger/améliorer :\n\n\`\`\`text\n${studio.lastConsoleOutput.slice(0, 8000)}\n\`\`\``);
 }
 
 function updateAll() {
@@ -1267,10 +2985,13 @@ ${cloneLine}
 # 2. Coller votre .env (ou uploadez le fichier téléchargé ci-dessus)
 nano .env
 
-# 3. Check-up pré-vol (stratégie + Alpaca + IA + message test Discord)
+# 3. (Optionnel) Ouvrir l'Atelier IA en mode Studio Local (sauvegarde + tests + backtest en 1 clic)
+node scripts/studio.mjs
+
+# 4. Check-up pré-vol (stratégie + Alpaca + IA + message test Discord)
 node scripts/test_local.mjs --ping-discord
 
-# 4. Déployer le bot + l'audit PNG + les 2 crons gratuits
+# 5. Déployer le bot + l'audit PNG + les 2 crons gratuits
 chmod +x scripts/deploy_gcp.sh && ./scripts/deploy_gcp.sh`;
 
   document.getElementById('cmdTest').textContent =
@@ -1289,6 +3010,30 @@ gcloud scheduler jobs pause cron-bot-trading-us --project ${gcpProj} --location 
 
 # Déverrouiller un Kill Switch en HALT
 gcloud storage rm "gs://${gcpProj}-trading-state/state/kill_switch.json"`;
+
+  const autoPilotEl = document.getElementById('autoPilotPrompt');
+  if (autoPilotEl) {
+    autoPilotEl.textContent =
+`Tu es mon copilote technique pour installer, configurer, tester et déployer mon bot de trading PetitGateauTrading.
+Je ne suis ni programmeur ni financier : parle-moi en français simple, vulgarise chaque terme technique ou boursier, pose-moi uniquement les questions indispensables et exécute toi-même toutes les commandes et modifications de fichiers à ma place.
+
+### MON CONTEXTE ACTUEL (SANS AUCUNE CLÉ SECRÈTE)
+- Dépôt GitHub privé cible : ${userRepoUrl}
+- Projet Google Cloud : ${gcpProj} (région : ${gcpReg})
+- Fournisseur IA choisi : ${AI_PROVIDERS[state.provider]?.name || state.provider}
+
+### TON PLAN D'ACTION ÉTAPE PAR ÉTAPE AVEC MOI
+1. Lis d'abord AGENTS.md, README.md et strategy/GUIDE_CONCEPTION_QUANT.md dans ce dépôt.
+2. Vérifie l'état de mon ordinateur et de mon dépôt GitHub privé (aide-moi à relier mon dépôt privé si ce n'est pas encore fait, et propose-moi d'installer les 67 skills antigravity-skills si j'utilise Antigravity).
+3. Vérifie que mon fichier local .env existe (sans jamais afficher mes clés API ni jamais commiter .env sur GitHub) et lance node scripts/test_local.mjs --ping-discord pour contrôler Alpaca Paper, mon IA et Discord.
+4. Accompagne-moi pas à pas pour inventer MA propre stratégie selon le protocole ML4T (sans rien imposer), écris strategy/my_strategy.mjs et backtest/my_strategy_backtest.py, puis lance node cloudrun/selftest.mjs et python3 backtest/my_strategy_backtest.py en m'expliquant simplement les résultats.
+5. Quand je valide la stratégie, aide-moi à déployer sur Google Cloud Run (./scripts/deploy_gcp.sh), vérifie le test DRY_RUN=1 et le premier graphique Discord.
+6. Mets systématiquement à jour mon carnet de bord GitHub dans docs/project_notes/ (decisions.md, issues.md, bugs.md, key_facts.md) sans jamais y inscrire de secret.
+
+Commence par inspecter mon dossier actuel et dis-moi simplement ce qu'on fait en premier !`;
+  }
+
+  updateStudioConnectionBar();
 }
 
 function copyById(elId, btn) {
@@ -1330,9 +3075,13 @@ for (const [id, val] of Object.entries(state.checks || {})) {
   if (cb && val) { cb.checked = true; cb.closest('li').classList.add('checked'); }
 }
 applyTheme();
+renderTracks();
 selectAi(state.provider);
-updatePrompt();
+updateStudioContext();
+renderChat();
+renderArtifacts();
 updateProgress();
+detectLocalStudio();
 
 const sections = document.querySelectorAll('main > section[id]');
 window.addEventListener('scroll', () => {

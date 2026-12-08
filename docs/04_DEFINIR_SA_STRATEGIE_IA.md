@@ -5,20 +5,33 @@ Tout le moteur technique (Alpaca, SEC EDGAR, Finnhub, indicateurs, Multi-IA, gar
 
 ---
 
-## 1. Co-créer votre stratégie avec votre IA (ChatGPT, Claude, Gemini, Mistral…)
+## 1. Co-créer votre stratégie avec votre IA (3 façons au choix)
 
-1. Ouvrez **[`strategy/PROMPT_CREER_MA_STRATEGIE.md`](../strategy/PROMPT_CREER_MA_STRATEGIE.md)**.
-2. Copiez l'intégralité du prompt (le grand bloc de texte).
-3. Collez-le dans votre IA préférée.
-4. Répondez aux questions qu'elle vous pose sur **votre** style :
-   - Horizon d'investissement (court terme, hebdomadaire, mensuel…)
-   - Tolérance au risque & drawdown maximal (seuils du Kill Switch)
-   - Sources de signaux souhaitées (technique, fondamental SEC, macro ETFs, news/IA, ou hybride)
-   - Univers souhaité (l'univers dynamique de 72 grandes capitalisations US ou votre propre liste de tickers)
-   - Appel à votre API IA en séance ou logique 100 % mathématique (0 coût IA)
-5. Votre IA va vous produire **deux fichiers complets** :
-   - **`strategy/my_strategy.mjs`** → votre stratégie pour le bot temps réel (Alpaca Paper / Cloud Run).
-   - **`backtest/my_strategy_backtest.py`** → la version backtest pour la tester sur **5 ans d'historique réel** !
+### Option A — En direct dans l'Atelier IA Interactif (recommandé)
+1. Ouvrez **[`Guide_Interactif_PetitGateauTrading.html`](../Guide_Interactif_PetitGateauTrading.html)** (double-clic dans votre navigateur) et allez à l'**Étape 4**.
+2. Votre moteur IA de l'Étape 2 (**Gemini, Groq, Mistral, OpenAI, Claude, OpenRouter, DeepSeek…**) se connecte directement à l'Atelier.
+3. Sélectionnez (en option) une ou plusieurs **grandes lignes d'inspiration** (*Feuille blanche*, *All-Weather Deux-Poches*, *Dual-Engine & Tranchage*, *Qualité SEC EDGAR*, *Rotation Macro & Bouclier*, *Hybride Quant + Comité IA*) — elles sont combinables librement !
+4. Discutez en direct avec votre IA selon le parcours en **5 phases** (avec vulgarisation automatique & protocole scientifique **ML4T**) :
+   - **① Interview guidée** (l'IA cerne votre style sans coder trop vite),
+   - **② Fiche SPEC & audit critique ML4T** (challenge des frais, biais, risques avant de coder),
+   - **③ Génération automatique** de `strategy/my_strategy.mjs` et `backtest/my_strategy_backtest.py` (extraits dans l'onglet **📦 Code & Notes GitHub** avec vérification de contrat + téléchargement en 1 clic),
+   - **④ Audit Backtest ML4T** (collez votre résultat 5 ans pour itérer sans sur-ajustement),
+   - **⑤ Notes GitHub (`docs/project_notes/`)** : l'IA rédige automatiquement vos entrées pour `decisions.md`, `issues.md` et `bugs.md` afin de garder l'historique vivant de vos stratégies et retours d'expérience dans votre dépôt privé !
+
+### Option B — En mode Studio Local (`node scripts/studio.mjs`) — Zéro CORS + 1 clic
+Dans votre terminal ou dans **Google Cloud Shell** :
+```bash
+node scripts/studio.mjs
+```
+Ouvrez `http://127.0.0.1:4173` (ou *Aperçu sur le Web → port 4173* dans Cloud Shell) : la même page détecte automatiquement le Studio Local et débloque :
+- Un proxy IA local (0 problème CORS, réutilise automatiquement votre `.env`),
+- **💾 Enregistrer dans mon dépôt** (écrit `strategy/my_strategy.mjs` et `backtest/my_strategy_backtest.py` avec sauvegarde `.bak` automatique),
+- **🧪 Lancer `selftest.mjs`** et **📈 Lancer le Backtest 5 ans** directement depuis l'interface, puis renvoyer la sortie à votre IA en 1 clic !
+
+### Option C — Dans votre IA externe (Antigravity, ChatGPT, Claude.ai, Cursor, Mistral…)
+1. Ouvrez **[`strategy/PROMPT_CREER_MA_STRATEGIE.md`](../strategy/PROMPT_CREER_MA_STRATEGIE.md)** (ou l'onglet **📋 Prompt complet** du Guide HTML) et consultez si besoin **[`strategy/GUIDE_CONCEPTION_QUANT.md`](../strategy/GUIDE_CONCEPTION_QUANT.md)**.
+2. Copiez le prompt enrichi et collez-le dans votre IA préférée.
+3. Suivez les 4 phases pour obtenir **`strategy/my_strategy.mjs`** et **`backtest/my_strategy_backtest.py`**.
 
 ---
 

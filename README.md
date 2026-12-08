@@ -67,13 +67,18 @@ Rien à installer sur votre ordinateur — tout peut se faire depuis votre navig
 ```text
 PetitGateauTrading/
 ├── README.md                                  # Vue d'ensemble
-├── Guide_Interactif_PetitGateauTrading.html   # ⭐ Assistant interactif tout-en-un (à ouvrir dans un navigateur)
+├── AGENTS.md                                  # 🧠 Protocole IA, ML4T & mémoire projet automatique
+├── Guide_Interactif_PetitGateauTrading.html   # ⭐ Assistant interactif tout-en-un + Atelier IA en direct
 ├── Guide_Demarrage_PetitGateauTrading.pdf     # ⭐ Tutoriel illustré complet de A à Z (PDF cliquable)
 ├── .env.example                               # Modèle des clés API (à copier en .env, JAMAIS commité)
 ├── Dockerfile                                 # Image Node 22 + tests automatiques bloquants au build
+├── docs/
+│   ├── 00_GITHUB_PRIVE_ET_ANTIGRAVITY.md … 06 # Guides détaillés Étapes 0 à 6
+│   └── project_notes/                         # 📓 Carnet de bord vivant sur GitHub (décisions, versions, leçons)
 ├── strategy/
 │   ├── my_strategy.mjs                        # ⭐ VOTRE stratégie (canevas vierge par défaut)
-│   └── PROMPT_CREER_MA_STRATEGIE.md           # ⭐ Prompt complet à coller dans votre IA
+│   ├── PROMPT_CREER_MA_STRATEGIE.md           # ⭐ Prompt 4 phases à coller dans votre IA externe
+│   └── GUIDE_CONCEPTION_QUANT.md              # 🧭 Grandes lignes d'inspiration & leçons ML4T
 ├── backtest/
 │   ├── README.md                              # Mode d'emploi du backtest 5 ans
 │   ├── engine.py                              # Téléchargement Alpaca SIP + simulateur No-Look-Ahead
@@ -92,6 +97,7 @@ PetitGateauTrading/
 │   ├── company_names.mjs                      # Référentiel noms complets + formatage ANSI Discord
 │   └── selftest.mjs                           # Suite de tests automatiques de non-régression
 ├── scripts/
+│   ├── studio.mjs                             # ⭐ Atelier IA Local (chat 0-CORS + sauvegarde + selftest + backtest)
 │   ├── test_local.mjs                         # Check-up pré-vol (stratégie + Alpaca + IA + Discord)
 │   └── deploy_gcp.sh                          # Déploiement automatisé en 1 commande dans Cloud Shell
 └── docs/                                      # Guides détaillés Étapes 1 à 6

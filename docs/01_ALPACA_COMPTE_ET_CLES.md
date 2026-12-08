@@ -3,7 +3,7 @@
 **Alpaca Markets** est le courtier américain API-first utilisé par votre bot pour :
 1. Lire les cours de Bourse US (données historiques SIP + prix temps réel IEX).
 2. Lire les actualités financières (Benzinga News).
-3. Passer vos ordres d'achat et de vente sur un compte **Paper Trading** doté de **100 000 \$ d'argent virtuel** — **100 % gratuit et sans carte bancaire**.
+3. Passer vos ordres d'achat et de vente sur un compte **Paper Trading** d'argent virtuel (**100 000 \$ par défaut, mais vous choisissez exactement le montant de départ souhaité** : 1 000 \$, 5 000 \$, 10 000 \$, 100 000 \$…) — **100 % gratuit et sans carte bancaire**.
 
 ---
 
@@ -45,7 +45,7 @@ ALPACA_API_SECRET_KEY="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 |--------------|----------------------------------|
 | Préfixe de la clé | Commence par `PK...` *(si elle commence par `AK...`, c'est un compte Live réel !)* |
 | URL de trading | `https://paper-api.alpaca.markets` |
-| Capital virtuel initial | `$100,000.00` (modifiable dans *Account → Reset Account*) |
+| Capital virtuel initial | Montant au choix (100 000 \$ par défaut, réglable à tout moment via *Account → Reset Account* ou à la création) |
 
 ---
 
@@ -53,7 +53,7 @@ ALPACA_API_SECRET_KEY="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 
 ### Changer son capital de départ (ex : simuler 10 000 \$ ou 25 000 \$)
 Sur le tableau de bord Paper → cliquez sur **Reset** (ou la roue crantée en haut à droite de votre solde) et saisissez le montant souhaité.
-> ⚠️ Note : Le bot bloque les ordres inférieurs à `minOrderNotional` (`$1 500` par défaut). Si vous simulez un petit capital (ex : `10 000 $`), demandez à votre IA à l'Étape 4 d'abaisser `minOrderNotional` (ex : `300`) ou gardez `100 000 $` pour comparer facilement vos pourcentages au S&P 500.
+> ⚠️ Note : Le bot bloque les ordres inférieurs à `minOrderNotional` (`500 $` par défaut dans `strategy/my_strategy.mjs`). Si vous choisissez un petit capital de départ (ex : `1 000 $` ou `5 000 $`), demandez à votre IA à l'Étape 4 d'abaisser `minOrderNotional` (ex : `100` ou `200`) pour que vos positions puissent s'ouvrir normalement.
 
 ### Plusieurs comptes Paper (optionnel / avancé)
 Si vous souhaitez tester **plusieurs stratégies personnelles en parallèle** sur des portefeuilles séparés :

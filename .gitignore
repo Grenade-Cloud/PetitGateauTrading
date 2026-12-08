@@ -23,6 +23,8 @@ state/
 cache/
 backtest/data/
 *.log
+*.bak
+graphify-out/
 
 # OS & éditeurs
 .DS_Store
