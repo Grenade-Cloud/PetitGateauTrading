@@ -22,6 +22,7 @@ import { smartTruncate, buildLeaderboardPayload } from './audit.mjs';
 import {
   parseTokensMap,
   authenticateToken,
+  authenticateRequest,
   sanitizeSubmission,
   defaultLeaderboardState,
   upsertParticipantScore,
@@ -229,6 +230,9 @@ const lbTokens = parseTokensMap('alice:tok_alice_123,bob:tok_bob_456');
 assert.equal(authenticateToken('tok_alice_123', lbTokens), 'alice');
 assert.equal(authenticateToken('tok_bob_456', lbTokens), 'bob');
 assert.equal(authenticateToken('mauvais_jeton', lbTokens), null);
+assert.equal(authenticateRequest('grp_tok', lbTokens, 'grp_tok', '').status, 400, 'Pseudo obligatoire en mode jeton de groupe');
+assert.equal(authenticateRequest('grp_tok', lbTokens, 'grp_tok', 'Tom Quant').id, 'tom-quant');
+assert.equal(authenticateRequest('grp_tok', lbTokens, 'grp_tok', 'Alice').status, 403, 'Pseudo réservé protégé');
 
 // Vérifie que sanitizeSubmission rejette tout champ sensible (equity, cash, positions, clés)
 const safeSubA = sanitizeSubmission({

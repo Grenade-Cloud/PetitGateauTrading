@@ -21,6 +21,7 @@ const STATE_GCS_BUCKET = process.env.STATE_GCS_BUCKET || '';
 const LEADERBOARD_STATE_OBJECT = process.env.LEADERBOARD_STATE_OBJECT || 'state/leaderboard_state.json';
 const LEADERBOARD_DISCORD_WEBHOOK = process.env.LEADERBOARD_DISCORD_WEBHOOK || process.env.DISCORD_WEBHOOK_BENCHMARK || '';
 const LEADERBOARD_TOKENS_RAW = process.env.LEADERBOARD_TOKENS || '';
+const LEADERBOARD_GROUP_TOKEN = (process.env.LEADERBOARD_GROUP_TOKEN || '').trim();
 const LEADERBOARD_PUBLISH_SECRET = process.env.LEADERBOARD_PUBLISH_SECRET || '';
 const LEADERBOARD_TITLE = process.env.LEADERBOARD_TITLE || 'Classement Partagé PetitGateauTrading';
 
@@ -99,6 +100,39 @@ export function authenticateToken(token, tokensMap) {
     if (timingSafeEqualStr(clean, expected)) matchedId = id;
   }
   return matchedId;
+}
+
+export function slugifyPseudo(raw) {
+  const s = String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28);
+  return s;
+}
+
+/**
+ * Vérifie un jeton Bearer contre les jetons individuels OU le jeton de groupe opt-in.
+ * Retourne { id, mode: 'individual' | 'group' } ou null.
+ */
+export function authenticateRequest(token, tokensMap, groupToken = '', rawDisplayName = '') {
+  const individualId = authenticateToken(token, tokensMap);
+  if (individualId) return { id: individualId, mode: 'individual' };
+
+  const cleanGroup = String(groupToken || '').trim();
+  if (cleanGroup && timingSafeEqualStr(String(token || '').trim(), cleanGroup)) {
+    const slug = slugifyPseudo(rawDisplayName);
+    if (!slug || slug.length < 2) {
+      return { error: 'Un pseudo (displayName, min. 2 caractères) est obligatoire pour participer au classement.', status: 400 };
+    }
+    if (tokensMap instanceof Map && tokensMap.has(slug)) {
+      return { error: `Le pseudo "${slug}" est déjà réservé par un jeton individuel.`, status: 403 };
+    }
+    return { id: slug, mode: 'group' };
+  }
+  return null;
 }
 
 /**
@@ -613,17 +647,22 @@ if (IS_MAIN_LEADERBOARD) {
 
       if (req.method === 'POST' && url.pathname === '/submit') {
         const bearer = extractBearer(req);
-        const participantId = authenticateToken(bearer, tokensMap);
-        if (!participantId) {
+        const body = await readJsonBody(req);
+        const authRes = authenticateRequest(bearer, tokensMap, LEADERBOARD_GROUP_TOKEN, body?.displayName);
+        if (!authRes) {
           sendJson(res, 401, { ok: false, error: 'Jeton participant invalide ou manquant.' });
           return;
         }
-        const body = await readJsonBody(req);
+        if (authRes.error) {
+          sendJson(res, authRes.status || 400, { ok: false, error: authRes.error });
+          return;
+        }
+        const participantId = authRes.id;
         const clean = sanitizeSubmission(body, participantId);
         const st = await loadState();
         upsertParticipantScore(st, clean);
         await saveState(st);
-        console.log(`[LEADERBOARD] Score reçu pour "${participantId}" (${clean.date}) : Jour=${fmtPct(clean.dayPct)}, MTD=${fmtPct(clean.mtdPct)}, MaxDD=${fmtPct(clean.maxDdPct)}`);
+        console.log(`[LEADERBOARD] Score reçu (${authRes.mode}) pour "${participantId}" (${clean.date}) : Jour=${fmtPct(clean.dayPct)}, MTD=${fmtPct(clean.mtdPct)}, MaxDD=${fmtPct(clean.maxDdPct)}`);
         sendJson(res, 200, { ok: true, id: participantId, date: clean.date, mtdPct: clean.mtdPct, dayPct: clean.dayPct });
         return;
       }
@@ -647,7 +686,7 @@ if (IS_MAIN_LEADERBOARD) {
 
       if (req.method === 'GET' && url.pathname === '/standings') {
         const bearer = extractBearer(req);
-        const isParticipant = Boolean(authenticateToken(bearer, tokensMap));
+        const isParticipant = Boolean(authenticateToken(bearer, tokensMap) || (LEADERBOARD_GROUP_TOKEN && timingSafeEqualStr(bearer, LEADERBOARD_GROUP_TOKEN)));
         const isAdmin = Boolean(LEADERBOARD_PUBLISH_SECRET && timingSafeEqualStr(bearer, LEADERBOARD_PUBLISH_SECRET));
         if (!isParticipant && !isAdmin) {
           sendJson(res, 401, { ok: false, error: 'Authentification requise.' });

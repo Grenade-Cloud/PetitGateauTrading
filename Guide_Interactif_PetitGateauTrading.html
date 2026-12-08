@@ -1404,6 +1404,37 @@
         <div class="hint">Calendrier des résultats sur 14 jours, surprises EPS et consensus analystes.</div>
       </div>
     </div>
+
+    <h3>Classement partagé Discord entre amis (au choix)</h3>
+    <p class="lead" style="font-size:14px;margin-bottom:10px">Vous pouvez comparer vos performances chaque soir à 22h25 sur le salon Discord commun, ou garder vos résultats uniquement sur votre serveur privé. Si vous participez, seuls vos pourcentages (Jour, mois, année et drawdown maximal) sont envoyés : aucune clé, aucun montant en dollars et aucune position ne quitte votre bot.</p>
+
+    <div class="segmented" role="radiogroup" aria-label="Participation au classement Discord">
+      <button class="seg-btn active" type="button" id="lbOptNo" onclick="setLeaderboardOptIn(false)">Non, je garde mes résultats privés</button>
+      <button class="seg-btn" type="button" id="lbOptYes" onclick="setLeaderboardOptIn(true)">Oui, je participe au classement Discord</button>
+    </div>
+
+    <div class="quick-ai-box" id="lbFieldsBox" style="display:none;margin-top:8px">
+      <div class="form-grid" style="margin:0;align-items:start">
+        <div class="field">
+          <label for="inpLbName">Votre pseudo dans le classement (obligatoire *)</label>
+          <input type="text" id="inpLbName" placeholder="ex : Alex, Tom, Camille..." required oninput="updateAll()">
+          <div class="hint bad-text" id="lbNameHint">Pseudo obligatoire (minimum 2 caractères) pour participer au classement.</div>
+        </div>
+        <div class="field">
+          <label for="inpLbToken">Code d'invitation du groupe (LEADERBOARD_TOKEN)</label>
+          <div class="secret-wrap">
+            <input type="password" id="inpLbToken" placeholder="Code fourni sur Discord" oninput="updateAll()">
+            <button type="button" class="secret-toggle" onclick="toggleSecret('inpLbToken', this)">Afficher</button>
+          </div>
+          <div class="hint">Demandé à l'organisateur du classement sur Discord.</div>
+        </div>
+        <div class="field">
+          <label for="inpLbUrl">Adresse du classement (LEADERBOARD_URL)</label>
+          <input type="text" id="inpLbUrl" value="https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app" oninput="updateAll()">
+          <div class="hint">Pré-remplie pour le classement PetitGateau (modifiable si vous hébergez le vôtre).</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ÉTAPE 4 : ATELIER STRATÉGIE IA INTERACTIF -->
@@ -1790,25 +1821,6 @@
       <div class="field"><label for="inpSecEmail">Email ou pseudo pour SEC EDGAR</label><input type="text" id="inpSecEmail" placeholder="mon-pseudo@example.com" oninput="updateAll()"></div>
     </div>
 
-    <details class="studio-details">
-      <summary>
-        <span>Optionnel : participer au classement partagé Discord entre amis (pourcentages uniquement)</span>
-        <span style="font-size:12px;color:var(--muted);font-weight:500">Afficher / Masquer ▾</span>
-      </summary>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 10px 0">Laissez ces champs vides si vous ne souhaitez rien partager. Si vous rejoignez un groupe d'amis, seules vos variations en pourcentages (Jour, MTD, YTD, MaxDD) sont envoyées à 22h15 : aucune clé, aucun solde en dollars et aucune position ne quitte votre bot. Guide complet dans <code>docs/07_CLASSEMENT_PARTAGE_DISCORD.md</code>.</p>
-      <div class="form-grid" style="margin:0;align-items:end">
-        <div class="field"><label for="inpLbUrl">LEADERBOARD_URL (fourni par l'organisateur)</label><input type="text" id="inpLbUrl" placeholder="https://petitgateau-leaderboard-..." oninput="updateAll()"></div>
-        <div class="field">
-          <label for="inpLbToken">LEADERBOARD_TOKEN (votre jeton)</label>
-          <div class="secret-wrap">
-            <input type="password" id="inpLbToken" placeholder="Jeton individuel" oninput="updateAll()">
-            <button type="button" class="secret-toggle" onclick="toggleSecret('inpLbToken', this)">Afficher</button>
-          </div>
-        </div>
-        <div class="field"><label for="inpLbName">LEADERBOARD_NAME (pseudo affiché)</label><input type="text" id="inpLbName" placeholder="ex : Mon Pseudo" oninput="updateAll()"></div>
-      </div>
-    </details>
-
     <div class="terminal">
       <div class="terminal-bar">
         <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">.env (généré localement dans votre navigateur)</span></div>
@@ -1920,21 +1932,35 @@ const AI_PROVIDERS = {
 };
 
 const STORAGE_KEY = 'petitgateau_apple_guide_v1';
-let state = { theme: 'light', provider: 'gemini', aiKey: '', aiModel: '', aiBaseUrl: 'https://api.deepseek.com/v1', checks: {} };
+let state = { theme: 'light', provider: 'gemini', aiKey: '', aiModel: '', aiBaseUrl: 'https://api.deepseek.com/v1', lbOptIn: false, checks: {} };
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
   if (saved && typeof saved === 'object') {
     state.theme = saved.theme || 'light';
     state.provider = saved.provider || 'gemini';
+    state.lbOptIn = Boolean(saved.lbOptIn);
     state.checks = saved.checks || {};
   }
 } catch {}
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: state.theme, provider: state.provider, checks: state.checks }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: state.theme, provider: state.provider, lbOptIn: state.lbOptIn, checks: state.checks }));
   } catch {}
+}
+
+function setLeaderboardOptIn(enabled) {
+  state.lbOptIn = Boolean(enabled);
+  saveState();
+  const btnNo = document.getElementById('lbOptNo');
+  const btnYes = document.getElementById('lbOptYes');
+  const box = document.getElementById('lbFieldsBox');
+  if (btnNo) btnNo.classList.toggle('active', !state.lbOptIn);
+  if (btnYes) btnYes.classList.toggle('active', state.lbOptIn);
+  if (box) box.style.display = state.lbOptIn ? 'block' : 'none';
+  if (state.lbOptIn) document.getElementById('inpLbName')?.focus();
+  updateAll();
 }
 
 function applyTheme() {
@@ -2950,6 +2976,16 @@ function updateAll() {
   const lbUrl = (document.getElementById('inpLbUrl')?.value || '').trim();
   const lbToken = (document.getElementById('inpLbToken')?.value || '').trim();
   const lbName = (document.getElementById('inpLbName')?.value || '').trim();
+  const lbNameHint = document.getElementById('lbNameHint');
+  if (lbNameHint) {
+    if (lbName.length >= 2) {
+      lbNameHint.className = 'hint ok-text';
+      lbNameHint.textContent = `✓ Pseudo "${lbName}" prêt pour le classement.`;
+    } else {
+      lbNameHint.className = 'hint bad-text';
+      lbNameHint.textContent = 'Pseudo obligatoire (minimum 2 caractères) pour participer au classement.';
+    }
+  }
 
   const userRepoUrl = ghUser ? `https://github.com/${ghUser}/${ghRepo}.git` : `https://github.com/<VOTRE_PSEUDO>/${ghRepo}.git`;
   document.getElementById('cmdGithub').textContent =
@@ -2997,7 +3033,7 @@ ${aiLines.join('\n')}
 DISCORD_WEBHOOK_URL="${disc || 'https://discord.com/api/webhooks/REMPLACEZ_PAR_VOTRE_WEBHOOK'}"
 FINNHUB_API_KEY="${finn}"
 KILL_SWITCH_RESET_CODE="${resetCode}"
-SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"${lbUrl || lbToken || lbName ? `\n\n# Optionnel : Classement partagé Discord (pourcentages uniquement)\nLEADERBOARD_URL="${lbUrl}"\nLEADERBOARD_TOKEN="${lbToken}"\nLEADERBOARD_NAME="${lbName}"` : ''}`;
+SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"${state.lbOptIn ? `\n\n# Classement partagé Discord (pourcentages uniquement, 0 $ ni position)\nLEADERBOARD_URL="${lbUrl || 'https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app'}"\nLEADERBOARD_TOKEN="${lbToken || 'REMPLACEZ_PAR_LE_CODE_GROUPE_DISCORD'}"\nLEADERBOARD_NAME="${lbName || 'PSEUDO_OBLIGATOIRE'}"` : ''}`;
 
   const cloneLine = ghUser ? `git clone https://github.com/${ghUser}/${ghRepo}.git\ncd ${ghRepo}` : `git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git\ncd PetitGateauTrading`;
   document.getElementById('cmdDeploy').textContent =
@@ -3071,6 +3107,15 @@ function copyById(elId, btn) {
 }
 
 function downloadEnv() {
+  if (state.lbOptIn) {
+    const lbName = (document.getElementById('inpLbName')?.value || '').trim();
+    if (lbName.length < 2) {
+      showToast('Choisissez un pseudo à l’étape 3 pour le classement Discord');
+      document.getElementById('sec-discord')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('inpLbName')?.focus();
+      return;
+    }
+  }
   const blob = new Blob([document.getElementById('envPreview').textContent], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3098,6 +3143,7 @@ for (const [id, val] of Object.entries(state.checks || {})) {
 }
 applyTheme();
 renderTracks();
+setLeaderboardOptIn(state.lbOptIn);
 selectAi(state.provider);
 updateStudioContext();
 renderChat();
