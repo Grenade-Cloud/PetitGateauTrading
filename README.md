@@ -3,8 +3,8 @@
 Bienvenue sur **PetitGateauTrading** !
 Ce dépôt met à votre disposition **toute l'infrastructure professionnelle, les sources de données, les garde-fous et le moteur de backtest** pour concevoir **votre propre stratégie boursière avec votre IA préférée** (ChatGPT, Claude, Gemini, Mistral, Groq…) et la faire tourner gratuitement sur **Alpaca Paper Trading** et **Google Cloud Run**.
 
-> 🚀 **Démarrez encore plus facilement :**
-> - 🖥️ **Guide interactif tout-en-un** (double-cliquez dessus dans votre navigateur : captures des menus, checklist, Atelier IA en direct, générateur `.env` et classement Discord) : **[`Guide_Interactif_PetitGateauTrading.html`](Guide_Interactif_PetitGateauTrading.html)**
+> 🚀 **Ouvrir directement le guide interactif dans votre navigateur :**
+> - 🌐 **[Ouvrir le Guide Interactif PetitGateauTrading](https://petit-gateau.github.io/PetitGateauTrading/)** *(captures des menus, checklist, Atelier IA en direct, générateur `.env` et classement Discord — fonctionne aussi en local via [`Guide_Interactif_PetitGateauTrading.html`](Guide_Interactif_PetitGateauTrading.html))*
 
 > 🎯 **Zéro stratégie imposée** : ce kit est volontairement livré en **canevas vierge** (mode observation : 0 ordre passé par défaut). C'est **vous**, accompagné de votre IA, qui inventez, backtestez et déployez **votre propre stratégie** !
 
@@ -49,7 +49,7 @@ Rien à installer sur votre ordinateur — tout peut se faire depuis votre navig
 
 | Étape | Guide détaillé | Temps |
 |-------|----------------|-------|
-| 🖥️ | [**Guide Interactif HTML tout-en-un**](Guide_Interactif_PetitGateauTrading.html) *(captures, Atelier IA en direct, checklist & générateur `.env`)* | Interactif |
+| 🌐 | [**Guide Interactif en ligne (GitHub Pages)**](https://petit-gateau.github.io/PetitGateauTrading/) *(captures, Atelier IA en direct, checklist & générateur `.env`)* | Interactif |
 | **0** | 🐙 [**Créer son dépôt GitHub privé & travailler sur Antigravity**](docs/00_GITHUB_PRIVE_ET_ANTIGRAVITY.md) | 5 min |
 | **1** | 🦙 [**Créer son compte Alpaca Paper & ses clés API**](docs/01_ALPACA_COMPTE_ET_CLES.md) | 5 min |
 | **2** | 🤖 [**Obtenir sa clé API selon l'IA choisie** *(Gemini, Groq, Mistral, OpenAI, Claude…)*](docs/02_CLES_API_IA.md) | 5 min |
@@ -103,4 +103,4 @@ PetitGateauTrading/
 └── docs/                                      # Guides détaillés Étapes 1 à 6
 ```
 
-Prêt ? Commencez par le **[Guide Interactif HTML](Guide_Interactif_PetitGateauTrading.html)** ou l'[**Étape 0 — Dépôt GitHub privé & Antigravity**](docs/00_GITHUB_PRIVE_ET_ANTIGRAVITY.md) ! 🚀
+Prêt ? Ouvrez directement le **[Guide Interactif en ligne](https://petit-gateau.github.io/PetitGateauTrading/)** ou commencez par l'[**Étape 0 — Dépôt GitHub privé & Antigravity**](docs/00_GITHUB_PRIVE_ET_ANTIGRAVITY.md) ! 🚀

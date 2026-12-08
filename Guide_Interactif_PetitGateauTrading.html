@@ -2722,7 +2722,7 @@ async function callStudioAi(userText, historyTurns) {
     'Authorization': `Bearer ${apiKey}`
   };
   if (provider === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://github.com/Grenade-Cloud/PetitGateauTrading';
+    headers['HTTP-Referer'] = 'https://github.com/Petit-Gateau/PetitGateauTrading';
     headers['X-Title'] = 'PetitGateauTrading Studio';
   }
   const res = await fetch(url, {
@@ -2991,7 +2991,7 @@ function updateAll() {
   const userRepoUrl = ghUser ? `https://github.com/${ghUser}/${ghRepo}.git` : `https://github.com/<VOTRE_PSEUDO>/${ghRepo}.git`;
   document.getElementById('cmdGithub').textContent =
 `# 1. Cloner le kit de départ
-git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git ${ghRepo}
+git clone https://github.com/Petit-Gateau/PetitGateauTrading.git ${ghRepo}
 cd ${ghRepo}
 
 # 2. Relier 'origin' à VOTRE dépôt GitHub privé (100 % confidentiel)
@@ -3036,7 +3036,7 @@ FINNHUB_API_KEY="${finn}"
 KILL_SWITCH_RESET_CODE="${resetCode}"
 SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"${state.lbOptIn ? `\n\n# Classement partagé Discord (pourcentages uniquement, 0 $ ni position)\nLEADERBOARD_URL="${lbUrl || 'https://petitgateau-leaderboard-f6czqlwcsa-ew.a.run.app'}"\nLEADERBOARD_TOKEN="${lbToken || 'pgt-0800b5e03dd51a7f12b8'}"\nLEADERBOARD_NAME="${lbName || 'PSEUDO_OBLIGATOIRE'}"` : ''}`;
 
-  const cloneLine = ghUser ? `git clone https://github.com/${ghUser}/${ghRepo}.git\ncd ${ghRepo}` : `git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git\ncd PetitGateauTrading`;
+  const cloneLine = ghUser ? `git clone https://github.com/${ghUser}/${ghRepo}.git\ncd ${ghRepo}` : `git clone https://github.com/Petit-Gateau/PetitGateauTrading.git\ncd PetitGateauTrading`;
   document.getElementById('cmdDeploy').textContent =
 `# 1. Cloner ${ghUser ? 'VOTRE dépôt privé' : 'le kit (ou votre dépôt privé)'} dans Google Cloud Shell
 ${cloneLine}

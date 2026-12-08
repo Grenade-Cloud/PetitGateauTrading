@@ -21,7 +21,7 @@ Sur votre PC (dans PowerShell / Terminal) ou directement dans Google Cloud Shell
 
 ```bash
 # 1. Cloner le kit de départ
-git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git mon-bot-trading-ia
+git clone https://github.com/Petit-Gateau/PetitGateauTrading.git mon-bot-trading-ia
 cd mon-bot-trading-ia
 
 # 2. Pointer 'origin' vers VOTRE dépôt privé (et garder 'upstream' pour d'éventuelles mises à jour)

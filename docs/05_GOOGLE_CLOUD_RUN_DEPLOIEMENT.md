@@ -36,7 +36,7 @@ Google exige une carte bancaire pour activer Cloud Run même si vous restez à *
 2. Exécutez dans Cloud Shell :
 
 ```bash
-git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git
+git clone https://github.com/Petit-Gateau/PetitGateauTrading.git
 cd PetitGateauTrading
 ```
 
