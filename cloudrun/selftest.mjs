@@ -18,7 +18,18 @@
 
 import assert from 'node:assert/strict';
 import { MACRO_SYMBOLS, validateOrders, pruneJournalEntries } from './bot.mjs';
-import { smartTruncate } from './audit.mjs';
+import { smartTruncate, buildLeaderboardPayload } from './audit.mjs';
+import {
+  parseTokensMap,
+  authenticateToken,
+  sanitizeSubmission,
+  defaultLeaderboardState,
+  upsertParticipantScore,
+  rankParticipants,
+  buildLeaderboardSvg,
+  renderLeaderboardPng,
+  formatLeaderboardAnsi
+} from './leaderboard.mjs';
 import { splitMarkdownChunks } from './discord_qa.mjs';
 import { COMPANY_NAMES, companyName } from './company_names.mjs';
 import * as indicators from './indicators.mjs';
@@ -57,7 +68,7 @@ function makeBars(n, startPx, dailyPct, vol = 1000000, noisePct = 0.012) {
   return bars;
 }
 
-console.log('=== DÉMARRAGE SUITE DE TESTS PetitGateauTrading (11 blocs) ===');
+console.log('=== DÉMARRAGE SUITE DE TESTS PetitGateauTrading (12 blocs) ===');
 
 // --- TEST 1 : Chargement & contrat de strategy/my_strategy.mjs ---
 const userStrategy = await loadUserStrategy();
@@ -212,6 +223,67 @@ const pruned = pruneJournalEntries([
 ], 15);
 assert.ok(pruned.some(e => e.executed.length === 1), 'Les cycles avec ordres doivent toujours être conservés');
 console.log('[OK] Test 11 : Formatage Discord & rétention journal vérifiés');
+
+// --- TEST 12 : Classement partagé Discord (authentification, confidentialité, podium & PNG) ---
+const lbTokens = parseTokensMap('alice:tok_alice_123,bob:tok_bob_456');
+assert.equal(authenticateToken('tok_alice_123', lbTokens), 'alice');
+assert.equal(authenticateToken('tok_bob_456', lbTokens), 'bob');
+assert.equal(authenticateToken('mauvais_jeton', lbTokens), null);
+
+// Vérifie que sanitizeSubmission rejette tout champ sensible (equity, cash, positions, clés)
+const safeSubA = sanitizeSubmission({
+  date: '2026-12-08',
+  displayName: 'Alice',
+  botName: 'Brioche Momentum',
+  dayPct: 1.45,
+  mtdPct: 4.2,
+  ytdPct: 12.5,
+  maxDdPct: -3.1,
+  spyDayPct: 0.4,
+  spyMtdPct: 1.8,
+  qqqDayPct: 0.6,
+  qqqMtdPct: 2.3,
+  equity: 999999,
+  cash: 12345,
+  alpacaKey: 'PK_LEAK',
+  positions: [{ symbol: 'NVDA' }],
+  curve: [{ date: '2026-12-01', pct: 0.5 }, { date: '2026-12-08', pct: 4.2 }]
+}, 'alice');
+assert.equal('equity' in safeSubA, false, 'Aucun montant equity ne doit être conservé');
+assert.equal('cash' in safeSubA, false, 'Aucun montant cash ne doit être conservé');
+assert.equal('alpacaKey' in safeSubA, false, 'Aucune clé API ne doit être conservée');
+assert.equal('positions' in safeSubA, false, 'Aucune position ne doit être conservée');
+
+// Vérifie que buildLeaderboardPayload (audit.mjs) n'exporte jamais de montants en $ ni positions
+const pushedPayload = buildLeaderboardPayload({
+  profile: { id: 'MAIN', plainLabel: 'BOT BOB', accentColor: '#fb7185' },
+  equity: 105000,
+  dailyPnlUsd: 520,
+  dailyPnlPct: 0.5,
+  mtdPnlPct: 2.1,
+  ytdPnlPct: 8.4,
+  topWinners: [{ sym: 'AAPL', valUsd: 300 }],
+  chartSeries: [{ date: '2026-12-01', botPct: 1.0 }, { date: '2026-12-04', botPct: -1.5 }, { date: '2026-12-08', botPct: 2.1 }]
+}, { sessionDate: '2026-12-07', spy: { pct: 0.2 }, qqq: { pct: 0.3 }, spyMtdPct: 1.5, qqqMtdPct: 2.0, displayName: 'Bob' });
+assert.equal('equity' in pushedPayload, false);
+assert.equal('dailyPnlUsd' in pushedPayload, false);
+assert.equal('topWinners' in pushedPayload, false);
+assert.ok(pushedPayload.maxDdPct < 0, 'MaxDD doit être calculé en % depuis chartSeries');
+
+const lbState = defaultLeaderboardState();
+upsertParticipantScore(lbState, safeSubA);
+upsertParticipantScore(lbState, sanitizeSubmission(pushedPayload, 'bob'));
+const lbRanked = rankParticipants(lbState, '2026-12-08');
+assert.equal(lbRanked.ranked.length, 2);
+assert.equal(lbRanked.ranked[0].id, 'alice', 'Alice (+4.2% MTD) doit être #1 devant Bob (+2.1% MTD)');
+assert.equal(lbRanked.ranked[1].isPaused, true, 'Bob (dernière date 2026-12-07 < 2026-12-08) doit être marqué en pause');
+
+const lbSvg = buildLeaderboardSvg(lbState, '2026-12-08', 'Test Classement');
+assert.ok(lbSvg.includes('Alice') && lbSvg.includes('Bob') && lbSvg.includes('S&amp;P 500'));
+const lbPng = renderLeaderboardPng(lbSvg, 640);
+assert.ok(lbPng.length > 1000 && lbPng[0] === 0x89 && lbPng[1] === 0x50, 'Le graphique PNG du classement doit être valide');
+assert.ok(formatLeaderboardAnsi(lbState, '2026-12-08').includes('#1'));
+console.log('[OK] Test 12 : Classement partagé Discord (auth, confidentialité, podium, pause & PNG) vérifié');
 
 // Appel à blanc de evaluateStrategy(ctx) pour garantir zéro crash au démarrage
 const smokeDecision = await userStrategy.evaluateStrategy({

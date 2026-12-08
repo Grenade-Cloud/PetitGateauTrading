@@ -23,6 +23,16 @@ export const SUPPORTED_PROVIDERS = [
   'none'
 ];
 
+export const ENV_KEY_BY_PROVIDER = {
+  gemini: 'GEMINI_API_KEY',
+  groq: 'GROQ_API_KEY',
+  mistral: 'MISTRAL_API_KEY',
+  openai: 'OPENAI_API_KEY',
+  anthropic: 'ANTHROPIC_API_KEY',
+  openrouter: 'OPENROUTER_API_KEY',
+  openai_compatible: 'AI_API_KEY'
+};
+
 const DEFAULT_MODELS = {
   gemini: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-lite-latest'],
   groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
@@ -57,15 +67,10 @@ export function resolveAiConfig(env = process.env) {
     return { provider: 'none', apiKey: '', models: [], baseUrl: '', enabled: false };
   }
 
-  const keys = {
-    gemini: String(env.GEMINI_API_KEY || '').trim(),
-    groq: String(env.GROQ_API_KEY || '').trim(),
-    mistral: String(env.MISTRAL_API_KEY || '').trim(),
-    openai: String(env.OPENAI_API_KEY || '').trim(),
-    anthropic: String(env.ANTHROPIC_API_KEY || '').trim(),
-    openrouter: String(env.OPENROUTER_API_KEY || '').trim(),
-    generic: String(env.AI_API_KEY || '').trim()
-  };
+  const keys = Object.fromEntries(
+    Object.entries(ENV_KEY_BY_PROVIDER).map(([p, envVar]) => [p, String(env[envVar] || '').trim()])
+  );
+  keys.generic = String(env.AI_API_KEY || '').trim();
 
   if (provider === 'auto') {
     if (keys.gemini) provider = 'gemini';

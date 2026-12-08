@@ -113,6 +113,10 @@ add_env "DISCORD_WEBHOOK_BENCHMARK" "${DISCORD_WEBHOOK_BENCHMARK:-}"
 add_env "FINNHUB_API_KEY" "${FINNHUB_API_KEY:-}"
 add_env "KILL_SWITCH_RESET_CODE" "${KILL_SWITCH_RESET_CODE:-}"
 add_env "SEC_USER_AGENT" "${SEC_USER_AGENT:-PetitGateauTrading/1.0 (contact@petitgateautrading.local)}"
+add_env "LEADERBOARD_URL" "${LEADERBOARD_URL:-}"
+add_env "LEADERBOARD_TOKEN" "${LEADERBOARD_TOKEN:-}"
+add_env "LEADERBOARD_NAME" "${LEADERBOARD_NAME:-}"
+add_env "LEADERBOARD_PORTFOLIO_ID" "${LEADERBOARD_PORTFOLIO_ID:-}"
 
 echo "🚀 [4/6] Déploiement des 2 Cloud Run Jobs (bot-trading-us & audit-discord-us)..."
 gcloud run jobs deploy bot-trading-us \

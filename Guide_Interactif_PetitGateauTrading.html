@@ -1790,6 +1790,25 @@
       <div class="field"><label for="inpSecEmail">Email ou pseudo pour SEC EDGAR</label><input type="text" id="inpSecEmail" placeholder="mon-pseudo@example.com" oninput="updateAll()"></div>
     </div>
 
+    <details class="studio-details">
+      <summary>
+        <span>Optionnel : participer au classement partagé Discord entre amis (pourcentages uniquement)</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:500">Afficher / Masquer ▾</span>
+      </summary>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px 0">Laissez ces champs vides si vous ne souhaitez rien partager. Si vous rejoignez un groupe d'amis, seules vos variations en pourcentages (Jour, MTD, YTD, MaxDD) sont envoyées à 22h15 : aucune clé, aucun solde en dollars et aucune position ne quitte votre bot. Guide complet dans <code>docs/07_CLASSEMENT_PARTAGE_DISCORD.md</code>.</p>
+      <div class="form-grid" style="margin:0;align-items:end">
+        <div class="field"><label for="inpLbUrl">LEADERBOARD_URL (fourni par l'organisateur)</label><input type="text" id="inpLbUrl" placeholder="https://petitgateau-leaderboard-..." oninput="updateAll()"></div>
+        <div class="field">
+          <label for="inpLbToken">LEADERBOARD_TOKEN (votre jeton)</label>
+          <div class="secret-wrap">
+            <input type="password" id="inpLbToken" placeholder="Jeton individuel" oninput="updateAll()">
+            <button type="button" class="secret-toggle" onclick="toggleSecret('inpLbToken', this)">Afficher</button>
+          </div>
+        </div>
+        <div class="field"><label for="inpLbName">LEADERBOARD_NAME (pseudo affiché)</label><input type="text" id="inpLbName" placeholder="ex : Mon Pseudo" oninput="updateAll()"></div>
+      </div>
+    </details>
+
     <div class="terminal">
       <div class="terminal-bar">
         <div class="win-dots"><span class="d-red"></span><span class="d-yel"></span><span class="d-grn"></span><span class="term-label">.env (généré localement dans votre navigateur)</span></div>
@@ -2928,6 +2947,9 @@ function updateAll() {
   const finn = document.getElementById('inpFinnhub').value.trim();
   const resetCode = document.getElementById('inpResetCode').value.trim() || 'CHANGEZ-MOI-CODE-SECRET-2026';
   const secEmail = document.getElementById('inpSecEmail').value.trim() || 'mon-pseudo@example.com';
+  const lbUrl = (document.getElementById('inpLbUrl')?.value || '').trim();
+  const lbToken = (document.getElementById('inpLbToken')?.value || '').trim();
+  const lbName = (document.getElementById('inpLbName')?.value || '').trim();
 
   const userRepoUrl = ghUser ? `https://github.com/${ghUser}/${ghRepo}.git` : `https://github.com/<VOTRE_PSEUDO>/${ghRepo}.git`;
   document.getElementById('cmdGithub').textContent =
@@ -2975,7 +2997,7 @@ ${aiLines.join('\n')}
 DISCORD_WEBHOOK_URL="${disc || 'https://discord.com/api/webhooks/REMPLACEZ_PAR_VOTRE_WEBHOOK'}"
 FINNHUB_API_KEY="${finn}"
 KILL_SWITCH_RESET_CODE="${resetCode}"
-SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"`;
+SEC_USER_AGENT="PetitGateauTrading/1.0 (${secEmail})"${lbUrl || lbToken || lbName ? `\n\n# Optionnel : Classement partagé Discord (pourcentages uniquement)\nLEADERBOARD_URL="${lbUrl}"\nLEADERBOARD_TOKEN="${lbToken}"\nLEADERBOARD_NAME="${lbName}"` : ''}`;
 
   const cloneLine = ghUser ? `git clone https://github.com/${ghUser}/${ghRepo}.git\ncd ${ghRepo}` : `git clone https://github.com/Grenade-Cloud/PetitGateauTrading.git\ncd PetitGateauTrading`;
   document.getElementById('cmdDeploy').textContent =

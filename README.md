@@ -59,6 +59,7 @@ Rien à installer sur votre ordinateur — tout peut se faire depuis votre navig
 | **4** | 🧠 [**Concevoir & backtester VOTRE stratégie avec votre IA**](docs/04_DEFINIR_SA_STRATEGIE_IA.md) | 10 min |
 | **5** | ☁️ [**Déployer gratuitement sur Google Cloud Run + Scheduler**](docs/05_GOOGLE_CLOUD_RUN_DEPLOIEMENT.md) | 10 min |
 | **6** | 🛡️ [**FAQ, Kill Switch, Sécurité & Dépannage**](docs/06_FAQ_DEPANNAGE_SECURITE.md) | Référence |
+| **7** | 🏆 [**(Optionnel) Classement partagé Discord entre amis**](docs/07_CLASSEMENT_PARTAGE_DISCORD.md) | 5 min |
 
 ---
 
@@ -86,7 +87,8 @@ PetitGateauTrading/
 │   └── my_strategy_backtest.py                # Canevas vierge pour backtester votre stratégie
 ├── cloudrun/
 │   ├── bot.mjs                                # Orchestrateur agnostique + garde-fous + exécution Alpaca
-│   ├── audit.mjs                              # Rapport quotidien PNG HD Discord + rafraîchissement caches
+│   ├── audit.mjs                              # Rapport quotidien PNG HD Discord + push classement opt-in
+│   ├── leaderboard.mjs                        # (Optionnel) Service Cloud Run de classement partagé entre amis
 │   ├── discord_qa.mjs                         # (Optionnel) Bot Discord interactif /ask /status /unlock
 │   ├── indicators.mjs                         # Boîte à outils mathématique (SMA, EMA, RSI, ATR, Vol, RS...)
 │   ├── llm_provider.mjs                       # Adaptateur Multi-IA (7 fournisseurs + mode none)
@@ -99,7 +101,8 @@ PetitGateauTrading/
 ├── scripts/
 │   ├── studio.mjs                             # ⭐ Atelier IA Local (chat 0-CORS + sauvegarde + selftest + backtest)
 │   ├── test_local.mjs                         # Check-up pré-vol (stratégie + Alpaca + IA + Discord)
-│   └── deploy_gcp.sh                          # Déploiement automatisé en 1 commande dans Cloud Shell
+│   ├── deploy_gcp.sh                          # Déploiement automatisé en 1 commande dans Cloud Shell
+│   └── deploy_leaderboard.sh                  # (Optionnel) Déploiement du serveur classement partagé Discord
 └── docs/                                      # Guides détaillés Étapes 1 à 6
 ```
 

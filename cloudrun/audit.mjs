@@ -36,6 +36,10 @@ const PORTFOLIO_PROFILES = USER_STRATEGY.portfolios;
 const IS_MAIN_AUDIT = Boolean(process.argv[1] && /(?:^|[\\/])audit\.mjs$/.test(process.argv[1]));
 const ACTIVE_PORTFOLIOS = PORTFOLIO_PROFILES.filter(p => p.alpacaKey && p.alpacaSecret && p.discordWebhook);
 const BENCHMARK_WEBHOOK = process.env.DISCORD_WEBHOOK_BENCHMARK || process.env.DISCORD_WEBHOOK_URL || '';
+const LEADERBOARD_URL = (process.env.LEADERBOARD_URL || '').trim().replace(/\/+$/, '');
+const LEADERBOARD_TOKEN = (process.env.LEADERBOARD_TOKEN || '').trim();
+const LEADERBOARD_NAME = (process.env.LEADERBOARD_NAME || '').trim();
+const LEADERBOARD_PORTFOLIO_ID = (process.env.LEADERBOARD_PORTFOLIO_ID || '').trim().toUpperCase();
 
 if (IS_MAIN_AUDIT && ACTIVE_PORTFOLIOS.length === 0) {
   console.error('ERREUR: Aucun portefeuille configuré avec clés Alpaca + webhook Discord.');
@@ -1106,7 +1110,108 @@ async function main() {
     else console.log(`Dashboard comparatif envoyé (${compPng.length} octets) pour ${results.length} stratégies.`);
   }
 
+  // Envoi opt-in vers le classement partagé entre amis (pourcentages uniquement, 0 $ ni clé)
+  await submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct, gcpToken });
+
   if (quotaCtx.dirty) await saveQuotaState(quotaCtx.state, quotaCtx.token);
+}
+
+export function buildLeaderboardPayload(result, {
+  sessionDate,
+  spy = {},
+  qqq = {},
+  spyMtdPct = 0,
+  qqqMtdPct = 0,
+  killSwitchLevel = 'GREEN',
+  tradingUrl = ALPACA_TRADING_URL,
+  displayName = '',
+  botName = ''
+} = {}) {
+  const series = Array.isArray(result?.chartSeries) ? result.chartSeries : [];
+  let peak = 100;
+  let maxDdPct = 0;
+  const curve = [];
+  for (const pt of series) {
+    const pct = Number(pt?.botPct);
+    if (!Number.isFinite(pct)) continue;
+    const eqIdx = 100 * (1 + pct / 100);
+    if (eqIdx > peak) peak = eqIdx;
+    const dd = peak > 0 ? ((eqIdx - peak) / peak) * 100 : 0;
+    if (dd < maxDdPct) maxDdPct = dd;
+    if (pt?.date) curve.push({ date: String(pt.date), pct: round(pct, 2) });
+  }
+
+  return {
+    date: String(sessionDate || new Date().toISOString().slice(0, 10)),
+    displayName: String(displayName || USER_STRATEGY?.meta?.author || result?.profile?.plainLabel || 'Participant').slice(0, 24),
+    botName: String(botName || result?.profile?.plainLabel || USER_STRATEGY?.meta?.name || 'Mon Bot').slice(0, 28),
+    accentColor: result?.profile?.accentColor || '#38bdf8',
+    mode: String(tradingUrl || '').includes('paper-api') ? 'PAPER' : 'LIVE',
+    killSwitch: ['GREEN', 'YELLOW', 'HALT'].includes(String(killSwitchLevel || '').toUpperCase())
+      ? String(killSwitchLevel).toUpperCase()
+      : 'GREEN',
+    dayPct: round(result?.dailyPnlPct || 0, 2),
+    mtdPct: round(result?.mtdPnlPct || 0, 2),
+    ytdPct: round(result?.ytdPnlPct || 0, 2),
+    maxDdPct: round(maxDdPct, 2),
+    spyDayPct: round(spy?.pct || 0, 2),
+    spyMtdPct: round(spyMtdPct || 0, 2),
+    qqqDayPct: round(qqq?.pct || 0, 2),
+    qqqMtdPct: round(qqqMtdPct || 0, 2),
+    curve: curve.slice(-45)
+  };
+}
+
+async function loadKillSwitchLevelForLeaderboard(portfolioId, gcpToken) {
+  if (!gcpToken || !STATE_GCS_BUCKET) return 'GREEN';
+  try {
+    const url = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(STATE_GCS_BUCKET)}/o/${encodeURIComponent('state/kill_switch.json')}?alt=media`;
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${gcpToken}` }, signal: AbortSignal.timeout(3500) });
+    if (!res.ok) return 'GREEN';
+    const data = await res.json();
+    const p = data?.portfolios?.[portfolioId];
+    if (p?.latched) return 'HALT';
+    return String(p?.lastLevel || 'GREEN').toUpperCase();
+  } catch {
+    return 'GREEN';
+  }
+}
+
+async function submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct, gcpToken }) {
+  if (!LEADERBOARD_URL || !LEADERBOARD_TOKEN || !Array.isArray(results) || results.length === 0) return;
+  const target = (LEADERBOARD_PORTFOLIO_ID && results.find(r => r.profile?.id === LEADERBOARD_PORTFOLIO_ID)) || results[0];
+  if (!target) return;
+  try {
+    const ksLevel = await loadKillSwitchLevelForLeaderboard(target.profile?.id || 'MAIN', gcpToken);
+    const payload = buildLeaderboardPayload(target, {
+      sessionDate,
+      spy,
+      qqq,
+      spyMtdPct,
+      qqqMtdPct,
+      killSwitchLevel: ksLevel,
+      tradingUrl: ALPACA_TRADING_URL,
+      displayName: LEADERBOARD_NAME,
+      botName: target.profile?.plainLabel || USER_STRATEGY?.meta?.name
+    });
+    const res = await fetch(`${LEADERBOARD_URL}/submit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${LEADERBOARD_TOKEN}`
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      console.warn(`[LEADERBOARD] Envoi refusé HTTP ${res.status}: ${txt.slice(0, 160)}`);
+    } else {
+      console.log(`[LEADERBOARD] Score % envoyé (${payload.displayName} : Jour=${fmtPct(payload.dayPct)}, MTD=${fmtPct(payload.mtdPct)}, MaxDD=${fmtPct(payload.maxDdPct)}).`);
+    }
+  } catch (e) {
+    console.warn(`[LEADERBOARD] Envoi non bloquant échoué : ${e?.message || e}`);
+  }
 }
 
 if (IS_MAIN_AUDIT) {
