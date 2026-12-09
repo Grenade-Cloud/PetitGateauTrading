@@ -1273,7 +1273,7 @@
   }
   .hero-actions { justify-content: center; margin-bottom: 22px; }
   .hero-pipeline { margin: 0 auto 24px auto; max-width: 920px; padding: 14px 18px; }
-  .hero-pipeline svg { min-width: 560px; }
+  .hero-pipeline svg { min-width: 720px; }
 
   /* Widen container & compact tall text blocks */
   .nav-inner { max-width: 1080px; }
@@ -1555,38 +1555,62 @@
       <a class="btn btn-secondary" href="#sec-strategy">Aller à l'atelier stratégie</a>
     </div>
 
-    <div class="hero-pipeline" aria-label="Architecture en 5 étapes : Idée, Atelier IA, Backtest 5 ans, Cloud Run, Discord">
-      <svg viewBox="0 0 740 84" fill="none" role="img" aria-labelledby="heroPipelineTitle">
-        <title id="heroPipelineTitle">Parcours PetitGateauTrading : Idée, Atelier IA, Backtest 5 ans, Cloud Run, Discord</title>
+    <div class="hero-pipeline" aria-label="Parcours en 7 étapes (0 à 6) : GitHub, Alpaca, Clé IA, Discord, Atelier IA & Backtest, Cloud Run, Sécurité">
+      <svg viewBox="0 0 886 78" fill="none" role="img" aria-labelledby="heroPipelineTitle">
+        <title id="heroPipelineTitle">Parcours PetitGateauTrading (Étapes 0 à 6) : GitHub, Alpaca, Clé IA, Discord, Atelier IA, Cloud Run, Sécurité</title>
         <defs>
           <marker id="pipeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--subtle)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </marker>
         </defs>
-        <line x1="122" y1="36" x2="152" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
-        <line x1="274" y1="36" x2="304" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
-        <line x1="426" y1="36" x2="456" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
-        <line x1="578" y1="36" x2="608" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="115" y1="39" x2="131" y2="39" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="243" y1="39" x2="259" y2="39" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="371" y1="39" x2="387" y2="39" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="499" y1="39" x2="515" y2="39" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="627" y1="39" x2="643" y2="39" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="755" y1="39" x2="771" y2="39" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
 
-        <rect x="6" y="10" width="114" height="52" rx="12" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
-        <text x="63" y="31" text-anchor="middle" fill="var(--accent-warm)" font-size="10.5" font-weight="700" font-family="inherit">01 · IDÉE</text>
-        <text x="63" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Vos règles</text>
+        <a href="#sec-github" style="cursor:pointer">
+          <rect x="5" y="12" width="108" height="54" rx="10" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+          <text x="59" y="33" text-anchor="middle" fill="var(--accent-warm)" font-size="9.5" font-weight="700" font-family="inherit">00 · GITHUB</text>
+          <text x="59" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">Copie privée</text>
+        </a>
 
-        <rect x="158" y="10" width="114" height="52" rx="12" fill="var(--blue-soft)" stroke="var(--blue)"/>
-        <text x="215" y="31" text-anchor="middle" fill="var(--blue)" font-size="10.5" font-weight="700" font-family="inherit">02 · ATELIER IA</text>
-        <text x="215" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Code &amp; SPEC</text>
+        <a href="#sec-alpaca" style="cursor:pointer">
+          <rect x="133" y="12" width="108" height="54" rx="10" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+          <text x="187" y="33" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="inherit">01 · ALPACA</text>
+          <text x="187" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">Compte Paper</text>
+        </a>
 
-        <rect x="310" y="10" width="114" height="52" rx="12" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
-        <text x="367" y="31" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700" font-family="inherit">03 · BACKTEST</text>
-        <text x="367" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">5 ans ML4T</text>
+        <a href="#sec-ai" style="cursor:pointer">
+          <rect x="261" y="12" width="108" height="54" rx="10" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+          <text x="315" y="33" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="inherit">02 · CLÉ IA</text>
+          <text x="315" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">API gratuite</text>
+        </a>
 
-        <rect x="462" y="10" width="114" height="52" rx="12" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
-        <text x="519" y="31" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700" font-family="inherit">04 · CLOUD RUN</text>
-        <text x="519" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Bot 0 € / mois</text>
+        <a href="#sec-discord" style="cursor:pointer">
+          <rect x="389" y="12" width="108" height="54" rx="10" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+          <text x="443" y="33" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="inherit">03 · DISCORD</text>
+          <text x="443" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">Alertes &amp; Bilan</text>
+        </a>
 
-        <rect x="614" y="10" width="120" height="52" rx="12" fill="var(--green-soft)" stroke="var(--green)"/>
-        <text x="674" y="31" text-anchor="middle" fill="var(--green)" font-size="10.5" font-weight="700" font-family="inherit">05 · DISCORD</text>
-        <text x="674" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Alertes &amp; Bilan</text>
+        <a href="#sec-strategy" style="cursor:pointer">
+          <rect x="517" y="12" width="108" height="54" rx="10" fill="var(--blue-soft)" stroke="var(--blue)"/>
+          <text x="571" y="33" text-anchor="middle" fill="var(--blue)" font-size="9.5" font-weight="700" font-family="inherit">04 · ATELIER IA</text>
+          <text x="571" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">Règles &amp; Backtest</text>
+        </a>
+
+        <a href="#sec-deploy" style="cursor:pointer">
+          <rect x="645" y="12" width="108" height="54" rx="10" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+          <text x="699" y="33" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="inherit">05 · CLOUD RUN</text>
+          <text x="699" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">Bot 0 € / mois</text>
+        </a>
+
+        <a href="#sec-backtest" style="cursor:pointer">
+          <rect x="773" y="12" width="108" height="54" rx="10" fill="var(--green-soft)" stroke="var(--green)"/>
+          <text x="827" y="33" text-anchor="middle" fill="var(--green)" font-size="9.5" font-weight="700" font-family="inherit">06 · SÉCURITÉ</text>
+          <text x="827" y="51" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="inherit">Kill Switch</text>
+        </a>
       </svg>
     </div>
 
