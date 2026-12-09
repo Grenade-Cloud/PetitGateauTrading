@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,56 +7,72 @@
 <title>PetitGateauTrading : guide interactif</title>
 <style>
   :root, [data-theme="light"] {
-    --bg: #f5f5f7;
+    --bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #f5f5f7;
-    --glass: rgba(255, 255, 255, 0.78);
-    --ink: #1d1d1f;
-    --muted: #6e6e73;
-    --subtle: #86868b;
-    --hairline: rgba(0, 0, 0, 0.08);
-    --hairline-strong: rgba(0, 0, 0, 0.14);
-    --blue: #0071e3;
-    --blue-hover: #0077ed;
-    --blue-soft: rgba(0, 113, 227, 0.08);
-    --green: #1e8e3e;
-    --green-soft: rgba(52, 199, 89, 0.12);
-    --amber: #b25e09;
-    --amber-soft: rgba(255, 159, 10, 0.12);
-    --red: #d70015;
-    --red-soft: rgba(255, 59, 48, 0.10);
-    --code-bg: #1d1d1f;
-    --code-fg: #f5f5f7;
-    --shadow: 0 4px 24px rgba(0, 0, 0, 0.045);
-    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04);
+    --surface-2: #f7f7f7;
+    --glass: rgba(255, 255, 255, 0.94);
+    --ink: #181818;
+    --muted: #525252;
+    --subtle: #767676;
+    --hairline: #e0e0e0;
+    --hairline-strong: #c8c8c8;
+    --blue: #da291c;
+    --blue-hover: #b01e0a;
+    --blue-fill: #da291c;
+    --blue-fill-hover: #b01e0a;
+    --blue-soft: rgba(218, 41, 28, 0.08);
+    --green: #03904a;
+    --green-soft: rgba(3, 144, 74, 0.10);
+    --amber: #9b6829;
+    --amber-soft: rgba(155, 104, 41, 0.10);
+    --accent-warm: #da291c;
+    --red: #da291c;
+    --red-soft: rgba(218, 41, 28, 0.10);
+    --code-bg: #181818;
+    --code-fg: #f5f5f5;
+    --shadow: none;
+    --shadow-sm: none;
   }
   [data-theme="dark"] {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --surface-2: #2c2c2e;
-    --glass: rgba(28, 28, 30, 0.78);
-    --ink: #f5f5f7;
-    --muted: #a1a1a6;
-    --subtle: #86868b;
-    --hairline: rgba(255, 255, 255, 0.10);
-    --hairline-strong: rgba(255, 255, 255, 0.18);
-    --blue: #0a84ff;
-    --blue-hover: #409cff;
-    --blue-soft: rgba(10, 132, 255, 0.16);
-    --green: #30d158;
-    --green-soft: rgba(48, 209, 88, 0.16);
-    --amber: #ffd60a;
-    --amber-soft: rgba(255, 214, 10, 0.14);
-    --red: #ff453a;
-    --red-soft: rgba(255, 69, 58, 0.16);
-    --code-bg: #111113;
-    --code-fg: #f5f5f7;
-    --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+    --bg: #181818;
+    --surface: #202020;
+    --surface-2: #282828;
+    --glass: rgba(24, 24, 24, 0.94);
+    --ink: #ffffff;
+    --muted: #b8b8b8;
+    --subtle: #8f8f8f;
+    --hairline: #303030;
+    --hairline-strong: #4a4a4a;
+    --blue: #da291c;
+    --blue-hover: #f13a2c;
+    --blue-fill: #da291c;
+    --blue-fill-hover: #b01e0a;
+    --blue-soft: rgba(218, 41, 28, 0.14);
+    --green: #03904a;
+    --green-soft: rgba(3, 144, 74, 0.18);
+    --amber: #f6e500;
+    --amber-soft: rgba(246, 229, 0, 0.12);
+    --accent-warm: #da291c;
+    --red: #f13a2c;
+    --red-soft: rgba(241, 58, 44, 0.16);
+    --code-bg: #101010;
+    --code-fg: #f5f5f5;
+    --shadow: none;
+    --shadow-sm: none;
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hairline-strong) transparent;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 980px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--subtle); }
+  ::selection { background: var(--blue-soft); color: var(--ink); }
+  input, textarea, select { caret-color: var(--blue); }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -119,6 +135,7 @@
     font-size: 12.5px;
     font-weight: 600;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
   .progress-track {
     width: 84px;
@@ -163,9 +180,11 @@
     font-size: 11px;
     font-weight: 700;
     opacity: 0.85;
+    font-variant-numeric: tabular-nums;
   }
   .step-link.done .step-dot { color: var(--green); }
   .step-link.active.done .step-dot { color: #30d158; }
+  [data-theme="dark"] .step-link.active.done .step-dot { color: #146c2e; }
 
   /* Centered Editorial Container */
   .container {
@@ -210,7 +229,29 @@
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
+  }
+  .hero-pipeline {
+    margin: 0 auto 28px auto;
+    max-width: 780px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+  }
+  .hero-pipeline svg {
+    display: block;
+    width: 100%;
+    min-width: 520px;
+    height: auto;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--ink);
   }
 
   /* Bento KPI Strip */
@@ -234,6 +275,7 @@
     letter-spacing: -0.025em;
     color: var(--ink);
     line-height: 1.15;
+    font-variant-numeric: tabular-nums;
   }
   .bento-lbl {
     font-size: 13px;
@@ -252,7 +294,7 @@
     scroll-margin-top: 106px;
   }
   @media (max-width: 640px) {
-    .card { padding: 22px 18px; border-radius: 18px; }
+    .card { padding: 22px 18px; border-radius: 18px; scroll-margin-top: 132px; }
   }
   .card-head {
     display: flex;
@@ -289,6 +331,7 @@
     font-size: 15.5px;
     color: var(--muted);
     margin: 0 0 18px 0;
+    max-width: 68ch;
   }
 
   /* Apple Pill Buttons */
@@ -311,8 +354,8 @@
   }
   .btn:hover { background: var(--hairline-strong); }
   .btn:active { transform: scale(0.98); }
-  .btn-primary { background: var(--blue); color: #ffffff !important; font-weight: 600; }
-  .btn-primary:hover { background: var(--blue-hover); }
+  .btn-primary { background: var(--blue-fill); color: #ffffff !important; font-weight: 600; }
+  .btn-primary:hover { background: var(--blue-fill-hover); }
   .btn-secondary { background: var(--blue-soft); color: var(--blue) !important; font-weight: 600; }
   .btn-secondary:hover { opacity: 0.85; }
   .btn-sm { padding: 6px 13px; font-size: 13px; }
@@ -325,6 +368,7 @@
     margin: 16px 0;
     font-size: 13.8px;
     line-height: 1.5;
+    max-width: 68ch;
   }
   .notice-info { background: var(--blue-soft); color: var(--ink); }
   .notice-ok { background: var(--green-soft); color: var(--ink); }
@@ -466,6 +510,9 @@
     border-radius: 16px;
     padding: 14px;
     cursor: pointer;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
     transition: all 0.16s ease;
   }
   .ai-card:hover { border-color: var(--hairline-strong); transform: translateY(-1px); }
@@ -543,11 +590,18 @@
   pre code { background: transparent; padding: 0; }
 
   /* Clean Minimalist Table */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 12px 0 16px 0;
+  }
+  .table-wrap table { margin: 0; }
   table {
     width: 100%;
     border-collapse: collapse;
     margin: 12px 0 16px 0;
     font-size: 13.8px;
+    font-variant-numeric: tabular-nums;
   }
   th {
     text-align: left;
@@ -584,6 +638,8 @@
     border: 1px solid var(--hairline-strong);
     background: var(--surface);
     color: var(--muted);
+    font-family: inherit;
+    text-align: left;
     font-size: 12.8px;
     font-weight: 500;
     line-height: 1.35;
@@ -614,8 +670,8 @@
   }
   .chip.on::after {
     content: "✓";
-    background: var(--blue);
-    border-color: var(--blue);
+    background: var(--blue-fill);
+    border-color: var(--blue-fill);
     color: #ffffff;
   }
 
@@ -691,7 +747,7 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .track-card.selected .track-tag { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  .track-card.selected .track-tag { background: var(--blue-fill); color: #ffffff; border-color: var(--blue-fill); }
   .track-desc { font-size: 12px; color: var(--muted); line-height: 1.42; }
 
   .studio-details {
@@ -725,6 +781,9 @@
     margin-bottom: 12px;
   }
   .phase-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     border: 1px solid var(--hairline-strong);
     background: var(--surface);
     color: var(--ink);
@@ -737,6 +796,48 @@
     transition: all 0.15s ease;
   }
   .phase-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+  .phase-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline-strong);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .phase-btn:hover .phase-num {
+    background: var(--blue-fill);
+    border-color: var(--blue-fill);
+    color: #ffffff;
+  }
+  .starter-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .starter-pill {
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 980px;
+    padding: 7px 13px;
+    font-size: 12.8px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .starter-pill:hover {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
 
   .chat-shell {
     border: 1px solid var(--hairline-strong);
@@ -765,7 +866,7 @@
   }
   .msg-user {
     align-self: flex-end;
-    background: var(--blue);
+    background: var(--blue-fill);
     color: #ffffff;
     border-bottom-right-radius: 6px;
   }
@@ -898,7 +999,9 @@
     font-size: 11px;
     font-weight: 700;
     margin-left: 5px;
+    font-variant-numeric: tabular-nums;
   }
+  [data-theme="dark"] .pill-count { color: #0b1220; }
   .check-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
   .check-pill {
     font-size: 11.5px;
@@ -955,13 +1058,14 @@
   }
   .explainer {
     background: var(--surface-2);
-    border-left: 3px solid var(--blue);
+    border: 1px solid var(--hairline-strong);
     border-radius: 12px;
     padding: 11px 15px;
     margin: 0 0 16px 0;
     font-size: 13.6px;
     color: var(--ink);
     line-height: 1.5;
+    max-width: 68ch;
   }
   .explainer strong { color: var(--blue); }
   .glossary-grid {
@@ -1026,6 +1130,27 @@
     cursor: zoom-out;
   }
   .lightbox.open { display: flex; }
+  .lightbox-close {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(20, 20, 22, 0.82);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .lightbox-close:hover { background: rgba(255, 255, 255, 0.2); transform: scale(1.05); }
   .lightbox img {
     max-width: min(1160px, 95vw);
     max-height: 88vh;
@@ -1061,25 +1186,347 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   @media print {
     .nav, .btn, .copy-btn, .toast { display: none !important; }
-    body { background: #ffffff; }
+    body { background: #ffffff; color: #181818; }
     .card { box-shadow: none; border: 1px solid #d2d2d7; break-inside: avoid; }
+  }
+
+  /* =========================================================
+     FERRARI DESIGN SYSTEM OVERRIDES (Chiaroscuro & Rosso Corsa)
+     ========================================================= */
+  body {
+    font-family: "Helvetica Neue", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: 0.005em;
+  }
+  .brand {
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .progress-pill, .progress-track, .progress-fill,
+  .step-link, .btn, .badge, .track-tag, .phase-btn,
+  .starter-pill, .copy-btn, .check-pill, .toast, .pill-count {
+    border-radius: 2px !important;
+  }
+  .card, .bento-card, .hero-pipeline, .notice, .tasks li,
+  .segmented, .seg-btn, .seg-panel, .field input, .field select,
+  .field textarea, .secret-toggle, .ai-card, .ai-detail, .terminal,
+  .chip, .studio-bar, .track-card, .studio-details, .chat-shell,
+  .msg, .chat-input-row textarea, .artifact-card, .quick-ai-box,
+  .app-card, .shot-figure, .lightbox img, code {
+    border-radius: 2px !important;
+  }
+  .btn {
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border: 1px solid var(--hairline-strong);
+    background: transparent;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--ink); }
+  .btn-primary {
+    background: var(--blue-fill);
+    border-color: var(--blue-fill);
+    color: #ffffff !important;
+  }
+  .btn-primary:hover {
+    background: var(--blue-fill-hover);
+    border-color: var(--blue-fill-hover);
+  }
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--hairline-strong);
+    color: var(--ink) !important;
+  }
+  .btn-secondary:hover { background: var(--surface-2); opacity: 1; }
+  .btn-sm { padding: 6px 12px; font-size: 11px; }
+
+  .hero {
+    text-align: center;
+    padding: 32px 0 36px 0;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    margin: 0 auto 14px auto;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    max-width: 820px;
+  }
+  .hero p {
+    margin: 0 auto 22px auto;
+    max-width: 740px;
+    font-size: 16px;
+  }
+  .hero-actions { justify-content: center; margin-bottom: 22px; }
+  .hero-pipeline { margin: 0 auto 24px auto; max-width: 920px; padding: 14px 18px; }
+  .hero-pipeline svg { min-width: 560px; }
+
+  /* Widen container & compact tall text blocks */
+  .nav-inner { max-width: 1080px; }
+  .container { max-width: 1080px; padding: 28px 24px 80px 24px; }
+  .card { padding: 24px 28px; margin-bottom: 20px; }
+  .lead { max-width: 100%; font-size: 14.8px; line-height: 1.5; margin-bottom: 14px; }
+  .notice { max-width: 100%; padding: 11px 16px; margin: 10px 0; font-size: 13.6px; line-height: 1.48; }
+  .tasks li { padding: 10px 14px; margin-bottom: 6px; font-size: 14px; }
+
+  /* Ensure SVG icons & brand mark are crisp and always visible */
+  .brand-mark { width: 26px; height: 26px; color: var(--ink); overflow: visible; }
+  svg { overflow: visible; }
+
+  /* Full-width, readable screenshots at 100% zoom — no empty vertical stretch */
+  .shot-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 18px;
+  }
+  .shot-figure {
+    height: fit-content;
+  }
+  .shot-figure img {
+    max-height: 640px;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Fix narrow rounded .explainer & .glossary-item boxes */
+  .explainer {
+    max-width: 100% !important;
+    border-radius: 2px !important;
+    border-left: 3px solid var(--blue) !important;
+    padding: 13px 18px !important;
+  }
+  .glossary-item { border-radius: 2px !important; }
+
+  /* Ferrari Rosso Corsa visual hierarchy — Minimalist Architectural Frames */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--hairline-strong);
+    border-left: 3px solid var(--blue);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 5px 14px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  .hero h1 {
+    position: relative;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+  .hero h1::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 64px;
+    height: 2px;
+    background: var(--blue);
+  }
+
+  .card-head {
+    position: relative;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .card-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 56px;
+    height: 2px;
+    background: var(--blue);
+  }
+  .step-kicker {
+    display: inline-block;
+    border: 1px solid var(--hairline-strong);
+    border-left: 3px solid var(--blue);
+    background: var(--surface-2);
+    color: var(--blue);
+    padding: 4px 11px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .card h2 {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    padding-bottom: 2px;
+  }
+  .card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 28px 0 14px 0;
+    padding: 9px 14px;
+    background: linear-gradient(90deg, var(--blue-soft) 0%, var(--surface-2) 40%, transparent 100%);
+    border: 1px solid var(--hairline);
+    border-left: 3px solid var(--blue);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink);
+  }
+  .card h3::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: var(--blue);
+    flex-shrink: 0;
+  }
+  .bento-card {
+    border-top: 2px solid var(--blue);
+  }
+
+  /* Fixed Decorative Side Rails: Petit Gâteau + SVG Gâteau (wide desktop >= 1340px) */
+  .side-rail {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.72;
+  }
+  .side-rail-left { left: 22px; }
+  .side-rail-right { right: 22px; }
+  .side-rail-line {
+    width: 1px;
+    height: 44px;
+    background: var(--hairline-strong);
+  }
+  .side-rail-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: "Helvetica Neue", Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--subtle);
+  }
+  .side-rail-left .side-rail-text { transform: rotate(180deg); }
+  .side-rail-cake {
+    width: 30px;
+    height: 30px;
+    color: var(--ink);
+  }
+  @media (max-width: 1340px) {
+    .side-rail { display: none; }
+  }
+  .eyebrow, .step-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.1em;
+    font-size: 11px;
+  }
+  .card h2 { font-weight: 500; letter-spacing: -0.02em; }
+  .step-link {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 11.5px;
+    border-bottom: 2px solid transparent;
+    padding: 6px 10px;
+  }
+  .step-link.active {
+    background: transparent;
+    color: var(--ink);
+    border-bottom-color: var(--blue);
+  }
+  .notice {
+    border-left: 3px solid var(--hairline-strong);
+  }
+  .notice-info { border-left-color: var(--blue); }
+  .notice-ok { border-left-color: var(--green); }
+  .notice-warn { border-left-color: var(--amber); }
+  .notice-danger { border-left-color: var(--red); }
+  .terminal { border: 1px solid var(--hairline); }
+  .copy-btn {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 10.5px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent;
   }
 </style>
 </head>
 <body>
 
+<!-- Side Rails Décoratifs Petit Gâteau (grands écrans) -->
+<aside class="side-rail side-rail-left" aria-hidden="true">
+  <div class="side-rail-line"></div>
+  <svg class="side-rail-cake" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 16h18l-2 9.5a2 2 0 0 1-1.95 1.5H10.95A2 2 0 0 1 9 25.5L7 16Z"/>
+    <path d="M5.5 16c0-2.6 2-4.6 4.4-4.8A5.5 5.5 0 0 1 16 7.5a5.5 5.5 0 0 1 6.1 3.7c2.4.2 4.4 2.2 4.4 4.8"/>
+    <circle cx="16" cy="5" r="2.2" fill="#da291c" stroke="#da291c"/>
+    <line x1="12" y1="19.5" x2="12" y2="23.5" stroke="currentColor" opacity="0.55"/>
+    <line x1="16" y1="19" x2="16" y2="24" stroke="#da291c"/>
+    <line x1="20" y1="19.5" x2="20" y2="23.5" stroke="currentColor" opacity="0.55"/>
+  </svg>
+  <span class="side-rail-text">Petit Gâteau · Trading</span>
+  <div class="side-rail-line"></div>
+</aside>
+
+<aside class="side-rail side-rail-right" aria-hidden="true">
+  <div class="side-rail-line"></div>
+  <span class="side-rail-text">Petit Gâteau · Trading</span>
+  <svg class="side-rail-cake" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 16h18l-2 9.5a2 2 0 0 1-1.95 1.5H10.95A2 2 0 0 1 9 25.5L7 16Z"/>
+    <path d="M5.5 16c0-2.6 2-4.6 4.4-4.8A5.5 5.5 0 0 1 16 7.5a5.5 5.5 0 0 1 6.1 3.7c2.4.2 4.4 2.2 4.4 4.8"/>
+    <circle cx="16" cy="5" r="2.2" fill="#da291c" stroke="#da291c"/>
+    <line x1="12" y1="19.5" x2="12" y2="23.5" stroke="currentColor" opacity="0.55"/>
+    <line x1="16" y1="19" x2="16" y2="24" stroke="#da291c"/>
+    <line x1="20" y1="19.5" x2="20" y2="23.5" stroke="currentColor" opacity="0.55"/>
+  </svg>
+  <div class="side-rail-line"></div>
+</aside>
+
 <header class="nav">
   <div class="nav-inner">
     <div class="nav-top">
-      <div class="brand">PetitGateauTrading</div>
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 13h14l-1.5 6.5a1.5 1.5 0 0 1-1.46 1.15H7.96A1.5 1.5 0 0 1 6.5 19.5L5 13Z"/>
+          <path d="M4.5 13a3.5 3.5 0 0 1 3.2-3.48A4.2 4.2 0 0 1 12 6.5a4.2 4.2 0 0 1 4.3 3.02A3.5 3.5 0 0 1 19.5 13"/>
+          <line x1="12" y1="3" x2="12" y2="6.5" stroke="var(--accent-warm)"/>
+          <line x1="9.5" y1="15.5" x2="9.5" y2="18.2" stroke="var(--blue)"/>
+          <line x1="14.5" y1="14.8" x2="14.5" y2="18.2" stroke="var(--green)"/>
+        </svg>
+        <span>PetitGateauTrading</span>
+      </div>
       <div class="nav-controls">
         <div class="progress-pill" aria-label="Progression">
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
           <span id="progressLabel">0%</span>
         </div>
-        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">Mode sombre</button>
+        <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">Mode clair</button>
         <button class="btn btn-sm" onclick="window.print()">Imprimer / PDF</button>
         <button class="btn btn-sm" onclick="resetProgress()">Réinitialiser</button>
       </div>
@@ -1106,6 +1553,41 @@
     <div class="hero-actions">
       <a class="btn btn-primary" href="#sec-github">Commencer à l'étape 0</a>
       <a class="btn btn-secondary" href="#sec-strategy">Aller à l'atelier stratégie</a>
+    </div>
+
+    <div class="hero-pipeline" aria-label="Architecture en 5 étapes : Idée, Atelier IA, Backtest 5 ans, Cloud Run, Discord">
+      <svg viewBox="0 0 740 84" fill="none" role="img" aria-labelledby="heroPipelineTitle">
+        <title id="heroPipelineTitle">Parcours PetitGateauTrading : Idée, Atelier IA, Backtest 5 ans, Cloud Run, Discord</title>
+        <defs>
+          <marker id="pipeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--subtle)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <line x1="122" y1="36" x2="152" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="274" y1="36" x2="304" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="426" y1="36" x2="456" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+        <line x1="578" y1="36" x2="608" y2="36" stroke="var(--hairline-strong)" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+
+        <rect x="6" y="10" width="114" height="52" rx="12" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+        <text x="63" y="31" text-anchor="middle" fill="var(--accent-warm)" font-size="10.5" font-weight="700" font-family="inherit">01 · IDÉE</text>
+        <text x="63" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Vos règles</text>
+
+        <rect x="158" y="10" width="114" height="52" rx="12" fill="var(--blue-soft)" stroke="var(--blue)"/>
+        <text x="215" y="31" text-anchor="middle" fill="var(--blue)" font-size="10.5" font-weight="700" font-family="inherit">02 · ATELIER IA</text>
+        <text x="215" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Code &amp; SPEC</text>
+
+        <rect x="310" y="10" width="114" height="52" rx="12" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+        <text x="367" y="31" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700" font-family="inherit">03 · BACKTEST</text>
+        <text x="367" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">5 ans ML4T</text>
+
+        <rect x="462" y="10" width="114" height="52" rx="12" fill="var(--surface-2)" stroke="var(--hairline-strong)"/>
+        <text x="519" y="31" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700" font-family="inherit">04 · CLOUD RUN</text>
+        <text x="519" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Bot 0 € / mois</text>
+
+        <rect x="614" y="10" width="120" height="52" rx="12" fill="var(--green-soft)" stroke="var(--green)"/>
+        <text x="674" y="31" text-anchor="middle" fill="var(--green)" font-size="10.5" font-weight="700" font-family="inherit">05 · DISCORD</text>
+        <text x="674" y="49" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="inherit">Alertes &amp; Bilan</text>
+      </svg>
     </div>
 
     <div class="bento-4">
@@ -1260,16 +1742,18 @@
 
     <h3>Quel outil choisir pour coder avec votre IA ?</h3>
     <p class="lead" style="font-size:14px">Si vous utilisez Gemini, Antigravity prend en charge l'édition des fichiers, les tests et Git. Si vous préférez une autre IA, choisissez l'outil correspondant ci-dessous.</p>
-    <table>
-      <thead><tr><th>Votre IA</th><th>Outil recommandé</th><th>Usage</th></tr></thead>
-      <tbody>
-        <tr><td>Google Gemini</td><td>Antigravity <em>(ou Gemini CLI)</em></td><td>Modifie <code>my_strategy.mjs</code>, lance les backtests et les tests, gère Git et vos notes</td></tr>
-        <tr><td>Anthropic Claude</td><td>Claude Code <em>(ou Cursor)</em></td><td>Solide pour discuter d'architecture, de gestion du risque et relire le code</td></tr>
-        <tr><td>OpenAI (ChatGPT)</td><td>OpenAI Codex / VS Code Copilot</td><td>Connecté directement à votre compte OpenAI ou GitHub</td></tr>
-        <tr><td>Mistral / DeepSeek / Multi-IA</td><td>Cursor, Windsurf ou VS Code + Cline</td><td>Accepte n'importe quelle clé API (Mistral, DeepSeek, Groq...)</td></tr>
-        <tr><td>Sans installation sur le PC</td><td>Atelier IA intégré + Cloud Shell</td><td>Tout se fait dans le navigateur, sans installer de logiciel</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Votre IA</th><th>Outil recommandé</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td>Google Gemini</td><td>Antigravity <em>(ou Gemini CLI)</em></td><td>Modifie <code>my_strategy.mjs</code>, lance les backtests et les tests, gère Git et vos notes</td></tr>
+          <tr><td>Anthropic Claude</td><td>Claude Code <em>(ou Cursor)</em></td><td>Solide pour discuter d'architecture, de gestion du risque et relire le code</td></tr>
+          <tr><td>OpenAI (ChatGPT)</td><td>OpenAI Codex / VS Code Copilot</td><td>Connecté directement à votre compte OpenAI ou GitHub</td></tr>
+          <tr><td>Mistral / DeepSeek / Multi-IA</td><td>Cursor, Windsurf ou VS Code + Cline</td><td>Accepte n'importe quelle clé API (Mistral, DeepSeek, Groq...)</td></tr>
+          <tr><td>Sans installation sur le PC</td><td>Atelier IA intégré + Cloud Shell</td><td>Tout se fait dans le navigateur, sans installer de logiciel</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="notice notice-info" style="margin-top:14px">
       <strong>Option Antigravity :</strong> vous pouvez installer la bibliothèque de 67 skills (61 skills quantitatifs ML4T, mémoire projet et bonnes pratiques de code) avec cette commande PowerShell :
@@ -1345,14 +1829,14 @@
     <p class="lead">Une clé API est un mot de passe personnel qui autorise l'atelier ci-dessous (et votre bot, si vous activez l'IA en séance) à dialoguer avec le fournisseur de votre choix. Gemini, Groq et Mistral ont tous une formule gratuite sans carte bancaire. Vous pouvez aussi sélectionner le mode sans IA pour une stratégie purement mathématique.</p>
 
     <div class="ai-grid" id="aiGrid">
-      <div class="ai-card selected" data-provider="gemini" onclick="selectAi('gemini')"><div class="ai-top"><span class="ai-name">Google Gemini</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Recommandé. Accès gratuit sans carte bancaire via AI Studio.</div></div>
-      <div class="ai-card" data-provider="groq" onclick="selectAi('groq')"><div class="ai-top"><span class="ai-name">Groq (Llama 3.3)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Très rapide, gratuit et sans carte bancaire.</div></div>
-      <div class="ai-card" data-provider="mistral" onclick="selectAi('mistral')"><div class="ai-top"><span class="ai-name">Mistral AI</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Éditeur français, plan gratuit Experiment.</div></div>
-      <div class="ai-card" data-provider="openai" onclick="selectAi('openai')"><div class="ai-top"><span class="ai-name">OpenAI (GPT)</span><span class="badge badge-paid">~2-4 €</span></div><div class="ai-desc">API gpt-4.1-mini avec crédit prépayé de 5 $.</div></div>
-      <div class="ai-card" data-provider="anthropic" onclick="selectAi('anthropic')"><div class="ai-top"><span class="ai-name">Claude</span><span class="badge badge-paid">~3-8 €</span></div><div class="ai-desc">API Anthropic Claude Sonnet ou Haiku (crédit 5 $).</div></div>
-      <div class="ai-card" data-provider="openrouter" onclick="selectAi('openrouter')"><div class="ai-top"><span class="ai-name">OpenRouter</span><span class="badge badge-free">0-1 €</span></div><div class="ai-desc">Accès multi-modèles (DeepSeek, Gemini, Qwen...).</div></div>
-      <div class="ai-card" data-provider="openai_compatible" onclick="selectAi('openai_compatible')"><div class="ai-top"><span class="ai-name">DeepSeek / API</span><span class="badge badge-paid">~1 €</span></div><div class="ai-desc">Toute API compatible avec le format OpenAI.</div></div>
-      <div class="ai-card" data-provider="none" onclick="selectAi('none')"><div class="ai-top"><span class="ai-name">Sans IA</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Stratégie 100 % mathématique, aucune clé en séance.</div></div>
+      <button type="button" class="ai-card selected" aria-pressed="true" data-provider="gemini" onclick="selectAi('gemini')"><div class="ai-top"><span class="ai-name">Google Gemini</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Recommandé. Accès gratuit sans carte bancaire via AI Studio.</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="groq" onclick="selectAi('groq')"><div class="ai-top"><span class="ai-name">Groq (Llama 3.3)</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Très rapide, gratuit et sans carte bancaire.</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="mistral" onclick="selectAi('mistral')"><div class="ai-top"><span class="ai-name">Mistral AI</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Éditeur français, plan gratuit Experiment.</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="openai" onclick="selectAi('openai')"><div class="ai-top"><span class="ai-name">OpenAI (GPT)</span><span class="badge badge-paid">~2-4 €</span></div><div class="ai-desc">API gpt-4.1-mini avec crédit prépayé de 5 $.</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="anthropic" onclick="selectAi('anthropic')"><div class="ai-top"><span class="ai-name">Claude</span><span class="badge badge-paid">~3-8 €</span></div><div class="ai-desc">API Anthropic Claude Sonnet ou Haiku (crédit 5 $).</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="openrouter" onclick="selectAi('openrouter')"><div class="ai-top"><span class="ai-name">OpenRouter</span><span class="badge badge-free">0-1 €</span></div><div class="ai-desc">Accès multi-modèles (DeepSeek, Gemini, Qwen...).</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="openai_compatible" onclick="selectAi('openai_compatible')"><div class="ai-top"><span class="ai-name">DeepSeek / API</span><span class="badge badge-paid">~1 €</span></div><div class="ai-desc">Toute API compatible avec le format OpenAI.</div></button>
+      <button type="button" class="ai-card" aria-pressed="false" data-provider="none" onclick="selectAi('none')"><div class="ai-top"><span class="ai-name">Sans IA</span><span class="badge badge-free">0 €</span></div><div class="ai-desc">Stratégie 100 % mathématique, aucune clé en séance.</div></button>
     </div>
     <div class="ai-detail" id="aiDetailBox"></div>
 
@@ -1548,24 +2032,24 @@
       <div class="field">
         <label>Sources de données activées pour la conception</label>
         <div class="chip-row" id="sourceChips">
-          <span class="chip on" onclick="toggleChip(this)">Indicateurs techniques (prix, tendances)</span>
-          <span class="chip on" onclick="toggleChip(this)">Macro et santé du marché (8 ETFs + Breadth)</span>
-          <span class="chip on" onclick="toggleChip(this)">Bilans financiers SEC EDGAR</span>
-          <span class="chip on" onclick="toggleChip(this)">Agenda des résultats Finnhub (14j)</span>
-          <span class="chip on" onclick="toggleChip(this)">Actualités Benzinga 36h</span>
-          <span class="chip on" onclick="toggleChip(this)">Mémoire entre séances (ctx.state)</span>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Indicateurs techniques (prix, tendances)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Macro et santé du marché (8 ETFs + Breadth)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Bilans financiers SEC EDGAR</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Agenda des résultats Finnhub (14j)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Actualités Benzinga 36h</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Mémoire entre séances (ctx.state)</button>
         </div>
       </div>
 
       <div class="field" style="margin-top:12px">
         <label>Garde-fous scientifiques (ML4T) transmis à l'IA</label>
         <div class="chip-row" id="guardChips">
-          <span class="chip on" onclick="toggleChip(this)">Éviter trop d'achats/ventes (marge de tolérance)</span>
-          <span class="chip on" onclick="toggleChip(this)">Stops adaptés à la volatilité (éviter les faux signaux)</span>
-          <span class="chip on" onclick="toggleChip(this)">Protection en marché baissier (Or ou Cash)</span>
-          <span class="chip on" onclick="toggleChip(this)">Diversification et limite par secteur</span>
-          <span class="chip on" onclick="toggleChip(this)">Peu de paramètres et contrôle anti-hasard (DSR)</span>
-          <span class="chip on" onclick="toggleChip(this)">Sécurité du code et secours si l'IA ne répond pas</span>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Éviter trop d'achats/ventes (marge de tolérance)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Stops adaptés à la volatilité (éviter les faux signaux)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Protection en marché baissier (Or ou Cash)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Diversification et limite par secteur</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Peu de paramètres et contrôle anti-hasard (DSR)</button>
+          <button type="button" class="chip on" aria-pressed="true" onclick="toggleChip(this)">Sécurité du code et secours si l'IA ne répond pas</button>
         </div>
       </div>
 
@@ -1585,11 +2069,11 @@
     <!-- PANNEAU 1 : CHAT DIRECT IA -->
     <div class="studio-panel active" id="studioPanel-chat">
       <div class="phase-bar">
-        <button class="phase-btn" type="button" onclick="triggerPhase(1)">1. Lancer l'interview</button>
-        <button class="phase-btn" type="button" onclick="triggerPhase(2)">2. Rédiger et vérifier la SPEC</button>
-        <button class="phase-btn" type="button" onclick="triggerPhase(3)">3. Générer le code JS + Python</button>
-        <button class="phase-btn" type="button" onclick="toggleBacktestAuditBox()">4. Auditer un backtest</button>
-        <button class="phase-btn" type="button" onclick="triggerPhase(5)">5. Rédiger mes notes GitHub</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(1)"><span class="phase-num">1</span>Lancer l'interview</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(2)"><span class="phase-num">2</span>Rédiger et vérifier la SPEC</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(3)"><span class="phase-num">3</span>Générer le code JS + Python</button>
+        <button class="phase-btn" type="button" onclick="toggleBacktestAuditBox()"><span class="phase-num">4</span>Auditer un backtest</button>
+        <button class="phase-btn" type="button" onclick="triggerPhase(5)"><span class="phase-num">5</span>Rédiger mes notes GitHub</button>
         <button class="phase-btn" type="button" onclick="exportChatMarkdown()">Exporter (.md)</button>
         <button class="phase-btn" type="button" onclick="resetStudioChat()">Nouvelle session</button>
       </div>
@@ -1886,14 +2370,16 @@
     </div>
 
     <h3>Seuils par défaut (réglables dans <code>strategy/my_strategy.mjs</code>)</h3>
-    <table>
-      <thead><tr><th>Niveau</th><th>Condition automatique</th><th>Ce que fait le bot</th></tr></thead>
-      <tbody>
-        <tr><td><strong style="color:var(--green)">GREEN</strong></td><td>Situation normale</td><td>Achats et ventes normaux (100 % de la taille prévue)</td></tr>
-        <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>Baisse &le; <code>-10 %</code> sous le plus haut</td><td>Achats toujours actifs mais réduits automatiquement à 75 % de leur taille</td></tr>
-        <tr><td><strong style="color:var(--red)">HALT</strong></td><td>Perte du jour &le; <code>-3 %</code> ou baisse &le; <code>-15 %</code> sous le plus haut</td><td>Achats verrouillés (ventes de protection autorisées) + alerte rouge Discord jusqu'à votre déblocage manuel</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Niveau</th><th>Condition automatique</th><th>Ce que fait le bot</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--green)">GREEN</strong></td><td>Situation normale</td><td>Achats et ventes normaux (100 % de la taille prévue)</td></tr>
+          <tr><td><strong style="color:var(--amber)">YELLOW</strong></td><td>Baisse &le; <code>-10 %</code> sous le plus haut</td><td>Achats toujours actifs mais réduits automatiquement à 75 % de leur taille</td></tr>
+          <tr><td><strong style="color:var(--red)">HALT</strong></td><td>Perte du jour &le; <code>-3 %</code> ou baisse &le; <code>-15 %</code> sous le plus haut</td><td>Achats verrouillés (ventes de protection autorisées) + alerte rouge Discord jusqu'à votre déblocage manuel</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="terminal">
       <div class="terminal-bar">
@@ -1917,7 +2403,7 @@
   </footer>
 </main>
 
-<div class="lightbox" id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" src="" alt="Aperçu agrandi"></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu agrandi" onclick="closeLightbox()"><button type="button" class="lightbox-close" aria-label="Fermer" onclick="event.stopPropagation(); closeLightbox()">✕</button><img id="lightboxImg" src="" alt="Aperçu agrandi" onclick="event.stopPropagation()"></div>
 <div class="toast" id="toast">Copié</div>
 
 <script>
@@ -1933,12 +2419,13 @@ const AI_PROVIDERS = {
 };
 
 const STORAGE_KEY = 'petitgateau_apple_guide_v1';
-let state = { theme: 'light', provider: 'gemini', aiKey: '', aiModel: '', aiBaseUrl: 'https://api.deepseek.com/v1', lbOptIn: false, checks: {} };
+const prefersDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+let state = { theme: prefersDark ? 'dark' : 'light', provider: 'gemini', aiKey: '', aiModel: '', aiBaseUrl: 'https://api.deepseek.com/v1', lbOptIn: false, checks: {} };
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
   if (saved && typeof saved === 'object') {
-    state.theme = saved.theme || 'light';
+    if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
     state.provider = saved.provider || 'gemini';
     state.lbOptIn = Boolean(saved.lbOptIn);
     state.checks = saved.checks || {};
@@ -2007,7 +2494,11 @@ function openTab(evt, panelId) {
   document.getElementById(panelId).classList.add('active');
 }
 
-function toggleChip(el) { el.classList.toggle('on'); updateStudioContext(); }
+function toggleChip(el) {
+  const isOn = el.classList.toggle('on');
+  el.setAttribute('aria-pressed', String(isOn));
+  updateStudioContext();
+}
 
 function toggleCheck(li, id) {
   const cb = document.getElementById(id);
@@ -2047,15 +2538,19 @@ function updateProgress() {
 function selectAi(provider) {
   state.provider = provider;
   saveState();
-  document.querySelectorAll('.ai-card').forEach(c => c.classList.toggle('selected', c.dataset.provider === provider));
+  document.querySelectorAll('.ai-card').forEach(c => {
+    const isSel = c.dataset.provider === provider;
+    c.classList.toggle('selected', isSel);
+    c.setAttribute('aria-pressed', String(isSel));
+  });
   const p = AI_PROVIDERS[provider];
   const linkBtn = p.url ? `<a class="btn btn-primary btn-sm" href="${p.url}" target="_blank" rel="noopener">Ouvrir ${p.name} ↗</a>` : '';
   const inputsHtml = provider === 'none'
     ? ''
     : `<div class="form-grid" style="margin-top:12px">
-        ${p.needsBaseUrl ? `<div class="field"><label>AI_BASE_URL</label><input type="text" id="inpAiBaseUrl" value="${state.aiBaseUrl}" oninput="state.aiBaseUrl=this.value;updateAll()"></div>` : ''}
-        <div class="field"><label>${p.envKey}</label><div class="secret-wrap"><input type="password" id="inpAiKey" value="${state.aiKey}" placeholder="${p.placeholder}" oninput="state.aiKey=this.value;updateAll()"><button type="button" class="secret-toggle" onclick="toggleSecret('inpAiKey', this)">Afficher</button></div></div>
-        <div class="field"><label>AI_MODEL (optionnel, défaut : ${p.defaultModel})</label><input type="text" id="inpAiModel" value="${state.aiModel}" placeholder="${p.defaultModel}" oninput="state.aiModel=this.value;updateAll()"></div>
+        ${p.needsBaseUrl ? `<div class="field"><label>AI_BASE_URL</label><input type="text" id="inpAiBaseUrl" value="${escapeHtml(state.aiBaseUrl)}" oninput="state.aiBaseUrl=this.value;updateAll()"></div>` : ''}
+        <div class="field"><label>${p.envKey}</label><div class="secret-wrap"><input type="password" id="inpAiKey" value="${escapeHtml(state.aiKey)}" placeholder="${p.placeholder}" oninput="state.aiKey=this.value;updateAll()"><button type="button" class="secret-toggle" onclick="toggleSecret('inpAiKey', this)">Afficher</button></div></div>
+        <div class="field"><label>AI_MODEL (optionnel, défaut : ${p.defaultModel})</label><input type="text" id="inpAiModel" value="${escapeHtml(state.aiModel)}" placeholder="${p.defaultModel}" oninput="state.aiModel=this.value;updateAll()"></div>
       </div>`;
 
   const shotHtml = p.shot
@@ -2402,13 +2897,14 @@ function escapeHtml(s) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function renderSafeMarkdown(rawText) {
   const codeBlocks = [];
   let text = String(rawText || '').replace(/\r\n/g, '\n');
-  text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+  text = text.replace(/```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g, (_, lang, code) => {
     const idx = codeBlocks.length;
     codeBlocks.push({ lang: lang || '', code: code.trimEnd() });
     return `@@CODEBLOCK_${idx}@@`;
@@ -2448,7 +2944,7 @@ function renderSafeMarkdown(rawText) {
   codeBlocks.forEach((b, idx) => {
     finalHtml = finalHtml.replace(
       `@@CODEBLOCK_${idx}@@`,
-      `<pre><code>${escapeHtml(b.code)}</code></pre>`
+      () => `<pre><code>${escapeHtml(b.code)}</code></pre>`
     );
   });
   return finalHtml;
@@ -2456,7 +2952,7 @@ function renderSafeMarkdown(rawText) {
 
 function extractGeneratedArtifacts(text) {
   const found = [];
-  const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  const regex = /```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g;
   let m;
   while ((m = regex.exec(String(text || ''))) !== null) {
     const lang = (m[1] || '').toLowerCase();
@@ -2565,6 +3061,12 @@ function renderArtifacts() {
   if (emptyNotice) emptyNotice.style.display = count > 0 ? 'none' : 'block';
 }
 
+function sendStarterPrompt(text) {
+  const input = document.getElementById('chatInput');
+  if (input) input.value = text;
+  sendChatMessage(text);
+}
+
 function renderChat() {
   const box = document.getElementById('chatMessages');
   if (!box) return;
@@ -2574,6 +3076,11 @@ function renderChat() {
       <div class="msg-body">
         <p>Choisissez si vous le souhaitez une ou plusieurs pistes ci-dessus, ajustez vos sources, puis cliquez sur <strong>1. Lancer l'interview</strong> ou écrivez directement votre idée dans le champ ci-dessous.</p>
         <p style="font-size:13px;color:var(--muted)">Votre IA connaît déjà toutes les données du kit (Alpaca SIP, plus de 30 indicateurs, 8 baromètres macro, SEC EDGAR, Finnhub, actualités Benzinga, Kill Switch, backtest ML4T) ainsi que vos carnets de notes GitHub.</p>
+        <div class="starter-prompts">
+          <button type="button" class="starter-pill" onclick="sendStarterPrompt('Je débute complètement en bourse et en code : pose-moi 5 questions simples pour concevoir ma première stratégie.')">Je débute, pose-moi des questions simples</button>
+          <button type="button" class="starter-pill" onclick="sendStarterPrompt('Je veux une stratégie tranquille 100 % ETFs + Or (GLD) avec peu d’ordres et protection en marché baissier.')">Stratégie tranquille ETFs + Or</button>
+          <button type="button" class="starter-pill" onclick="sendStarterPrompt('Je veux combiner des entreprises rentables (bilans SEC EDGAR) avec du momentum haussier et une limite par secteur.')">Actions rentables SEC + Momentum</button>
+        </div>
       </div>
     </div>`;
     return;
@@ -2856,11 +3363,12 @@ function exportChatMarkdown() {
 
 function downloadTextFile(filename, content) {
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast(`${filename} téléchargé`);
 }
 
@@ -2884,11 +3392,12 @@ function copyArtifact(kind, btn) {
 
 function downloadArtifact(kind) {
   if (kind === 'notes') {
-    const content = studio.generatedNotes.decisions || combinedNotesText();
-    if (!content) { showToast('Aucune note GitHub générée pour le moment'); return; }
-    downloadTextFile('decisions.md', content);
-    if (studio.generatedNotes.issues) downloadTextFile('issues.md', studio.generatedNotes.issues);
-    if (studio.generatedNotes.bugs) downloadTextFile('bugs.md', studio.generatedNotes.bugs);
+    const files = [];
+    if (studio.generatedNotes.decisions) files.push(['decisions.md', studio.generatedNotes.decisions]);
+    if (studio.generatedNotes.issues) files.push(['issues.md', studio.generatedNotes.issues]);
+    if (studio.generatedNotes.bugs) files.push(['bugs.md', studio.generatedNotes.bugs]);
+    if (!files.length) { showToast('Aucune note GitHub générée pour le moment'); return; }
+    files.forEach(([name, body]) => downloadTextFile(name, body));
     return;
   }
   const content = kind === 'js' ? studio.generatedJs : studio.generatedPy;
@@ -3118,11 +3627,12 @@ function downloadEnv() {
     }
   }
   const blob = new Blob([document.getElementById('envPreview').textContent], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = '.env';
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   showToast('Fichier .env téléchargé');
 }
 
@@ -3153,13 +3663,18 @@ updateProgress();
 detectLocalStudio();
 
 const sections = document.querySelectorAll('main > section[id]');
+let lastActiveNavId = 'sec-overview';
 window.addEventListener('scroll', () => {
   let current = 'sec-overview';
   for (const s of sections) {
     if (window.scrollY >= s.offsetTop - 160) current = s.id;
   }
+  if (current === lastActiveNavId) return;
+  lastActiveNavId = current;
   document.querySelectorAll('.step-link').forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    const isActive = a.getAttribute('href') === '#' + current;
+    a.classList.toggle('active', isActive);
+    if (isActive) a.scrollIntoView({ block: 'nearest', inline: 'center' });
   });
 }, { passive: true });
 </script>
