@@ -23,7 +23,7 @@ import {
   loadEnrichmentCaches
 } from './data_enrichment.mjs';
 import { COMPANY_NAMES, companyName, ansiPnl, ansiBold } from './company_names.mjs';
-import { KILL_SWITCH_OBJECT, defaultKillSwitchState, unlockKillSwitch } from './risk_guard.mjs';
+import { KILL_SWITCH_OBJECT, defaultKillSwitchState, unlockKillSwitch, sanitizeNewsList } from './risk_guard.mjs';
 import { UNIVERSE_STATE_OBJECT } from './universe_manager.mjs';
 import { loadUserStrategy } from './strategy_runtime.mjs';
 import { generateText, resolveAiConfig } from './llm_provider.mjs';
@@ -32,7 +32,7 @@ const USER_STRATEGY = await loadUserStrategy();
 const PORT = Number(process.env.PORT || 8080);
 const DISCORD_APP_ID = process.env.DISCORD_APP_ID || '';
 const DISCORD_PUBLIC_KEY = process.env.DISCORD_PUBLIC_KEY || '';
-const INTERNAL_SECRET = crypto.createHash('sha256').update(DISCORD_PUBLIC_KEY + ':internal').digest('hex');
+const INTERNAL_SECRET = process.env.DISCORD_INTERNAL_SECRET || crypto.randomBytes(32).toString('hex');
 const ALPACA_TRADING_URL = process.env.ALPACA_TRADING_URL || 'https://paper-api.alpaca.markets';
 const ALPACA_DATA_URL = 'https://data.alpaca.markets';
 const QUOTA_STATE_OBJECT = 'state/ai_quota_state.json';
@@ -78,6 +78,8 @@ const ED25519_PUB_KEY = DISCORD_PUBLIC_KEY
 
 function verifyDiscordSignature(rawBody, signature, timestamp) {
   if (!ED25519_PUB_KEY || !signature || !timestamp) return false;
+  const tsNum = Number(timestamp);
+  if (!Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) return false;
   try {
     return crypto.verify(null, Buffer.from(timestamp + rawBody), ED25519_PUB_KEY, Buffer.from(signature, 'hex'));
   } catch { return false; }
@@ -452,7 +454,10 @@ async function handleSlashCommand(interaction) {
       if (enrichment.fundamentalsMap[sym]) info.sec_bilan = enrichment.fundamentalsMap[sym];
       if (enrichment.earningsMap[sym]) info.earnings = enrichment.earningsMap[sym];
       if (enrichment.recsMap[sym]) info.consensus = enrichment.recsMap[sym];
-      if (liveNews[sym]?.length) info.news_36h = liveNews[sym].map(n => `[${n.at}] ${n.headline}`);
+      if (liveNews[sym]?.length) {
+        const cleanNews = sanitizeNewsList(liveNews[sym].map(n => ({ date: n.at, headline: n.headline })));
+        if (cleanNews.length) info.news_36h = cleanNews;
+      }
       if (Object.keys(info).length > 1) augmentedIntel[companyName(sym)] = info;
     }
 
@@ -573,11 +578,29 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  const MAX_BODY_BYTES = 200 * 1024;
   let rawBody = '';
-  req.on('data', chunk => { rawBody += chunk; });
+  let bodyBytes = 0;
+  let bodyTooLarge = false;
+  req.on('data', chunk => {
+    bodyBytes += chunk.length;
+    if (bodyBytes > MAX_BODY_BYTES) {
+      if (!bodyTooLarge) {
+        bodyTooLarge = true;
+        res.writeHead(413, { 'Content-Type': 'text/plain' });
+        res.end('Payload Too Large');
+        req.destroy();
+      }
+      return;
+    }
+    rawBody += chunk;
+  });
   req.on('end', async () => {
+    if (bodyTooLarge) return;
     if (req.url === '/_worker') {
-      if (req.headers['x-internal-secret'] !== INTERNAL_SECRET) {
+      const provided = Buffer.from(String(req.headers['x-internal-secret'] || ''), 'utf8');
+      const expected = Buffer.from(INTERNAL_SECRET, 'utf8');
+      if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) {
         res.writeHead(403);
         res.end('Forbidden');
         return;

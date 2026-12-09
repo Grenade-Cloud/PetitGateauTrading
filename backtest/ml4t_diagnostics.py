@@ -83,6 +83,41 @@ def hac_tstat(series, maxlags=5):
     return mean / se
 
 
+def compute_factor_ic_report(scores_by_date, fwd_returns_by_date, maxlags=5):
+    """
+    Évalue le pouvoir prédictif d'un facteur cross-sectionnel via Rank IC (Spearman)
+    et Newey-West HAC t-stat.
+    scores_by_date      : dict { date: { symbol: score } }
+    fwd_returns_by_date : dict { date: { symbol: forward_return } }
+    """
+    common_dates = sorted(set(scores_by_date.keys()) & set(fwd_returns_by_date.keys()))
+    ic_series = []
+    for d in common_dates:
+        s_map = scores_by_date.get(d) or {}
+        r_map = fwd_returns_by_date.get(d) or {}
+        syms = [s for s in s_map if s in r_map and s_map[s] is not None and r_map[s] is not None]
+        if len(syms) < 10:
+            continue
+        ic = spearman_corr([float(s_map[s]) for s in syms], [float(r_map[s]) for s in syms])
+        if ic is not None:
+            ic_series.append(ic)
+    if len(ic_series) < 5:
+        return None
+    mean_ic = sum(ic_series) / len(ic_series)
+    std_ic = math.sqrt(sum((x - mean_ic) ** 2 for x in ic_series) / max(1, len(ic_series) - 1))
+    ic_ir = (mean_ic / std_ic) if std_ic > 1e-12 else 0.0
+    t_stat = hac_tstat(ic_series, maxlags=maxlags)
+    pos_pct = (sum(1 for x in ic_series if x > 0) / len(ic_series)) * 100.0
+    return {
+        'n_dates': len(ic_series),
+        'mean_ic': round(mean_ic, 4),
+        'std_ic': round(std_ic, 4),
+        'ic_ir': round(ic_ir, 3),
+        'hac_tstat': round(t_stat, 2),
+        'positive_ic_pct': round(pos_pct, 1)
+    }
+
+
 def deflated_sharpe_ratio(observed_sr_daily, n_trials, sr_std_daily, n_obs, skew=0.0, kurtosis=3.0):
     """Deflated Sharpe Ratio (Bailey & López de Prado) + Probabilistic Sharpe Ratio."""
     euler = 0.5772156649
@@ -130,13 +165,16 @@ def compute_cscv_pbo(variant_returns_matrix, n_blocks=8, embargo=5):
     for is_idx in itertools.combinations(range(n_blocks), half):
         is_set = set(is_idx)
         oos_idx = [i for i in range(n_blocks) if i not in is_set]
+        oos_set = set(oos_idx)
         is_scores, oos_scores = {}, {}
         for name in names:
             arr = variant_returns_matrix[name]
             is_vals = []
             for bi in is_idx:
                 a, b = blocks[bi]
-                is_vals.extend(arr[a:max(a, b - embargo)])
+                start = min(b, a + embargo) if (bi - 1) in oos_set else a
+                end = max(start, b - embargo) if (bi + 1) in oos_set else b
+                is_vals.extend(arr[start:end])
             oos_vals = []
             for bi in oos_idx:
                 a, b = blocks[bi]
@@ -145,8 +183,8 @@ def compute_cscv_pbo(variant_returns_matrix, n_blocks=8, embargo=5):
             oos_scores[name] = sharpe_of(oos_vals)
 
         best_is = max(names, key=lambda n: is_scores[n])
-        ranked_oos = sorted(names, key=lambda n: oos_scores[n])
-        w = (ranked_oos.index(best_is) + 1) / (len(names) + 1.0)
+        oos_ranks = rank_array([oos_scores[n] for n in names])
+        w = oos_ranks[names.index(best_is)] / (len(names) + 1.0)
         if w < 0.5:
             overfit_count += 1
         logits.append(math.log(w / (1.0 - w)))
@@ -184,7 +222,12 @@ def compute_full_diagnostics(result, n_trials=1, sr_std_ann=0.25):
     final_eq = float(result['final_equity'])
     years = n / 252.0
     total_ret_pct = ((final_eq - init_eq) / init_eq) * 100.0
-    cagr_pct = (((final_eq / init_eq) ** (1.0 / years)) - 1.0) * 100.0 if final_eq > 0 and years > 0 else 0.0
+    if final_eq <= 0:
+        cagr_pct = -100.0
+    elif years > 0 and init_eq > 0:
+        cagr_pct = (((final_eq / init_eq) ** (1.0 / years)) - 1.0) * 100.0
+    else:
+        cagr_pct = 0.0
 
     mean_r = sum(rets) / n
     std_r = math.sqrt(sum((x - mean_r) ** 2 for x in rets) / max(1, n - 1))
@@ -260,6 +303,26 @@ def compute_full_diagnostics(result, n_trials=1, sr_std_ann=0.25):
 
     dsr = deflated_sharpe_ratio(sr_daily, n_trials, sr_std_ann / math.sqrt(252.0), n, skew, kurt)
 
+    # Métriques d'exécution, coûts & qualité des trades
+    trades = result.get('trades', [])
+    avg_eq = sum(pt['equity'] for pt in curve) / len(curve) if curve else init_eq
+    total_notional = sum(abs(float(t.get('qty', 0)) * float(t.get('price', 0))) for t in trades)
+    turnover_ann_pct = ((total_notional / 2.0) / (avg_eq * years)) * 100.0 if (avg_eq > 0 and years > 0) else 0.0
+    total_fees_usd = sum(
+        float(t['fee']) if 'fee' in t else abs(float(t.get('qty', 0)) * float(t.get('price', 0))) * 0.0008
+        for t in trades
+    )
+    total_fees_bps = (total_fees_usd / avg_eq) * 10000.0 if avg_eq > 0 else 0.0
+    invested_pcts = [((pt['equity'] - pt['cash']) / pt['equity']) * 100.0 for pt in curve if pt.get('equity', 0) > 0]
+    avg_invested_pct = sum(invested_pcts) / len(invested_pcts) if invested_pcts else 0.0
+    closed_trades = [t for t in trades if str(t.get('action', '')).upper() in ('SELL', 'STOP_LOSS')]
+    wins = [float(t.get('pnl', 0.0)) for t in closed_trades if float(t.get('pnl', 0.0)) > 0]
+    losses = [abs(float(t.get('pnl', 0.0))) for t in closed_trades if float(t.get('pnl', 0.0)) < 0]
+    hit_rate_pct = (len(wins) / len(closed_trades)) * 100.0 if closed_trades else 0.0
+    gross_profit = sum(wins)
+    gross_loss = sum(losses)
+    profit_factor = (gross_profit / gross_loss) if gross_loss > 1e-12 else (99.99 if gross_profit > 0 else 0.0)
+
     return {
         'days': n,
         'start_date': curve[0]['date'],
@@ -282,9 +345,18 @@ def compute_full_diagnostics(result, n_trials=1, sr_std_ann=0.25):
         'beta_vs_spy': beta_spy,
         'alpha_vs_qqq_ann_pct': alpha_qqq,
         'beta_vs_qqq': beta_qqq,
-        'n_trades': len(result.get('trades', [])),
+        'n_trades': len(trades),
+        'turnover_ann_pct': round(turnover_ann_pct, 1),
+        'total_fees_usd': round(total_fees_usd, 2),
+        'total_fees_bps': round(total_fees_bps, 1),
+        'avg_invested_pct': round(avg_invested_pct, 1),
+        'hit_rate_pct': round(hit_rate_pct, 1),
+        'profit_factor': round(profit_factor, 2),
         'psr_prob': dsr['psr_prob'],
         'dsr_prob': dsr['dsr_prob'],
+        'e_max_sr_ann': dsr['e_max_sr_ann'],
+        'n_trials': n_trials,
+        'sr_std_ann': sr_std_ann,
         'regimes': regime_stats
     }
 
@@ -299,9 +371,14 @@ def print_diagnostics_report(diag, title="RAPPORT DIAGNOSTIC ML4T"):
     print(f"  Sharpe / Sortino  : {diag['sharpe']:.2f} / {diag['sortino']:.2f}   | Calmar : {diag['calmar']:.2f}")
     print(f"  Max Drawdown      : {diag['max_drawdown_pct']:.2f}%   | Max Underwater : {diag['max_underwater_days']} séances")
     print(f"  VaR / CVaR 95% j. : {diag['var_95_daily_pct']:.2f}% / {diag['cvar_95_daily_pct']:.2f}%   | Trades : {diag['n_trades']}")
+    print(f"  Turnover ann.     : {diag.get('turnover_ann_pct', 0.0):.1f}%   | Investi moy.   : {diag.get('avg_invested_pct', 0.0):.1f}%")
+    print(f"  Frais totaux      : ${diag.get('total_fees_usd', 0.0):,.2f} ({diag.get('total_fees_bps', 0.0):.1f} bps eq. moy.)")
+    print(f"  Hit Rate / PF     : {diag.get('hit_rate_pct', 0.0):.1f}% / {diag.get('profit_factor', 0.0):.2f}")
     print(f"  vs S&P 500 (SPY)  : Alpha {diag['alpha_vs_spy_ann_pct']:+.2f}%/an | Beta {diag['beta_vs_spy']:.2f}")
     print(f"  vs Nasdaq (QQQ)   : Alpha {diag['alpha_vs_qqq_ann_pct']:+.2f}%/an | Beta {diag['beta_vs_qqq']:.2f}")
-    print(f"  PSR / DSR prob.   : {diag['psr_prob']*100:.1f}% / {diag['dsr_prob']*100:.1f}%")
+    print(f"  PSR / DSR prob.   : {diag['psr_prob']*100:.1f}% / {diag['dsr_prob']*100:.1f}%   | E[max SR] : {diag.get('e_max_sr_ann', 0.0):.3f}")
+    if diag.get('n_trials', 1) > 1 and abs(diag.get('sr_std_ann', 0.25) - 0.25) < 1e-9:
+        print(f"  [Note DSR] n_trials={diag['n_trials']} avec sr_std_ann=0.25 par défaut (passez l'écart-type empirique de vos essais si disponible).")
     if diag.get('regimes'):
         print("  --- Par régime de volatilité SPY ---")
         for k, v in diag['regimes'].items():

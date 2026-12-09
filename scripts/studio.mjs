@@ -154,6 +154,21 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
+      const contentType = String(req.headers['content-type'] || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        sendJson(res, 415, { ok: false, error: 'Content-Type application/json requis.' });
+        return;
+      }
+      const originHeader = String(req.headers.origin || req.headers.referer || '');
+      const allowedOrigins = [`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`];
+      const isAllowedOrigin = allowedOrigins.some(o => originHeader === o || originHeader.startsWith(`${o}/`));
+      if (!isAllowedOrigin) {
+        sendJson(res, 403, { ok: false, error: 'Origine cross-origin refusée (protection CSRF).' });
+        return;
+      }
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/chat') {
       const body = await readJsonBody(req);
       const envOverride = { ...process.env };

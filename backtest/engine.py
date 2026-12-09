@@ -93,10 +93,24 @@ def fetch_historical_bars(
     if cache_path is None:
         cache_path = os.path.abspath(os.path.join(os.path.dirname(__file__), 'data', 'bars_5y_sip.json'))
 
-    if not force_refresh and os.path.exists(cache_path) and os.path.getsize(cache_path) > 100_000:
-        print(f"[CACHE] Chargement des barres historiques depuis {cache_path}")
-        with open(cache_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+    if not force_refresh and os.path.exists(cache_path):
+        try:
+            with open(cache_path, 'r', encoding='utf-8') as f:
+                cached = json.load(f)
+            meta = cached.get('_meta') if isinstance(cached, dict) else None
+            bars = cached.get('bars') if isinstance(cached, dict) else None
+            if (
+                isinstance(meta, dict)
+                and isinstance(bars, dict)
+                and meta.get('adjustment') == 'all'
+                and meta.get('start_date') == start_date
+                and set(symbols).issubset(set(meta.get('symbols', [])))
+                and len(bars) > 0
+            ):
+                print(f"[CACHE] Chargement des barres historiques depuis {cache_path}")
+                return {s: bars[s] for s in symbols if s in bars}
+        except Exception:
+            pass
 
     if not api_key or not api_secret:
         raise RuntimeError(
@@ -110,6 +124,7 @@ def fetch_historical_bars(
     print(f"[ALPACA] Téléchargement des barres 1Day ({len(symbols)} symboles, depuis {start_date})...")
     headers = {'APCA-API-KEY-ID': api_key, 'APCA-API-SECRET-KEY': api_secret}
     bars_by_sym = defaultdict(list)
+    had_error = False
 
     for i in range(0, len(symbols), 5):
         chunk = symbols[i:i + 5]
@@ -152,12 +167,24 @@ def fetch_historical_bars(
                 break
             except Exception as e:
                 if feed == 'iex':
+                    had_error = True
                     print(f"[WARN] Échec lot {chunk}: {e}")
 
-    os.makedirs(os.path.dirname(cache_path), exist_ok=True)
-    with open(cache_path, 'w', encoding='utf-8') as f:
-        json.dump(dict(bars_by_sym), f)
-    print(f"[OK] {len(bars_by_sym)} symboles sauvegardés dans {cache_path}")
+    if not had_error and bars_by_sym:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        payload = {
+            '_meta': {
+                'symbols': symbols,
+                'start_date': start_date,
+                'adjustment': 'all'
+            },
+            'bars': dict(bars_by_sym)
+        }
+        with open(cache_path, 'w', encoding='utf-8') as f:
+            json.dump(payload, f)
+        print(f"[OK] {len(bars_by_sym)} symboles sauvegardés dans {cache_path}")
+    elif had_error:
+        print("[WARN] Erreur(s) de téléchargement détectée(s) : cache local non écrasé.")
     return dict(bars_by_sym)
 
 
@@ -193,6 +220,8 @@ def rsi(closes, period=14):
         d = closes[i] - closes[i - 1]
         ag = (ag * (period - 1) + (d if d > 0 else 0.0)) / period
         al = (al * (period - 1) + (-d if d < 0 else 0.0)) / period
+    if ag == 0 and al == 0:
+        return 50.0
     if al == 0:
         return 100.0
     return 100.0 - 100.0 / (1.0 + ag / al)
@@ -232,6 +261,67 @@ def momentum_pct(closes, lookback, skip_recent=0):
     return ((closes[end_idx] - closes[start_idx]) / closes[start_idx]) * 100.0
 
 
+def donchian(bars, lookback=20):
+    if not bars or len(bars) < lookback or lookback <= 0:
+        return {'high': None, 'low': None}
+    sl = bars[-lookback:]
+    return {
+        'high': max(float(b['h']) for b in sl),
+        'low': min(float(b['l']) for b in sl)
+    }
+
+
+def obv_trend(bars, lookback=20):
+    if not bars or len(bars) < lookback + 2:
+        return 'NEUTRAL'
+    obv = 0.0
+    series = [0.0]
+    for i in range(1, len(bars)):
+        c = float(bars[i]['c'])
+        pc = float(bars[i - 1]['c'])
+        v = float(bars[i].get('v') or 0.0)
+        if c > pc:
+            obv += v
+        elif c < pc:
+            obv -= v
+        series.append(obv)
+    cur = series[-1]
+    avg = sma(series, lookback)
+    if avg is None:
+        return 'NEUTRAL'
+    if cur > avg * 1.02:
+        return 'ACCUMULATION'
+    if cur < avg * 0.98:
+        return 'DISTRIBUTION'
+    return 'NEUTRAL'
+
+
+def rs_rating(history_by_sym, symbols=None):
+    """Calcule le classement relatif cross-sectionnel (1-99) identique à cloudrun/indicators.mjs."""
+    macro_set = set(MACRO_SYMBOLS)
+    syms = list(symbols) if symbols is not None else [s for s in history_by_sym if s not in macro_set]
+    scored = []
+    for sym in syms:
+        hist = history_by_sym.get(sym) or []
+        if len(hist) < 20:
+            continue
+        closes = [b['c'] for b in hist]
+        p20 = momentum_pct(closes, 20)
+        p63 = momentum_pct(closes, 63)
+        p126 = momentum_pct(closes, 126)
+        p63_val = p63 if p63 is not None else 0.0
+        p126_val = p126 if p126 is not None else p63_val
+        p20_val = p20 if p20 is not None else 0.0
+        score = (p63_val * 0.4) + (p126_val * 0.35) + (p20_val * 0.25)
+        scored.append((sym, score))
+    scored.sort(key=lambda x: x[1])
+    n = len(scored)
+    ratings = {}
+    for idx, (sym, _) in enumerate(scored):
+        ratings[sym] = (round((idx / (n - 1)) * 98) + 1) if n > 1 else 50
+    return ratings
+
+
 # --- Moteur de simulation événementiel sans biais d'anticipation ---
 def run_backtest(
     bars_by_sym,
@@ -240,7 +330,7 @@ def run_backtest(
     end_date=None,
     initial_capital=100000.0,
     fee_rate=0.0008,
-    cash_safety_mult=0.985,
+    cash_safety_mult=0.98,
     min_order_usd=500.0
 ):
     """
@@ -284,16 +374,20 @@ def run_backtest(
 
         # 1. Exécution à l'OUVERTURE de J des ordres décidés à la clôture J-1 (No Look-Ahead)
         if date >= start_date and pending_orders:
-            # Ventes d'abord pour libérer le cash
+            # Ventes d'abord pour libérer le cash (déduplication par symbole sur la séance)
+            seen_syms = set()
             sells = [o for o in pending_orders if str(o.get('action', '')).upper().startswith('SELL')]
             buys = [o for o in pending_orders if str(o.get('action', '')).upper() == 'BUY']
 
             for ord_ in sells:
                 sym = str(ord_.get('symbol', '')).upper()
+                if not sym or sym in seen_syms:
+                    continue
                 b = today_bars.get(sym)
                 pos = positions.get(sym)
-                if not b or not pos or pos['qty'] <= 0:
+                if not b or b['o'] <= 0 or b.get('v', 0) <= 0 or not pos or pos['qty'] <= 0:
                     continue
+                seen_syms.add(sym)
                 px = b['o']
                 act = str(ord_.get('action', '')).upper()
                 pct = 100.0 if act == 'SELL_ALL' else min(100.0, max(10.0, float(ord_.get('sell_pct', 50.0))))
@@ -302,15 +396,17 @@ def run_backtest(
                 fee = gross * fee_rate
                 cash += gross - fee
                 pnl = (px - pos['avg_entry']) * sell_qty - fee
-                trades.append({'date': date, 'action': 'SELL', 'symbol': sym, 'qty': sell_qty, 'price': px, 'pnl': round(pnl, 2), 'reason': ord_.get('reason', '')})
+                trades.append({'date': date, 'action': 'SELL', 'symbol': sym, 'qty': sell_qty, 'price': px, 'fee': round(fee, 4), 'pnl': round(pnl, 2), 'reason': ord_.get('reason', '')})
                 pos['qty'] -= sell_qty
                 if pos['qty'] <= 0:
                     del positions[sym]
 
             for ord_ in buys:
                 sym = str(ord_.get('symbol', '')).upper()
+                if not sym or sym in seen_syms:
+                    continue
                 b = today_bars.get(sym)
-                if not b or b['o'] <= 0:
+                if not b or b['o'] <= 0 or b.get('v', 0) <= 0:
                     continue
                 px = b['o']
                 max_spend = max(0.0, cash * cash_safety_mult)
@@ -322,22 +418,24 @@ def run_backtest(
                 fee = notional * fee_rate
                 if notional + fee > cash:
                     continue
+                seen_syms.add(sym)
                 cash -= (notional + fee)
+                eff_px = px * (1.0 + fee_rate)
                 if sym in positions:
                     old = positions[sym]
                     tot_q = old['qty'] + qty
-                    old['avg_entry'] = (old['avg_entry'] * old['qty'] + px * qty) / tot_q
+                    old['avg_entry'] = (old['avg_entry'] * old['qty'] + eff_px * qty) / tot_q
                     old['qty'] = tot_q
                     if ord_.get('stop_loss_pct'):
                         old['stop_loss_pct'] = float(ord_['stop_loss_pct'])
                 else:
                     positions[sym] = {
                         'qty': qty,
-                        'avg_entry': px,
+                        'avg_entry': eff_px,
                         'entry_date': date,
                         'stop_loss_pct': float(ord_['stop_loss_pct']) if ord_.get('stop_loss_pct') else None
                     }
-                trades.append({'date': date, 'action': 'BUY', 'symbol': sym, 'qty': qty, 'price': px, 'pnl': 0.0, 'reason': ord_.get('reason', '')})
+                trades.append({'date': date, 'action': 'BUY', 'symbol': sym, 'qty': qty, 'price': px, 'fee': round(fee, 4), 'pnl': 0.0, 'reason': ord_.get('reason', '')})
             pending_orders = []
 
         # 2. Vérification intraday des stop-loss éventuels (sur Low, ou Open si gap baissier)
@@ -346,7 +444,7 @@ def run_backtest(
                 pos = positions[sym]
                 sl = pos.get('stop_loss_pct')
                 b = today_bars.get(sym)
-                if not sl or not b:
+                if not sl or not b or b['o'] <= 0 or b.get('v', 0) <= 0:
                     continue
                 stop_px = pos['avg_entry'] * (1.0 - abs(sl) / 100.0)
                 if b['l'] <= stop_px:
@@ -355,7 +453,7 @@ def run_backtest(
                     fee = gross * fee_rate
                     cash += gross - fee
                     pnl = (exec_px - pos['avg_entry']) * pos['qty'] - fee
-                    trades.append({'date': date, 'action': 'STOP_LOSS', 'symbol': sym, 'qty': pos['qty'], 'price': exec_px, 'pnl': round(pnl, 2), 'reason': f'Stop -{abs(sl)}%'})
+                    trades.append({'date': date, 'action': 'STOP_LOSS', 'symbol': sym, 'qty': pos['qty'], 'price': exec_px, 'fee': round(fee, 4), 'pnl': round(pnl, 2), 'reason': f'Stop -{abs(sl)}%'})
                     del positions[sym]
 
         # 3. Ajout des barres clôturées à l'historique (strictement jusqu'à clôture J)
@@ -394,6 +492,45 @@ def run_backtest(
         prev_qqq = qqq_c
 
         # 5. Appel de VOTRE stratégie à la clôture J -> ordres exécutés demain matin J+1
+        macro_set = set(MACRO_SYMBOLS)
+        barometers = {}
+        for m_sym in MACRO_SYMBOLS:
+            m_hist = sym_history.get(m_sym)
+            if not m_hist:
+                continue
+            m_closes = [b['c'] for b in m_hist]
+            m_px = m_closes[-1]
+            m_s50 = sma(m_closes, 50)
+            m_s200 = sma(m_closes, 200)
+            m_perf1d = momentum_pct(m_closes, 1)
+            barometers[m_sym] = {
+                'price': round(m_px, 2),
+                'perf_1d_pct': round(m_perf1d, 2) if m_perf1d is not None else None,
+                'sma50': round(m_s50, 2) if m_s50 is not None else None,
+                'sma200': round(m_s200, 2) if m_s200 is not None else None,
+                'above_sma200': (m_px > m_s200) if m_s200 is not None else None
+            }
+        n_univ = 0
+        above50 = 0
+        above200 = 0
+        for s, hist in sym_history.items():
+            if s in macro_set or len(hist) < 20:
+                continue
+            n_univ += 1
+            c_list = [b['c'] for b in hist]
+            px_s = c_list[-1]
+            s50 = sma(c_list, 50)
+            s200 = sma(c_list, 200)
+            if s50 is not None and px_s > s50:
+                above50 += 1
+            if s200 is not None and px_s > s200:
+                above200 += 1
+        macro = {
+            'barometers': barometers,
+            'breadth_sma50_pct': round((above50 / n_univ) * 100.0, 1) if n_univ > 0 else None,
+            'breadth_sma200_pct': round((above200 / n_univ) * 100.0, 1) if n_univ > 0 else None
+        }
+
         pos_snapshot = {
             sym: {
                 'qty': p['qty'],
@@ -414,6 +551,7 @@ def run_backtest(
             'history': sym_history,
             'prices': prices_close,
             'sectors': SECTORS,
+            'macro': macro,
             'state': user_state
         }
         orders = strategy_fn(day_ctx) or []

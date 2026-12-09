@@ -125,8 +125,8 @@ export function validateOrders(rawDecision, ctx) {
   const validOrders = [];
   const rejectedOrders = [];
 
-  const equity = Math.max(1, Number(account.equity || 100000));
-  let cashAvailable = Math.max(0, Number(account.cash || 0) * CASH_SAFETY_MULT);
+  const eqRaw = Number(account.equity ?? 100000);
+  const equity = Math.max(1, Number.isFinite(eqRaw) ? eqRaw : 100000);
   const posBySym = new Map(positions.map(p => [p.symbol, p]));
   const openOrderSyms = new Set(openOrders.map(o => String(o.symbol || '').toUpperCase()));
   const seenSyms = new Set();
@@ -147,6 +147,32 @@ export function validateOrders(rawDecision, ctx) {
     );
     return Number.isFinite(px) && px > 0 ? px : 0;
   };
+
+  let openBuyNotional = 0;
+  for (const o of openOrders) {
+    if (String(o?.side || '').toLowerCase() === 'buy') {
+      const ordNotional = Number(o.notional);
+      if (Number.isFinite(ordNotional) && ordNotional > 0) {
+        openBuyNotional += ordNotional;
+      } else {
+        const remQty = Number(o.qty ?? 0) - Number(o.filled_qty ?? 0);
+        const ordPx = Number(o.limit_price ?? o.stop_price ?? getPrice(String(o.symbol || '').toUpperCase()));
+        if (Number.isFinite(remQty) && remQty > 0 && Number.isFinite(ordPx) && ordPx > 0) {
+          openBuyNotional += remQty * ordPx;
+        }
+      }
+    }
+  }
+  const cashRaw = Number(account.cash ?? 0);
+  let cashAvailable = Math.max(0, (Number.isFinite(cashRaw) ? cashRaw : 0) * CASH_SAFETY_MULT - openBuyNotional);
+  const longMarketValue = Number.isFinite(Number(account.longMarketValue))
+    ? Number(account.longMarketValue)
+    : positions.reduce((s, p) => s + Math.max(0, Number(p.marketValue || 0)), 0);
+  const maxGrossLeverage = Number.isFinite(Number(profile.maxGrossLeverage)) && Number(profile.maxGrossLeverage) > 0
+    ? Number(profile.maxGrossLeverage)
+    : 1.0;
+  const maxGrossUsd = equity * maxGrossLeverage;
+  let newBuyNotional = 0;
 
   // 1. Traiter d'abord les ventes (SELL_ALL / SELL_PARTIAL) pour libérer slots et cash
   const sortedOrders = [
@@ -182,14 +208,22 @@ export function validateOrders(rawDecision, ctx) {
 
     if (action === 'SELL_ALL' || action === 'SELL_PARTIAL') {
       const pos = posBySym.get(symbol);
-      if (!pos || Number(pos.qtyAvailable || pos.qty) <= 0) {
+      const availQty = pos ? Number(pos.qtyAvailable ?? pos.qty) : 0;
+      if (!pos || !Number.isFinite(availQty) || availQty <= 0) {
         rejectedOrders.push(`${action} ${symbol}: aucune position détenue`);
         continue;
       }
-      const availQty = Number(pos.qtyAvailable || pos.qty);
-      const pct = action === 'SELL_ALL' ? 100 : Math.min(100, Math.max(10, Number(ord.sell_pct || 50)));
+      let pct = 100;
+      if (action === 'SELL_PARTIAL') {
+        const rawPct = ord.sell_pct === undefined ? 50 : Number(ord.sell_pct);
+        if (!Number.isFinite(rawPct) || rawPct <= 0) {
+          rejectedOrders.push(`${action} ${symbol}: sell_pct invalide (${ord.sell_pct})`);
+          continue;
+        }
+        pct = Math.min(100, Math.max(10, rawPct));
+      }
       const isFull = pct >= 99;
-      const sellQty = isFull ? availQty : Math.max(1, Math.floor(availQty * (pct / 100)));
+      const sellQty = isFull ? availQty : Math.min(availQty, Math.max(1, Math.floor(availQty * (pct / 100))));
       const px = getPrice(symbol) || Number(pos.currentPrice || 0);
       const estNotional = round(sellQty * px, 2) || 0;
 
@@ -229,9 +263,15 @@ export function validateOrders(rawDecision, ctx) {
         continue;
       }
 
-      const rawNotional = Number(ord.notional || 0) * Number(killSwitch.sizeMultiplier ?? 1.0);
+      const reqNotional = Number(ord.notional);
+      if (!Number.isFinite(reqNotional) || reqNotional <= 0) {
+        rejectedOrders.push(`BUY ${symbol}: notional invalide (${ord.notional})`);
+        continue;
+      }
+      const rawNotional = reqNotional * Number(killSwitch.sizeMultiplier ?? 1.0);
       const remainingHeadroom = Math.max(0, maxSingleUsd - existingVal);
-      const allowedNotional = Math.min(rawNotional, remainingHeadroom, cashAvailable);
+      const leverageHeadroom = Math.max(0, maxGrossUsd - (longMarketValue + openBuyNotional + newBuyNotional));
+      const allowedNotional = Math.min(rawNotional, remainingHeadroom, cashAvailable, leverageHeadroom);
       const limitPx = round(px * slippageMult, 2);
       const intQty = limitPx > 0 ? Math.floor(allowedNotional / limitPx) : 0;
       const finalNotional = round(intQty * limitPx, 2) || 0;
@@ -244,6 +284,7 @@ export function validateOrders(rawDecision, ctx) {
       seenSyms.add(symbol);
       if (!existingPos) currentPosCount++;
       cashAvailable = Math.max(0, cashAvailable - finalNotional);
+      newBuyNotional += finalNotional;
       validOrders.push({
         action: 'BUY',
         symbol,
@@ -264,13 +305,17 @@ export function validateOrders(rawDecision, ctx) {
   return { validOrders, rejectedOrders };
 }
 
-async function executeAlpacaOrder(order, headers) {
+async function executeAlpacaOrder(order, headers, { profileId = 'BOT', cycleKey = '' } = {}) {
+  const clientOrderId = `pgt_${profileId}_${cycleKey}_${order.symbol}_${order.alpaca_side}`
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 48);
   const payload = {
     symbol: order.symbol,
     qty: order.alpaca_qty,
     side: order.alpaca_side,
     type: order.alpaca_order_type,
-    time_in_force: 'day'
+    time_in_force: 'day',
+    client_order_id: clientOrderId
   };
   if (order.alpaca_order_type === 'limit' && order.alpaca_limit_price) {
     payload.limit_price = order.alpaca_limit_price;
@@ -279,7 +324,7 @@ async function executeAlpacaOrder(order, headers) {
     method: 'POST',
     headers,
     body: JSON.stringify(payload)
-  }, 2, 15000);
+  }, 1, 15000);
 }
 
 async function sendDiscordCycleReport(webhookUrl, { profile, strategyName, account, positions, executed, rejected, summary, dryRun }) {
@@ -459,8 +504,10 @@ async function main() {
         fetchJson(`${ALPACA_TRADING_URL}/v2/orders?status=all&after=${encodeURIComponent(sevenDaysAgo)}&limit=100`, { headers })
       ]);
 
-      const equity = Number(accountRaw.equity || accountRaw.portfolio_value || 100000);
-      const lastEquity = Number(accountRaw.last_equity || equity);
+      const eqRaw = Number(accountRaw.equity ?? accountRaw.portfolio_value ?? 100000);
+      const equity = Number.isFinite(eqRaw) ? eqRaw : 100000;
+      const lastEqRaw = Number(accountRaw.last_equity ?? equity);
+      const lastEquity = Number.isFinite(lastEqRaw) ? lastEqRaw : equity;
       const account = {
         equity,
         lastEquity,
@@ -526,6 +573,7 @@ async function main() {
       const rawDecision = (await userStrategy.evaluateStrategy(ctx)) || { orders: [] };
       const { validOrders, rejectedOrders } = validateOrders(rawDecision, ctx);
 
+      const cycleKey = `${nowET.date.replace(/-/g, '')}_${Math.floor(nowET.minutesSinceMidnight / 10)}`;
       const executed = [];
       for (const ord of validOrders) {
         if (DRY_RUN) {
@@ -533,7 +581,7 @@ async function main() {
           executed.push({ ...ord, dry_run: true });
         } else {
           try {
-            const resp = await executeAlpacaOrder(ord, headers);
+            const resp = await executeAlpacaOrder(ord, headers, { profileId: profile.id, cycleKey });
             console.log(`[${profile.id}] EXÉCUTÉ ${ord.action} ${ord.symbol} qty=${ord.alpaca_qty} id=${resp.id}`);
             executed.push({ ...ord, alpaca_order_id: resp.id });
           } catch (e) {

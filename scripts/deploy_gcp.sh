@@ -123,14 +123,14 @@ gcloud run jobs deploy bot-trading-us \
   --image "$IMAGE_URI" \
   --region "$REGION" \
   --command "node" --args "bot.mjs" \
-  --memory 512Mi --cpu 1 --max-retries 1 --task-timeout 180s \
+  --memory 512Mi --cpu 1 --max-retries 0 --task-timeout 180s \
   --env-vars-file "$ENV_YAML"
 
 gcloud run jobs deploy audit-discord-us \
   --image "$IMAGE_URI" \
   --region "$REGION" \
   --command "node" --args "audit.mjs" \
-  --memory 512Mi --cpu 1 --max-retries 1 --task-timeout 180s \
+  --memory 512Mi --cpu 1 --max-retries 1 --task-timeout 600s \
   --env-vars-file "$ENV_YAML"
 
 echo "⏰ [5/6] Configuration du compte de service & des 2 crons gratuits (Cloud Scheduler)..."

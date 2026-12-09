@@ -10,6 +10,8 @@
 //  4) ml4t-monitoring-alerting: alerte critique Discord immédiate sur déclenchement
 // ============================================================================
 
+import crypto from 'node:crypto';
+
 export const KILL_SWITCH_OBJECT = 'state/kill_switch.json';
 
 export const KILL_THRESHOLDS = {
@@ -129,10 +131,12 @@ export function evaluateKillSwitch(profileId, { equity, lastEquity, killState, n
   if (!killState || typeof killState !== 'object') killState = defaultKillSwitchState();
   if (!killState.portfolios || typeof killState.portfolios !== 'object') killState.portfolios = {};
 
-  const eq = Number(equity || 100000);
-  const prevEq = Number(lastEquity || eq);
+  const eqRaw = Number(equity ?? 100000);
+  const eq = Number.isFinite(eqRaw) ? eqRaw : 100000;
+  const prevEqRaw = Number(lastEquity ?? eq);
+  const prevEq = Number.isFinite(prevEqRaw) ? prevEqRaw : eq;
   const entry = killState.portfolios[profileId] || {
-    high_water_mark: Math.max(100000, eq),
+    high_water_mark: (Number.isFinite(eq) && eq > 0) ? round(eq, 2) : 0,
     latched: false,
     reason: null,
     triggered_at: null,
@@ -140,12 +144,12 @@ export function evaluateKillSwitch(profileId, { equity, lastEquity, killState, n
   };
 
   let dirty = false;
-  if (eq > Number(entry.high_water_mark || 0)) {
+  if (eq > Number(entry.high_water_mark ?? 0)) {
     entry.high_water_mark = round(eq, 2);
     dirty = true;
   }
 
-  const hwm = Math.max(1, Number(entry.high_water_mark || eq));
+  const hwm = Math.max(1, Number(entry.high_water_mark ?? eq));
   const dailyPnlPct = prevEq > 0 ? round(((eq - prevEq) / prevEq) * 100, 2) : 0;
   const drawdownPct = round(((eq - hwm) / hwm) * 100, 2);
 
@@ -194,19 +198,22 @@ export function evaluateKillSwitch(profileId, { equity, lastEquity, killState, n
 }
 
 export function unlockKillSwitch(killState, profileId, suppliedCode, expectedCode, currentEquity = null) {
-  if (!expectedCode || String(suppliedCode || '').trim() !== String(expectedCode).trim()) {
+  const suppliedBuf = Buffer.from(String(suppliedCode ?? '').trim(), 'utf8');
+  const expectedBuf = Buffer.from(String(expectedCode ?? '').trim(), 'utf8');
+  if (expectedBuf.length === 0 || suppliedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(suppliedBuf, expectedBuf)) {
     return { ok: false, error: 'Code de déverrouillage invalide ou non configuré.' };
   }
   if (!killState?.portfolios) return { ok: false, error: 'État Kill Switch introuvable.' };
   const targets = profileId === 'ALL' ? Object.keys(killState.portfolios) : [profileId];
+  const resetEq = Number(currentEquity);
   for (const id of targets) {
     if (!killState.portfolios[id]) continue;
     killState.portfolios[id].latched = false;
     killState.portfolios[id].level = 'GREEN';
     killState.portfolios[id].reason = null;
     killState.portfolios[id].triggered_at = null;
-    if (currentEquity && Number(currentEquity) > 0) {
-      killState.portfolios[id].high_water_mark = round(Number(currentEquity), 2);
+    if (Number.isFinite(resetEq) && resetEq > 0) {
+      killState.portfolios[id].high_water_mark = round(resetEq, 2);
     }
   }
   killState.updated_at = new Date().toISOString();

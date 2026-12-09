@@ -93,8 +93,13 @@ Le moteur `cloudrun/bot.mjs` importe :
 - Data Guard pré-trade (bloque le cycle si flux SPY périmé ou données incohérentes).
 
 #### D. Contrat du moteur de backtest Python (`backtest/engine.py`, zéro dépendance externe) :
-`run_backtest(bars_by_sym, strategy_fn, start_date='2021-12-01', initial_capital=100000.0, fee_rate=0.0008)`
-où `strategy_fn(day_ctx)` reçoit `{ date, day_idx, cash, equity, positions, history, prices, sectors, macro, state }` (strictement sans look-ahead : données jusqu'à la clôture J, ordres exécutés à l'ouverture J+1 !) et retourne une liste d'ordres `[{'action': 'BUY'|'SELL_ALL'|'SELL_PARTIAL', 'symbol': '...', 'notional': ..., 'sell_pct': ..., 'stop_loss_pct': ...}]`.
+`run_backtest(bars_by_sym, strategy_fn, start_date='2021-12-01', initial_capital=100000.0, fee_rate=0.0008, cash_safety_mult=0.98)`
+- `strategy_fn(day_ctx)` reçoit `{ date, day_idx, cash, equity, positions, history, prices, sectors, macro, state }` (strictement sans look-ahead : données jusqu'à la clôture J, ordres exécutés à l'ouverture J+1 !) et retourne une liste d'ordres `[{'action': 'BUY'|'SELL_ALL'|'SELL_PARTIAL', 'symbol': '...', 'notional': ..., 'sell_pct': ..., 'stop_loss_pct': ...}]`.
+- `day_ctx['macro']` fournit `{ barometers: { sym: { price, perf_1d_pct, sma50, sma200, above_sma200 } }, breadth_sma50_pct, breadth_sma200_pct }` calculé strictement jusqu'à la clôture J.
+- Helpers d'indicateurs intégrés dans `engine.py` (parité JS) : `sma`, `ema`, `rsi`, `atr`, `annualized_vol`, `momentum_pct`, `donchian`, `obv_trend`, `rs_rating`.
+- **Règles de parité Backtest ↔ Live à connaître :**
+  - `adjustment` : le backtest utilise `adjustment='all'` (splits + dividendes) pour un rendement total réaliste sur 5 ans, tandis que le bot live utilise les prix ajustés splits.
+  - `stop_loss_pct` : en backtest, un `stop_loss_pct` est vérifié en séance sur le `Low` (ou l'`Open` en cas de gap) ; en live Cloud Run, les stops gérés par la stratégie sont évalués à la cadence des cycles (sauf ordre stop natif).
 
 Démarre la Phase 1 maintenant !
 ```
