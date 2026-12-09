@@ -1,10 +1,8 @@
-# 🧠 Prompt pour concevoir VOTRE stratégie de zéro avec votre IA
+# Prompt pour concevoir votre stratégie de zéro avec votre IA
 
-> 💡 **Nouveau :** vous pouvez aussi discuter **en direct avec votre IA connectée** sans copier-coller depuis l'onglet **Étape 4 — Atelier IA Interactif** de [`Guide_Interactif_PetitGateauTrading.html`](../Guide_Interactif_PetitGateauTrading.html) (ou en local via `node scripts/studio.mjs`).
+> Vous pouvez aussi discuter en direct avec votre IA sans copier-coller depuis l'onglet Étape 4 (Atelier IA) de [`Guide_Interactif_PetitGateauTrading.html`](../Guide_Interactif_PetitGateauTrading.html), ou en local via `node scripts/studio.mjs`.
 >
-> Si vous préférez travailler dans **Antigravity, ChatGPT, Claude, Gemini, Mistral ou Cursor**, copiez-collez le prompt ci-dessous (et n'hésitez pas à joindre aussi [`strategy/GUIDE_CONCEPTION_QUANT.md`](GUIDE_CONCEPTION_QUANT.md)).
-
----
+> Si vous préférez travailler dans Antigravity, ChatGPT, Claude, Gemini, Mistral ou Cursor, copiez le prompt ci-dessous et joignez si besoin [`strategy/GUIDE_CONCEPTION_QUANT.md`](GUIDE_CONCEPTION_QUANT.md).
 
 ```text
 Tu es mon Architecte Quantitatif Senior & Développeur pour le kit open-source "PetitGateauTrading".

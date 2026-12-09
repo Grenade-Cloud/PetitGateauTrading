@@ -1,23 +1,19 @@
-# Étape 0 — Créer votre dépôt GitHub privé & travailler avec Antigravity
+# Étape 0 : créer votre dépôt GitHub privé et choisir votre outil IA
 
-Pour développer **votre propre stratégie en toute autonomie** (et garder vos règles 100 % confidentielles), la première bonne pratique est de copier ce kit dans **votre propre dépôt GitHub privé**, puis de travailler dessus avec **Antigravity** (votre assistant IA de développement).
+Pour développer votre stratégie sans la rendre publique, commencez par copier ce kit dans votre propre dépôt GitHub privé, puis choisissez l'outil IA avec lequel vous souhaitez travailler.
 
----
+## 1. Créer votre compte et votre dépôt GitHub privé (3 minutes)
 
-## 1. Créer votre compte & votre dépôt GitHub privé (3 minutes)
+1. Si vous n'avez pas encore de compte GitHub, créez-en un gratuitement sur [github.com/signup](https://github.com/signup).
+2. Connectez-vous puis allez sur [github.com/new](https://github.com/new).
+3. Choisissez un nom dans *Repository name* (par exemple `mon-bot-trading-ia`).
+4. Sélectionnez *Private* comme visibilité pour que votre stratégie reste privée.
+5. Laissez décochées les options *Add a README*, *.gitignore* et *license*, car le dépôt contient déjà ces fichiers.
+6. Cliquez sur *Create repository*.
 
-1. Si vous n'avez pas encore de compte GitHub, créez-en un gratuitement sur **[github.com/signup](https://github.com/signup)**.
-2. Une fois connecté, allez sur **[github.com/new](https://github.com/new)** :
-   - **Repository name** : choisissez un nom personnel (ex : `mon-bot-trading-ia`).
-   - **Visibilité** : sélectionnez impérativement **🔒 Private** *(très important pour que votre stratégie reste privée !)*.
-   - **Ne cochez rien** dans *Add a README*, *.gitignore* ou *license* (le kit contient déjà tout).
-3. Cliquez sur **Create repository**.
+## 2. Copier PetitGateauTrading dans votre dépôt privé (2 minutes)
 
----
-
-## 2. Copier PetitGateauTrading dans VOTRE dépôt privé (2 minutes)
-
-Sur votre PC (dans PowerShell / Terminal) ou directement dans Google Cloud Shell, exécutez ces commandes en remplaçant `<VOTRE_PSEUDO>` et `<VOTRE_DEPOT>` :
+Sur votre ordinateur (PowerShell ou Terminal) ou dans Google Cloud Shell, lancez ces commandes en remplaçant `<VOTRE_PSEUDO>` et `<VOTRE_DEPOT>` :
 
 ```bash
 # 1. Cloner le kit de départ
@@ -32,53 +28,47 @@ git remote add origin https://github.com/<VOTRE_PSEUDO>/<VOTRE_DEPOT>.git
 git push -u origin main
 ```
 
-> 🔒 **Confidentialité garantie** : Désormais, vos `git push` vont **exclusivement** sur votre dépôt privé. Personne d'autre (pas même le créateur du kit) ne peut voir votre code ou votre stratégie.
-> Et le fichier `.env` contenant vos clés API est automatiquement bloqué par `.gitignore` : vérifiez toujours `git status` avant de commiter !
+> Vos `git push` partent désormais uniquement vers votre dépôt privé. Le fichier `.env` contenant vos clés API est ignoré par `.gitignore`, mais vérifiez toujours `git status` avant de commiter.
 
----
+## 3. Choisir votre assistant IA (Antigravity, Claude Code, Codex, Cursor ou navigateur)
 
-## 3. Travailler en autonomie avec votre assistant IA de code (Antigravity, Claude Code, Codex, Cursor…)
+Une fois votre dépôt cloné, vous pouvez développer, backtester et déboguer votre bot en discutant en français avec un assistant IA. Choisissez l'outil qui correspond à votre IA habituelle :
 
-Une fois votre dépôt privé cloné sur votre ordinateur, vous pouvez développer, backtester, déboguer et faire évoluer votre bot **en discutant simplement en français** avec un assistant IA de développement. **Antigravity** est idéal, mais vous êtes 100 % libre de choisir l'outil qui correspond à **votre IA préférée** :
+| Votre IA | Outil recommandé | Usage principal |
+|----------|------------------|-----------------|
+| Google Gemini | Google Antigravity (ou Gemini CLI) | Lit tout le projet, édite `my_strategy.mjs`, lance backtests et tests, prépare les commits Git |
+| Anthropic Claude | Claude Code (ou Cursor + Claude) | Raisonnement financier, revue de code et architecture |
+| OpenAI (ChatGPT) | OpenAI Codex (ou VS Code + GitHub Copilot) | Intégration directe avec votre compte ChatGPT ou GitHub |
+| Multi-IA / Mistral / DeepSeek | Cursor, Windsurf ou VS Code + Cline | Permet de brancher n'importe quelle clé API (Mistral, DeepSeek, Groq, OpenRouter...) |
+| Navigateur uniquement (sans installation) | ChatGPT / Claude.ai / Gemini / Le Chat + Éditeur Cloud Shell | Aucun logiciel à installer sur votre PC : vous discutez dans le navigateur et collez le code dans Cloud Shell |
 
-| Votre IA préférée | Outil de développement recommandé | Points forts |
-|-------------------|------------------------------------|--------------|
-| **Google Gemini** | **Google Antigravity** *(ou Gemini CLI)* | Agent autonome complet : lit tout le projet, édite `my_strategy.mjs`, lance backtests & tests, prépare vos commits Git |
-| **Anthropic Claude** | **Claude Code** *(ou Cursor + Claude)* | Excellent sur le raisonnement financier, la revue de code et l'architecture |
-| **OpenAI (ChatGPT)** | **OpenAI Codex** *(ou VS Code + GitHub Copilot)* | Intégration native avec votre compte ChatGPT / GitHub |
-| **Multi-IA / Mistral / DeepSeek** | **Cursor**, **Windsurf** ou **VS Code + Cline** | Permet de brancher n'importe quelle clé API (Mistral, DeepSeek, Groq, OpenRouter…) |
-| **100 % navigateur (0 installation)** | **ChatGPT / Claude.ai / Gemini / Le Chat** + **Éditeur Cloud Shell** | Aucun logiciel à installer sur votre PC : vous discutez dans le navigateur et collez le code dans Cloud Shell |
+### Démarrer dans Antigravity, Cursor ou VS Code
 
-### Comment démarrer en 3 clics (exemple avec Antigravity / Cursor / VS Code)
-1. Ouvrez **Antigravity** (ou l'outil de votre choix ci-dessus) sur votre ordinateur.
-2. Ouvrez le dossier **`mon-bot-trading-ia`** comme **workspace actif** (*File → Open Folder*).
-3. Lancez une conversation en lui donnant des objectifs concrets !
+1. Ouvrez l'outil choisi sur votre ordinateur.
+2. Ouvrez le dossier `mon-bot-trading-ia` comme workspace actif (*File > Open Folder*).
+3. Lancez une conversation avec un objectif précis.
 
-### Exemples de prompts efficaces dans votre assistant IA
-- **Créer votre première stratégie** :
-  > *« Lis `strategy/PROMPT_CREER_MA_STRATEGIE.md` et pose-moi les questions pour que nous concevions ensemble ma stratégie dans `strategy/my_strategy.mjs` ainsi que son backtest dans `backtest/my_strategy_backtest.py`. »*
-- **Backtester & diagnostiquer avant déploiement** :
-  > *« Lance `backtest/my_strategy_backtest.py`, analyse le Sharpe, le Max Drawdown et le Deflated Sharpe Ratio, et propose-moi 2 améliorations concrètes sans surapprentissage. »*
-- **Faire évoluer l'infrastructure technique** :
-  > *« Ajoute un nouvel indicateur dans `cloudrun/indicators.mjs`, écris un test dans `cloudrun/selftest.mjs` et vérifie que tout passe avant que je déploie sur Cloud Run. »*
-- **Sauvegarder proprement sur votre GitHub privé** :
-  > *« Vérifie avec `git status` qu'aucun secret ni `.env` n'est suivi, puis fais un commit propre et un `git push` sur mon dépôt privé. »*
+### Exemples de demandes utiles
 
----
+- Créer votre première stratégie :
+  > « Lis `strategy/PROMPT_CREER_MA_STRATEGIE.md` et pose-moi les questions pour que nous concevions ensemble ma stratégie dans `strategy/my_strategy.mjs` ainsi que son backtest dans `backtest/my_strategy_backtest.py`. »
+- Backtester avant déploiement :
+  > « Lance `backtest/my_strategy_backtest.py`, analyse le Sharpe, le Max Drawdown et le Deflated Sharpe Ratio, et propose-moi 2 améliorations concrètes sans surapprentissage. »
+- Ajouter un indicateur ou une règle technique :
+  > « Ajoute un nouvel indicateur dans `cloudrun/indicators.mjs`, écris un test dans `cloudrun/selftest.mjs` et vérifie que tout passe avant que je déploie sur Cloud Run. »
+- Sauvegarder sur votre GitHub privé :
+  > « Vérifie avec `git status` qu'aucun secret ni `.env` n'est suivi, puis fais un commit propre et un `git push` sur mon dépôt privé. »
 
-## 4. Cycle de travail recommandé (Itérer comme un pro)
+## 4. Cycle de travail habituel
 
 ```text
-  1. Discuter avec Antigravity   ->   Modifier strategy/my_strategy.mjs & backtest/
+  1. Discuter avec votre IA      ->   Modifier strategy/my_strategy.mjs & backtest/
   2. Backtester sur 5 ans        ->   python3 backtest/my_strategy_backtest.py
   3. Valider les garde-fous      ->   node cloudrun/selftest.mjs
   4. Sauvegarder sur GitHub      ->   git add ... && git commit -m "..." && git push
   5. Mettre à jour Cloud Run     ->   Dans Cloud Shell : git pull && ./scripts/deploy_gcp.sh
 ```
 
-> 💡 **Récupérer plus tard une amélioration du kit d'origine (optionnel)** :
-> Si le dépôt `PetitGateauTrading` reçoit des améliorations techniques, vous pouvez les consulter sans écraser votre stratégie via `git fetch upstream`.
+> Si le dépôt d'origine `PetitGateauTrading` reçoit des améliorations techniques, vous pourrez les consulter sans écraser votre stratégie avec `git fetch upstream`.
 
----
-
-✅ **Étape 0 terminée !** Passez à l'[**Étape 1 — Créer son compte Alpaca Paper & ses clés API**](01_ALPACA_COMPTE_ET_CLES.md).
+Suite : [Étape 1 : créer son compte Alpaca Paper et ses clés API](01_ALPACA_COMPTE_ET_CLES.md).
