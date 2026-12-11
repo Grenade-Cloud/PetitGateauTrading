@@ -175,6 +175,22 @@ export function sanitizeSubmission(raw, participantId) {
     }
   }
 
+  // Historique optionnel des benchmarks S&P 500 / Nasdaq 100 (max 45 points)
+  const benchmarkCurve = [];
+  if (Array.isArray(raw.benchmarkCurve)) {
+    for (const pt of raw.benchmarkCurve.slice(-45)) {
+      const d = String(pt?.date || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      const entry = { date: d };
+      let hasField = false;
+      if (Number.isFinite(Number(pt?.spyMtdPct))) { entry.spyMtdPct = round(clamp(pt.spyMtdPct, -80, 200, 0), 2); hasField = true; }
+      if (Number.isFinite(Number(pt?.qqqMtdPct))) { entry.qqqMtdPct = round(clamp(pt.qqqMtdPct, -80, 200, 0), 2); hasField = true; }
+      if (Number.isFinite(Number(pt?.spyDayPct))) { entry.spyDayPct = round(clamp(pt.spyDayPct, -30, 30, 0), 2); hasField = true; }
+      if (Number.isFinite(Number(pt?.qqqDayPct))) { entry.qqqDayPct = round(clamp(pt.qqqDayPct, -30, 30, 0), 2); hasField = true; }
+      if (hasField) benchmarkCurve.push(entry);
+    }
+  }
+
   return {
     id: participantId,
     date,
@@ -188,7 +204,8 @@ export function sanitizeSubmission(raw, participantId) {
     ytdPct,
     maxDdPct,
     benchmark,
-    curve
+    curve,
+    benchmarkCurve
   };
 }
 
@@ -243,11 +260,32 @@ export function upsertParticipantScore(state, sub) {
     history
   };
 
+  const hasBenchmarkCurve = Array.isArray(sub.benchmarkCurve) && sub.benchmarkCurve.length > 0;
+  if (hasBenchmarkCurve) {
+    for (const pt of sub.benchmarkCurve) {
+      if (!pt?.date) continue;
+      const fields = {};
+      if (Number.isFinite(Number(pt.spyMtdPct))) fields.spyMtdPct = Number(pt.spyMtdPct);
+      if (Number.isFinite(Number(pt.qqqMtdPct))) fields.qqqMtdPct = Number(pt.qqqMtdPct);
+      if (Number.isFinite(Number(pt.spyDayPct))) fields.spyDayPct = Number(pt.spyDayPct);
+      if (Number.isFinite(Number(pt.qqqDayPct))) fields.qqqDayPct = Number(pt.qqqDayPct);
+      if (Object.keys(fields).length > 0) {
+        state.benchmarks[pt.date] = {
+          ...(state.benchmarks[pt.date] || {}),
+          ...fields
+        };
+      }
+    }
+  }
+
   if (Object.keys(sub.benchmark || {}).length > 0) {
     state.benchmarks[sub.date] = {
       ...(state.benchmarks[sub.date] || {}),
       ...sub.benchmark
     };
+  }
+
+  if (hasBenchmarkCurve || Object.keys(sub.benchmark || {}).length > 0) {
     const bDates = Object.keys(state.benchmarks).sort();
     if (bDates.length > 90) {
       for (const oldDate of bDates.slice(0, bDates.length - 90)) delete state.benchmarks[oldDate];
@@ -305,8 +343,126 @@ function resolvePillPositions(items, minY, maxY, minGap = 22) {
   return sorted;
 }
 
+function collectMonthDates(state, refDate) {
+  const monthPrefix = refDate.slice(0, 7);
+  const allDatesSet = new Set();
+  for (const p of Object.values(state?.participants || {})) {
+    for (const d of Object.keys(p?.history || {})) {
+      if (d.startsWith(monthPrefix) && d <= refDate) allDatesSet.add(d);
+    }
+  }
+  for (const d of Object.keys(state?.benchmarks || {})) {
+    if (d.startsWith(monthPrefix) && d <= refDate) allDatesSet.add(d);
+  }
+  allDatesSet.add(refDate);
+  return [...allDatesSet].sort();
+}
+
 /**
- * Génère un tableau de bord SVG HD (1280x720) : Podium Top 3 + Courbes comparatives MTD (%).
+ * Complète automatiquement l'historique mensuel SPY/QQQ manquant via Yahoo Finance
+ * sans jamais écraser les valeurs déjà transmises par les bots Alpaca.
+ */
+export async function backfillBenchmarksForMonth(state, refDate, fetcher = fetch) {
+  if (!state || typeof state !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(refDate || ''))) {
+    return { updated: false, fetched: false, filledDates: 0 };
+  }
+  if (!state.benchmarks) state.benchmarks = {};
+
+  const monthPrefix = refDate.slice(0, 7);
+  const dates = collectMonthDates(state, refDate);
+  const refBench = state.benchmarks[refDate] || {};
+  const needsFill =
+    dates.some(d => !Number.isFinite(Number(state.benchmarks[d]?.spyMtdPct)) || !Number.isFinite(Number(state.benchmarks[d]?.qqqMtdPct))) ||
+    !Number.isFinite(Number(refBench.spyDayPct)) ||
+    !Number.isFinite(Number(refBench.qqqDayPct));
+
+  if (!needsFill) return { updated: false, fetched: false, filledDates: 0 };
+
+  const fmtEt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
+  const symbols = [
+    { sym: 'SPY', mtdKey: 'spyMtdPct', dayKey: 'spyDayPct' },
+    { sym: 'QQQ', mtdKey: 'qqqMtdPct', dayKey: 'qqqDayPct' }
+  ];
+
+  const fetchSymbolBars = async (sym) => {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=3mo&interval=1d`;
+    const res = await fetcher(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!res?.ok) throw new Error(`HTTP ${res?.status ?? 'ERR'} on ${sym}`);
+    const data = await res.json();
+    const result = data?.chart?.result?.[0];
+    const ts = Array.isArray(result?.timestamp) ? result.timestamp : [];
+    const closes = Array.isArray(result?.indicators?.quote?.[0]?.close) ? result.indicators.quote[0].close : [];
+    const byDate = new Map();
+    for (let i = 0; i < ts.length; i++) {
+      const c = Number(closes[i]);
+      if (!Number.isFinite(c) || c <= 0) continue;
+      const d = fmtEt.format(new Date(ts[i] * 1000));
+      byDate.set(d, c);
+    }
+    return [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  };
+
+  let filledDates = 0;
+  const filledDateSet = new Set();
+  const results = await Promise.allSettled(symbols.map(s => fetchSymbolBars(s.sym)));
+
+  results.forEach((r, idx) => {
+    const { sym, mtdKey, dayKey } = symbols[idx];
+    if (r.status !== 'fulfilled') {
+      console.warn(`[LEADERBOARD] Backfill ${sym} ignoré : ${r.reason?.message || r.reason}`);
+      return;
+    }
+    const bars = r.value;
+    if (!bars.length) return;
+
+    const monthStart = `${monthPrefix}-01`;
+    const prevMonthBars = bars.filter(([d]) => d < monthStart);
+    const monthBars = bars.filter(([d]) => d.startsWith(monthPrefix) && d <= refDate);
+    if (!monthBars.length) return;
+
+    const baseClose = prevMonthBars.length > 0 ? prevMonthBars[prevMonthBars.length - 1][1] : monthBars[0][1];
+    if (!(baseClose > 0)) return;
+
+    for (let i = 0; i < bars.length; i++) {
+      const [d, close] = bars[i];
+      if (!d.startsWith(monthPrefix) || d > refDate) continue;
+      const prevClose = i > 0 ? bars[i - 1][1] : 0;
+      const mtdPct = round(((close - baseClose) / baseClose) * 100, 2);
+      const dayPct = prevClose > 0 ? round(((close - prevClose) / prevClose) * 100, 2) : 0;
+
+      const cur = state.benchmarks[d] ? { ...state.benchmarks[d] } : {};
+      let changed = false;
+      if (!Number.isFinite(Number(cur[mtdKey]))) {
+        cur[mtdKey] = mtdPct;
+        changed = true;
+      }
+      if (!Number.isFinite(Number(cur[dayKey]))) {
+        cur[dayKey] = dayPct;
+        changed = true;
+      }
+      if (changed) {
+        state.benchmarks[d] = cur;
+        filledDateSet.add(d);
+      }
+    }
+  });
+
+  filledDates = filledDateSet.size;
+  if (filledDates > 0) {
+    const bDates = Object.keys(state.benchmarks).sort();
+    if (bDates.length > 90) {
+      for (const oldDate of bDates.slice(0, bDates.length - 90)) delete state.benchmarks[oldDate];
+    }
+  }
+
+  return { updated: filledDates > 0, fetched: true, filledDates };
+}
+
+/**
+ * Génère un tableau de bord SVG HD : Bandeau Day-to-Day + Podium Top 3 + Courbes comparatives MTD (%).
  */
 export function buildLeaderboardSvg(state, sessionDate = null, title = LEADERBOARD_TITLE) {
   const { sessionDate: refDate, ranked } = rankParticipants(state, sessionDate);
@@ -316,13 +472,69 @@ export function buildLeaderboardSvg(state, sessionDate = null, title = LEADERBOA
   const spyDay = Number.isFinite(Number(bench.spyDayPct)) ? Number(bench.spyDayPct) : null;
   const qqqDay = Number.isFinite(Number(bench.qqqDayPct)) ? Number(bench.qqqDayPct) : null;
 
-  const W = 1280, H = 720;
+  const W = 1280;
   const podiumColors = ['#facc15', '#cbd5e1', '#fb923c'];
   const podiumLabels = ['#1 LEADER', '#2 DEUXIÈME', '#3 TROISIÈME'];
 
+  // Bandeau Day-to-Day en haut (tous les participants actifs/en pause + S&P 500 + Nasdaq 100)
+  const dayItems = [
+    ...ranked.slice(0, 10)
+      .map((p, idx) => ({
+        label: p.displayName,
+        val: p.effectiveDayPct,
+        color: p.accentColor || PALETTE[idx % PALETTE.length],
+        isPaused: p.isPaused,
+        isMarket: false
+      }))
+      .sort((a, b) => ((a.isPaused ? 1 : 0) - (b.isPaused ? 1 : 0)) || (b.val - a.val)),
+    ...(spyDay !== null ? [{ label: 'S&P 500', val: spyDay, color: COL_MARKET_SPY, isPaused: false, isMarket: true }] : []),
+    ...(qqqDay !== null ? [{ label: 'Nasdaq 100', val: qqqDay, color: COL_MARKET_QQQ, isPaused: false, isMarket: true }] : [])
+  ];
+
+  const stripY = 86;
+  let stripH = 0;
+  let dayStripSvg = '';
+  if (dayItems.length > 0) {
+    const cols = dayItems.length <= 6 ? dayItems.length : Math.ceil(dayItems.length / 2);
+    const rows = Math.ceil(dayItems.length / cols);
+    const gapX = 10, gapY = 8, chipH = 32, innerW = 1176;
+    const chipW = Math.floor((innerW - (cols - 1) * gapX) / cols);
+    stripH = 34 + rows * chipH + (rows - 1) * gapY + 12;
+    const maxChars = Math.max(8, Math.floor((chipW - 88) / 6.8));
+
+    const chipsSvg = dayItems.map((it, idx) => {
+      const colIdx = idx % cols;
+      const rowIdx = Math.floor(idx / cols);
+      const cx = 52 + colIdx * (chipW + gapX);
+      const cy = stripY + 34 + rowIdx * (chipH + gapY);
+      const strokeAttr = it.isMarket
+        ? `stroke="${it.color}" stroke-width="1.2" stroke-dasharray="4,3"`
+        : `stroke="#263244" stroke-width="1"`;
+      const valText = it.isPaused ? 'PAUSE' : fmtPct(it.val);
+      const valFill = it.isPaused ? '#64748b' : (it.val >= 0 ? COL_GAIN : COL_LOSS);
+      return `
+        <rect x="${cx}" y="${cy}" width="${chipW}" height="${chipH}" rx="8" fill="#111827" ${strokeAttr}/>
+        <circle cx="${cx + 12}" cy="${cy + 16}" r="4" fill="${it.color}"/>
+        <text x="${cx + 22}" y="${cy + 20.5}" fill="#f8fafc" font-size="11.5" font-weight="600">${escXml(clip(it.label, maxChars))}</text>
+        <text x="${cx + chipW - 10}" y="${cy + 20.5}" fill="${valFill}" font-size="12.5" font-weight="700" text-anchor="end">${escXml(valText)}</text>
+      `;
+    }).join('');
+
+    dayStripSvg = `
+      <rect x="36" y="${stripY}" width="1208" height="${stripH}" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+      <text x="52" y="${stripY + 22}" fill="#cbd5e1" font-size="11.5" font-weight="700" letter-spacing="0.6">DAY-TO-DAY — SÉANCE DU ${escXml(fmtDateFr(refDate))}</text>
+      ${chipsSvg}
+    `;
+  }
+
+  const podiumY = stripH > 0 ? stripY + stripH + 14 : 96;
+  const chartBoxY = podiumY + 142;
+  const chartBoxH = 454;
+  const H = chartBoxY + chartBoxH + 22;
+
   const podiumCards = ranked.slice(0, 3).map((p, i) => {
     const cx = 36 + i * 408;
-    const cy = 96;
+    const cy = podiumY;
     const cw = 392, ch = 128;
     const mtdCol = p.mtdPct >= 0 ? COL_GAIN : COL_LOSS;
     const dayCol = p.effectiveDayPct >= 0 ? COL_GAIN : COL_LOSS;
@@ -341,7 +553,7 @@ export function buildLeaderboardSvg(state, sessionDate = null, title = LEADERBOA
   }).join('');
 
   // Zone graphique comparative (courbes MTD % des participants + S&P 500 + Nasdaq 100)
-  const gx = 74, gy = 278, gw = 980, gh = 382;
+  const gx = 74, gy = chartBoxY + 34, gw = 968, gh = 382;
   const monthPrefix = refDate.slice(0, 7);
   const allDatesSet = new Set();
   for (const p of ranked.slice(0, 10)) {
@@ -364,7 +576,7 @@ export function buildLeaderboardSvg(state, sessionDate = null, title = LEADERBOA
       return lastVal;
     });
     return {
-      label: clip(p.displayName, 14),
+      label: clip(p.displayName, 16),
       color: p.accentColor || PALETTE[idx % PALETTE.length],
       vals,
       last: p.mtdPct,
@@ -372,23 +584,31 @@ export function buildLeaderboardSvg(state, sessionDate = null, title = LEADERBOA
     };
   });
 
-  if (spyMtd !== null) {
+  const hasAnySpy = spyMtd !== null || dates.some(d => Number.isFinite(Number(state?.benchmarks?.[d]?.spyMtdPct)));
+  if (hasAnySpy) {
     let lastSpy = null;
     const vals = dates.map(d => {
       const v = state?.benchmarks?.[d]?.spyMtdPct;
       if (Number.isFinite(Number(v))) lastSpy = Number(v);
       return lastSpy;
     });
-    seriesList.push({ label: 'S&P 500', color: COL_MARKET_SPY, vals, last: spyMtd, dashed: '8,5' });
+    const lastValidSpy = spyMtd !== null ? spyMtd : lastSpy;
+    if (lastValidSpy !== null) {
+      seriesList.push({ label: 'S&P 500', color: COL_MARKET_SPY, vals, last: lastValidSpy, dashed: '8,5' });
+    }
   }
-  if (qqqMtd !== null) {
+  const hasAnyQqq = qqqMtd !== null || dates.some(d => Number.isFinite(Number(state?.benchmarks?.[d]?.qqqMtdPct)));
+  if (hasAnyQqq) {
     let lastQqq = null;
     const vals = dates.map(d => {
       const v = state?.benchmarks?.[d]?.qqqMtdPct;
       if (Number.isFinite(Number(v))) lastQqq = Number(v);
       return lastQqq;
     });
-    seriesList.push({ label: 'Nasdaq 100', color: COL_MARKET_QQQ, vals, last: qqqMtd, dashed: '4,4' });
+    const lastValidQqq = qqqMtd !== null ? qqqMtd : lastQqq;
+    if (lastValidQqq !== null) {
+      seriesList.push({ label: 'Nasdaq 100', color: COL_MARKET_QQQ, vals, last: lastValidQqq, dashed: '4,4' });
+    }
   }
 
   const allVals = [0];
@@ -451,26 +671,36 @@ export function buildLeaderboardSvg(state, sessionDate = null, title = LEADERBOA
     const px = gx + gw + 12;
     const py = round(p.y - 10, 1);
     return `
-      <rect x="${px}" y="${py}" width="184" height="21" rx="6" fill="#111827" stroke="${p.color}" stroke-width="1.2"/>
+      <rect x="${px}" y="${py}" width="196" height="21" rx="6" fill="#111827" stroke="${p.color}" stroke-width="1.2"/>
       <circle cx="${px + 11}" cy="${round(p.y + 0.5, 1)}" r="4" fill="${p.color}"/>
       <text x="${px + 21}" y="${round(p.y + 4.5, 1)}" fill="#f8fafc" font-size="11.5" font-weight="600">${escXml(p.label)}</text>
-      <text x="${px + 176}" y="${round(p.y + 4.5, 1)}" fill="${p.val >= 0 ? COL_GAIN : COL_LOSS}" font-size="11.5" font-weight="700" text-anchor="end">${escXml(fmtPct(p.val))}</text>
+      <text x="${px + 188}" y="${round(p.y + 4.5, 1)}" fill="${p.val >= 0 ? COL_GAIN : COL_LOSS}" font-size="11.5" font-weight="700" text-anchor="end">${escXml(fmtPct(p.val))}</text>
     `;
   }).join('');
 
-  const benchText = [
-    spyMtd !== null ? `S&amp;P 500 : MTD ${escXml(fmtPct(spyMtd))}${spyDay !== null ? ` (Jour ${escXml(fmtPct(spyDay))})` : ''}` : '',
-    qqqMtd !== null ? `Nasdaq 100 : MTD ${escXml(fmtPct(qqqMtd))}${qqqDay !== null ? ` (Jour ${escXml(fmtPct(qqqDay))})` : ''}` : ''
-  ].filter(Boolean).join('   •   ');
+  const pctCol = (v) => (Number(v) >= 0 ? COL_GAIN : COL_LOSS);
+  const benchHeaderLines = [];
+  if (spyMtd !== null || spyDay !== null) {
+    const jourPart = spyDay !== null ? `Jour <tspan fill="${pctCol(spyDay)}" font-weight="700">${escXml(fmtPct(spyDay))}</tspan>` : '';
+    const mtdPart = spyMtd !== null ? `MTD <tspan fill="${pctCol(spyMtd)}" font-weight="700">${escXml(fmtPct(spyMtd))}</tspan>` : '';
+    benchHeaderLines.push(`<text x="${W - 36}" y="40" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="end">S&amp;P 500 : ${[jourPart, mtdPart].filter(Boolean).join('  |  ')}</text>`);
+  }
+  if (qqqMtd !== null || qqqDay !== null) {
+    const jourPart = qqqDay !== null ? `Jour <tspan fill="${pctCol(qqqDay)}" font-weight="700">${escXml(fmtPct(qqqDay))}</tspan>` : '';
+    const mtdPart = qqqMtd !== null ? `MTD <tspan fill="${pctCol(qqqMtd)}" font-weight="700">${escXml(fmtPct(qqqMtd))}</tspan>` : '';
+    benchHeaderLines.push(`<text x="${W - 36}" y="62" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="end">Nasdaq 100 : ${[jourPart, mtdPart].filter(Boolean).join('  |  ')}</text>`);
+  }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="#0b1120"/>
-  <text x="36" y="44" fill="#f8fafc" font-size="25" font-weight="700">${escXml(title)}</text>
-  <text x="36" y="70" fill="#94a3b8" font-size="13.5">Séance du ${escXml(refDate)}   •   ${ranked.length} participant(s)   •   Comparaison en % uniquement (0 montant en $)</text>
-  <text x="${W - 36}" y="46" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="end">${benchText}</text>
+  <text x="36" y="42" fill="#f8fafc" font-size="24" font-weight="700">${escXml(title)}</text>
+  <text x="36" y="66" fill="#94a3b8" font-size="13">Séance du ${escXml(refDate)}   •   ${ranked.length} participant(s)   •   Comparaison en % uniquement (0 montant en $)</text>
+  ${benchHeaderLines.join('\n  ')}
+  ${dayStripSvg}
   ${podiumCards}
-  <rect x="36" y="244" width="${W - 72}" height="${H - 266}" rx="18" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="56" y="268" fill="#cbd5e1" font-size="13.5" font-weight="700">Courbe comparative du mois en cours (MTD %)</text>
+  <rect x="36" y="${chartBoxY}" width="${W - 72}" height="${chartBoxH}" rx="18" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="56" y="${chartBoxY + 24}" fill="#cbd5e1" font-size="13.5" font-weight="700">Courbe comparative du mois en cours (MTD %)</text>
+  <text x="${W - 56}" y="${chartBoxY + 24}" fill="#64748b" font-size="11.5" font-weight="600" text-anchor="end">Trait plein = Stratégies • Pointillés = S&amp;P 500 &amp; Nasdaq 100</text>
   ${gridLines.join('')}
   ${xTicks}
   ${pathsSvg.join('')}
@@ -559,15 +789,26 @@ async function publishToDiscord(state, { force = false, sessionDate = null } = {
     return { published: false, reason: 'ALREADY_PUBLISHED', sessionDate: refDate };
   }
 
+  await backfillBenchmarksForMonth(state, refDate);
+
   const bench = state.benchmarks?.[refDate] || {};
-  const benchLines = [];
-  if (Number.isFinite(Number(bench.spyMtdPct))) {
-    benchLines.push(`S&P 500    : Jour ${ansiPnl(bench.spyDayPct ?? 0, fmtPct(bench.spyDayPct ?? 0))}   |   MTD ${ansiPnl(bench.spyMtdPct, fmtPct(bench.spyMtdPct))}`);
+  const daySummaryLines = [`Day-to-Day (${fmtDateFr(refDate)}) :`];
+  if (Number.isFinite(Number(bench.spyMtdPct)) || Number.isFinite(Number(bench.spyDayPct))) {
+    const spyJ = Number.isFinite(Number(bench.spyDayPct)) ? ansiPnl(bench.spyDayPct, fmtPct(bench.spyDayPct)) : 'n/d';
+    const spyM = Number.isFinite(Number(bench.spyMtdPct)) ? ansiPnl(bench.spyMtdPct, fmtPct(bench.spyMtdPct)) : 'n/d';
+    daySummaryLines.push(`S&P 500    : Jour ${spyJ}   |   MTD ${spyM}`);
   }
-  if (Number.isFinite(Number(bench.qqqMtdPct))) {
-    benchLines.push(`Nasdaq 100 : Jour ${ansiPnl(bench.qqqDayPct ?? 0, fmtPct(bench.qqqDayPct ?? 0))}   |   MTD ${ansiPnl(bench.qqqMtdPct, fmtPct(bench.qqqMtdPct))}`);
+  if (Number.isFinite(Number(bench.qqqMtdPct)) || Number.isFinite(Number(bench.qqqDayPct))) {
+    const qqqJ = Number.isFinite(Number(bench.qqqDayPct)) ? ansiPnl(bench.qqqDayPct, fmtPct(bench.qqqDayPct)) : 'n/d';
+    const qqqM = Number.isFinite(Number(bench.qqqMtdPct)) ? ansiPnl(bench.qqqMtdPct, fmtPct(bench.qqqMtdPct)) : 'n/d';
+    daySummaryLines.push(`Nasdaq 100 : Jour ${qqqJ}   |   MTD ${qqqM}`);
   }
-  const benchDesc = benchLines.length ? '```ansi\n' + benchLines.join('\n') + '\n```' : '';
+  const activeDayRanked = ranked.filter(p => !p.isPaused).sort((a, b) => b.effectiveDayPct - a.effectiveDayPct);
+  if (activeDayRanked.length > 0) {
+    const dayStrs = activeDayRanked.map(p => `${clip(p.displayName, 14)} ${ansiPnl(p.effectiveDayPct, fmtPct(p.effectiveDayPct))}`);
+    daySummaryLines.push(`Joueurs    : ${dayStrs.join('  •  ')}`);
+  }
+  const benchDesc = daySummaryLines.length > 1 ? '```ansi\n' + daySummaryLines.join('\n').slice(0, 940) + '\n```' : '';
 
   const svg = buildLeaderboardSvg(state, refDate, LEADERBOARD_TITLE);
   const pngBuffer = renderLeaderboardPng(svg, 1280);

@@ -18,7 +18,7 @@
 
 import assert from 'node:assert/strict';
 import { MACRO_SYMBOLS, validateOrders, pruneJournalEntries } from './bot.mjs';
-import { smartTruncate, buildLeaderboardPayload } from './audit.mjs';
+import { smartTruncate, buildLeaderboardPayload, buildBenchmarkCurve } from './audit.mjs';
 import {
   parseTokensMap,
   authenticateToken,
@@ -27,6 +27,7 @@ import {
   defaultLeaderboardState,
   upsertParticipantScore,
   rankParticipants,
+  backfillBenchmarksForMonth,
   buildLeaderboardSvg,
   renderLeaderboardPng,
   formatLeaderboardAnsi
@@ -258,7 +259,14 @@ assert.equal('cash' in safeSubA, false, 'Aucun montant cash ne doit être conser
 assert.equal('alpacaKey' in safeSubA, false, 'Aucune clé API ne doit être conservée');
 assert.equal('positions' in safeSubA, false, 'Aucune position ne doit être conservée');
 
-// Vérifie que buildLeaderboardPayload (audit.mjs) n'exporte jamais de montants en $ ni positions
+// Vérifie que buildBenchmarkCurve et buildLeaderboardPayload n'exportent jamais de montants en $ ni positions
+const benchCurveTest = buildBenchmarkCurve(
+  [{ t: '2026-11-30T05:00:00Z', c: 500 }, { t: '2026-12-01T05:00:00Z', c: 505 }, { t: '2026-12-07T05:00:00Z', c: 507.5 }],
+  [{ t: '2026-11-30T05:00:00Z', c: 400 }, { t: '2026-12-01T05:00:00Z', c: 404 }, { t: '2026-12-07T05:00:00Z', c: 408 }],
+  { sessionDate: '2026-12-07', spy: { pct: 0.2 }, qqq: { pct: 0.3 }, spyMtdPct: 1.5, qqqMtdPct: 2.0 }
+);
+assert.ok(benchCurveTest.some(b => b.date === '2026-12-01' && b.spyMtdPct === 1.0 && b.qqqMtdPct === 1.0), 'buildBenchmarkCurve doit calculer l\'historique MTD');
+
 const pushedPayload = buildLeaderboardPayload({
   profile: { id: 'MAIN', plainLabel: 'BOT BOB', accentColor: '#fb7185' },
   equity: 105000,
@@ -267,23 +275,83 @@ const pushedPayload = buildLeaderboardPayload({
   mtdPnlPct: 2.1,
   ytdPnlPct: 8.4,
   topWinners: [{ sym: 'AAPL', valUsd: 300 }],
-  chartSeries: [{ date: '2026-12-01', botPct: 1.0 }, { date: '2026-12-04', botPct: -1.5 }, { date: '2026-12-08', botPct: 2.1 }]
-}, { sessionDate: '2026-12-07', spy: { pct: 0.2 }, qqq: { pct: 0.3 }, spyMtdPct: 1.5, qqqMtdPct: 2.0, displayName: 'Bob' });
+  chartSeries: [
+    { date: '2026-12-01', botPct: 1.0, mtdPct: 1.0 },
+    { date: '2026-12-04', botPct: -1.5, mtdPct: -1.5 },
+    { date: '2026-12-08', botPct: 2.1, mtdPct: 2.1 }
+  ]
+}, {
+  sessionDate: '2026-12-07',
+  spy: { pct: 0.2 },
+  qqq: { pct: 0.3 },
+  spyMtdPct: 1.5,
+  qqqMtdPct: 2.0,
+  benchmarkCurve: benchCurveTest,
+  displayName: 'Bob'
+});
 assert.equal('equity' in pushedPayload, false);
 assert.equal('dailyPnlUsd' in pushedPayload, false);
 assert.equal('topWinners' in pushedPayload, false);
+assert.ok(Array.isArray(pushedPayload.benchmarkCurve) && pushedPayload.benchmarkCurve.length >= 2, 'benchmarkCurve doit être transmis');
 assert.ok(pushedPayload.maxDdPct < 0, 'MaxDD doit être calculé en % depuis chartSeries');
 
 const lbState = defaultLeaderboardState();
 upsertParticipantScore(lbState, safeSubA);
-upsertParticipantScore(lbState, sanitizeSubmission(pushedPayload, 'bob'));
+upsertParticipantScore(lbState, sanitizeSubmission({ ...pushedPayload, benchmarkCurve: undefined }, 'bob'));
+
+// Vérifie que backfillBenchmarksForMonth (fetcher mocké offline) comble les dates manquantes du mois sans écraser 2026-12-08
+const mockYahooFetcher = async (url) => {
+  const isSpy = url.includes('/SPY?');
+  const rows = isSpy
+    ? [['2026-11-30', 500], ['2026-12-01', 504], ['2026-12-04', 502], ['2026-12-07', 506], ['2026-12-08', 999]]
+    : [['2026-11-30', 400], ['2026-12-01', 404], ['2026-12-04', 402], ['2026-12-07', 408], ['2026-12-08', 999]];
+  return {
+    ok: true,
+    status: 200,
+    json: async () => ({
+      chart: {
+        result: [{
+          timestamp: rows.map(([d]) => Math.floor(Date.parse(`${d}T14:30:00Z`) / 1000)),
+          indicators: { quote: [{ close: rows.map(([, c]) => c) }] }
+        }]
+      }
+    })
+  };
+};
+const bfRes = await backfillBenchmarksForMonth(lbState, '2026-12-08', mockYahooFetcher);
+assert.equal(bfRes.updated, true, 'Le backfill doit compléter les dates manquantes du début du mois');
+assert.equal(lbState.benchmarks['2026-12-01'].spyMtdPct, 0.8, 'SPY MTD au 01/12 doit être calculé vs 30/11');
+assert.equal(lbState.benchmarks['2026-12-01'].qqqMtdPct, 1.0, 'QQQ MTD au 01/12 doit être calculé vs 30/11');
+assert.equal(lbState.benchmarks['2026-12-08'].spyMtdPct, 1.8, 'La valeur Alpaca existante du 08/12 ne doit jamais être écrasée');
+
+// Vérifie aussi l'ingestion directe de benchmarkCurve via sanitizeSubmission/upsertParticipantScore
+const subWithBenchCurve = sanitizeSubmission({
+  date: '2026-12-08',
+  displayName: 'Alice',
+  botName: 'Brioche Momentum',
+  dayPct: 1.45,
+  mtdPct: 4.2,
+  ytdPct: 12.5,
+  maxDdPct: -3.1,
+  benchmarkCurve: [{ date: '2026-12-02', spyMtdPct: 0.95, qqqMtdPct: 1.15 }],
+  equity: 123456
+}, 'alice');
+assert.equal('equity' in subWithBenchCurve, false);
+upsertParticipantScore(lbState, subWithBenchCurve);
+assert.equal(lbState.benchmarks['2026-12-02'].spyMtdPct, 0.95);
+
 const lbRanked = rankParticipants(lbState, '2026-12-08');
 assert.equal(lbRanked.ranked.length, 2);
 assert.equal(lbRanked.ranked[0].id, 'alice', 'Alice (+4.2% MTD) doit être #1 devant Bob (+2.1% MTD)');
 assert.equal(lbRanked.ranked[1].isPaused, true, 'Bob (dernière date 2026-12-07 < 2026-12-08) doit être marqué en pause');
 
 const lbSvg = buildLeaderboardSvg(lbState, '2026-12-08', 'Test Classement');
-assert.ok(lbSvg.includes('Alice') && lbSvg.includes('Bob') && lbSvg.includes('S&amp;P 500'));
+assert.ok(lbSvg.includes('DAY-TO-DAY'), 'Le bandeau Day-to-Day doit apparaître en haut du rapport');
+assert.ok(lbSvg.includes('Alice') && lbSvg.includes('Bob') && lbSvg.includes('S&amp;P 500') && lbSvg.includes('Nasdaq 100'));
+const spyPathMatch = lbSvg.match(/<path d="M([0-9.]+),[0-9.]+[^"]*"[^>]*stroke="#f8fafc"/);
+const qqqPathMatch = lbSvg.match(/<path d="M([0-9.]+),[0-9.]+[^"]*"[^>]*stroke="#facc15"/);
+assert.ok(spyPathMatch && spyPathMatch[1] === '74', `La courbe S&P 500 doit démarrer au bord gauche x=74 (reçu ${spyPathMatch?.[1]})`);
+assert.ok(qqqPathMatch && qqqPathMatch[1] === '74', `La courbe Nasdaq 100 doit démarrer au bord gauche x=74 (reçu ${qqqPathMatch?.[1]})`);
 const lbPng = renderLeaderboardPng(lbSvg, 640);
 assert.ok(lbPng.length > 1000 && lbPng[0] === 0x89 && lbPng[1] === 0x50, 'Le graphique PNG du classement doit être valide');
 assert.ok(formatLeaderboardAnsi(lbState, '2026-12-08').includes('#1'));

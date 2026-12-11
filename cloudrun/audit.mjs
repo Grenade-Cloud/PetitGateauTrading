@@ -791,6 +791,7 @@ async function auditPortfolio(profile, { sessionDate, spy, qqq, iwm, vixy, spyBa
     return {
       date: p.date,
       botPct: idx === 0 ? 0 : round(((p.equity - baseBotEq) / baseBotEq) * 100, 2),
+      mtdPct: mtdBase > 0 ? round(((p.equity - mtdBase) / mtdBase) * 100, 2) : 0,
       spyPct: idx === 0 ? 0 : round(((lastKnownSpy - firstSpyPx) / firstSpyPx) * 100, 2),
       qqqPct: idx === 0 ? 0 : round(((lastKnownQqq - firstQqqPx) / firstQqqPx) * 100, 2)
     };
@@ -958,7 +959,7 @@ async function auditPortfolio(profile, { sessionDate, spy, qqq, iwm, vixy, spyBa
 }
 
 async function main() {
-  const yearStart = `${new Date().getUTCFullYear()}-01-01`;
+  const yearStart = `${new Date().getUTCFullYear() - 1}-12-20`;
   const dataHeaders = makeHeaders(ACTIVE_PORTFOLIOS[0].alpacaKey, ACTIVE_PORTFOLIOS[0].alpacaSecret);
   const todayPT = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
 
@@ -1111,9 +1112,78 @@ async function main() {
   }
 
   // Envoi opt-in vers le classement partagé entre amis (pourcentages uniquement, 0 $ ni clé)
-  await submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct, gcpToken });
+  const benchmarkCurve = buildBenchmarkCurve(spyBarsArr, qqqBarsArr, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct });
+  await submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct, benchmarkCurve, gcpToken });
 
   if (quotaCtx.dirty) await saveQuotaState(quotaCtx.state, quotaCtx.token);
+}
+
+export function buildBenchmarkCurve(spyBarsArr = [], qqqBarsArr = [], {
+  sessionDate = '',
+  spy = {},
+  qqq = {},
+  spyMtdPct = 0,
+  qqqMtdPct = 0
+} = {}) {
+  const toSortedMap = (arr) => {
+    const map = new Map();
+    for (const b of (Array.isArray(arr) ? arr : [])) {
+      const d = String(b?.t || '').slice(0, 10);
+      const c = Number(b?.c);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(c) && c > 0) map.set(d, c);
+    }
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  };
+
+  const computeStats = (sortedEntries) => {
+    const stats = new Map();
+    for (let i = 0; i < sortedEntries.length; i++) {
+      const [d, close] = sortedEntries[i];
+      const monthStart = `${d.slice(0, 7)}-01`;
+      let baseClose = null;
+      for (let j = i - 1; j >= 0; j--) {
+        if (sortedEntries[j][0] < monthStart) {
+          baseClose = sortedEntries[j][1];
+          break;
+        }
+      }
+      if (!(baseClose > 0)) {
+        const firstInMonth = sortedEntries.find(([dt]) => dt.slice(0, 7) === d.slice(0, 7));
+        baseClose = firstInMonth ? firstInMonth[1] : close;
+      }
+      const prevClose = i > 0 ? sortedEntries[i - 1][1] : 0;
+      stats.set(d, {
+        mtdPct: baseClose > 0 ? round(((close - baseClose) / baseClose) * 100, 2) : 0,
+        dayPct: prevClose > 0 ? round(((close - prevClose) / prevClose) * 100, 2) : 0
+      });
+    }
+    return stats;
+  };
+
+  const spySorted = toSortedMap(spyBarsArr);
+  const qqqSorted = toSortedMap(qqqBarsArr);
+  const spyStats = computeStats(spySorted);
+  const qqqStats = computeStats(qqqSorted);
+
+  const dateSet = new Set([...spyStats.keys(), ...qqqStats.keys()]);
+  if (sessionDate) dateSet.add(sessionDate);
+  const dates = [...dateSet]
+    .filter(d => !sessionDate || d <= sessionDate)
+    .sort()
+    .slice(-45);
+
+  return dates.map(d => {
+    const isSession = Boolean(sessionDate && d === sessionDate);
+    const s = spyStats.get(d);
+    const q = qqqStats.get(d);
+    return {
+      date: d,
+      spyDayPct: isSession ? round(spy?.pct ?? s?.dayPct ?? 0, 2) : round(s?.dayPct ?? 0, 2),
+      spyMtdPct: isSession ? round(spyMtdPct ?? s?.mtdPct ?? 0, 2) : round(s?.mtdPct ?? 0, 2),
+      qqqDayPct: isSession ? round(qqq?.pct ?? q?.dayPct ?? 0, 2) : round(q?.dayPct ?? 0, 2),
+      qqqMtdPct: isSession ? round(qqqMtdPct ?? q?.mtdPct ?? 0, 2) : round(q?.mtdPct ?? 0, 2)
+    };
+  });
 }
 
 export function buildLeaderboardPayload(result, {
@@ -1122,6 +1192,7 @@ export function buildLeaderboardPayload(result, {
   qqq = {},
   spyMtdPct = 0,
   qqqMtdPct = 0,
+  benchmarkCurve = [],
   killSwitchLevel = 'GREEN',
   tradingUrl = ALPACA_TRADING_URL,
   displayName = '',
@@ -1132,13 +1203,17 @@ export function buildLeaderboardPayload(result, {
   let maxDdPct = 0;
   const curve = [];
   for (const pt of series) {
-    const pct = Number(pt?.botPct);
-    if (!Number.isFinite(pct)) continue;
-    const eqIdx = 100 * (1 + pct / 100);
-    if (eqIdx > peak) peak = eqIdx;
-    const dd = peak > 0 ? ((eqIdx - peak) / peak) * 100 : 0;
-    if (dd < maxDdPct) maxDdPct = dd;
-    if (pt?.date) curve.push({ date: String(pt.date), pct: round(pct, 2) });
+    const ddPct = Number.isFinite(Number(pt?.botPct)) ? Number(pt.botPct) : Number(pt?.pct);
+    if (Number.isFinite(ddPct)) {
+      const eqIdx = 100 * (1 + ddPct / 100);
+      if (eqIdx > peak) peak = eqIdx;
+      const dd = peak > 0 ? ((eqIdx - peak) / peak) * 100 : 0;
+      if (dd < maxDdPct) maxDdPct = dd;
+    }
+    const curvePct = Number.isFinite(Number(pt?.mtdPct)) ? Number(pt.mtdPct) : Number(pt?.botPct);
+    if (pt?.date && Number.isFinite(curvePct)) {
+      curve.push({ date: String(pt.date), pct: round(curvePct, 2) });
+    }
   }
 
   return {
@@ -1158,7 +1233,8 @@ export function buildLeaderboardPayload(result, {
     spyMtdPct: round(spyMtdPct || 0, 2),
     qqqDayPct: round(qqq?.pct || 0, 2),
     qqqMtdPct: round(qqqMtdPct || 0, 2),
-    curve: curve.slice(-45)
+    curve: curve.slice(-45),
+    benchmarkCurve: Array.isArray(benchmarkCurve) ? benchmarkCurve.slice(-45) : []
   };
 }
 
@@ -1177,7 +1253,7 @@ async function loadKillSwitchLevelForLeaderboard(portfolioId, gcpToken) {
   }
 }
 
-async function submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct, gcpToken }) {
+async function submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMtdPct, qqqMtdPct, benchmarkCurve = [], gcpToken }) {
   if (!LEADERBOARD_URL || !LEADERBOARD_TOKEN || !Array.isArray(results) || results.length === 0) return;
   const target = (LEADERBOARD_PORTFOLIO_ID && results.find(r => r.profile?.id === LEADERBOARD_PORTFOLIO_ID)) || results[0];
   if (!target) return;
@@ -1189,6 +1265,7 @@ async function submitToSharedLeaderboard(results, { sessionDate, spy, qqq, spyMt
       qqq,
       spyMtdPct,
       qqqMtdPct,
+      benchmarkCurve,
       killSwitchLevel: ksLevel,
       tradingUrl: ALPACA_TRADING_URL,
       displayName: LEADERBOARD_NAME,
