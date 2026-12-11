@@ -30,6 +30,8 @@ import {
   backfillBenchmarksForMonth,
   buildLeaderboardSvg,
   renderLeaderboardPng,
+  formatLeaderboardDtdAnsi,
+  formatLeaderboardMtdAnsi,
   formatLeaderboardAnsi
 } from './leaderboard.mjs';
 import { splitMarkdownChunks } from './discord_qa.mjs';
@@ -354,6 +356,10 @@ assert.ok(spyPathMatch && spyPathMatch[1] === '74', `La courbe S&P 500 doit dém
 assert.ok(qqqPathMatch && qqqPathMatch[1] === '74', `La courbe Nasdaq 100 doit démarrer au bord gauche x=74 (reçu ${qqqPathMatch?.[1]})`);
 const lbPng = renderLeaderboardPng(lbSvg, 640);
 assert.ok(lbPng.length > 1000 && lbPng[0] === 0x89 && lbPng[1] === 0x50, 'Le graphique PNG du classement doit être valide');
+const dtdAnsi = formatLeaderboardDtdAnsi(lbState, '2026-12-08');
+const mtdAnsi = formatLeaderboardMtdAnsi(lbState, '2026-12-08');
+assert.ok(dtdAnsi.includes('DTD') && dtdAnsi.includes('S&P 500') && dtdAnsi.includes('Nasdaq 100') && dtdAnsi.includes('PAUSE') && !dtdAnsi.includes('MTD'));
+assert.ok(mtdAnsi.includes('MTD') && mtdAnsi.includes('S&P 500') && mtdAnsi.includes('Nasdaq 100') && mtdAnsi.includes('#1') && !mtdAnsi.includes('DTD') && !mtdAnsi.includes('Jour'));
 assert.ok(formatLeaderboardAnsi(lbState, '2026-12-08').includes('#1'));
 console.log('[OK] Test 12 : Classement partagé Discord (auth, confidentialité, podium, pause & PNG) vérifié');
 

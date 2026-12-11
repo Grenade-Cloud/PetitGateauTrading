@@ -716,22 +716,85 @@ export function renderLeaderboardPng(svg, width = 1280) {
   return resvg.render().asPng();
 }
 
-export function formatLeaderboardAnsi(state, sessionDate = null) {
+function joinAnsiLines(lines, maxChars = 990) {
+  const kept = [];
+  let len = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const addLen = line.length + (kept.length > 0 ? 1 : 0);
+    if (len + addLen > maxChars - (i < lines.length - 1 ? 4 : 0)) {
+      if (kept.length > 0) kept.push('...');
+      break;
+    }
+    kept.push(line);
+    len += addLen;
+  }
+  return '```ansi\n' + kept.join('\n') + '\n```';
+}
+
+export function formatLeaderboardDtdAnsi(state, sessionDate = null) {
+  const { sessionDate: refDate, ranked } = rankParticipants(state, sessionDate);
+  const bench = state?.benchmarks?.[refDate] || {};
+  const spyDay = Number.isFinite(Number(bench.spyDayPct)) ? Number(bench.spyDayPct) : null;
+  const qqqDay = Number.isFinite(Number(bench.qqqDayPct)) ? Number(bench.qqqDayPct) : null;
+  if (ranked.length === 0) return '```text\nAucun participant enregistré pour le moment.\n```';
+
+  const lines = [];
+  const benchParts = [];
+  if (spyDay !== null) benchParts.push(`S&P 500 ${ansiPnl(spyDay, fmtPct(spyDay))}`);
+  if (qqqDay !== null) benchParts.push(`Nasdaq 100 ${ansiPnl(qqqDay, fmtPct(qqqDay))}`);
+  if (benchParts.length > 0) {
+    lines.push(`Marché DTD : ${benchParts.join('  |  ')}`);
+    lines.push('──────────────────────────────────────────────');
+  }
+
+  const daySorted = [...ranked].sort(
+    (a, b) => ((a.isPaused ? 1 : 0) - (b.isPaused ? 1 : 0)) || (b.effectiveDayPct - a.effectiveDayPct) || a.displayName.localeCompare(b.displayName)
+  );
+  daySorted.forEach((p, idx) => {
+    const rankStr = (p.isPaused ? '--' : `#${idx + 1}`).padEnd(3, ' ');
+    const nameStr = clip(p.displayName, 14).padEnd(14, ' ');
+    if (p.isPaused) {
+      lines.push(`${rankStr} ${ansiBold(nameStr)} | DTD   PAUSE`);
+      return;
+    }
+    const dayStr = ansiPnl(p.effectiveDayPct, fmtPct(p.effectiveDayPct).padStart(7, ' '));
+    const vsSpy = spyDay !== null ? ` | vs S&P ${ansiPnl(p.effectiveDayPct - spyDay, fmtPct(p.effectiveDayPct - spyDay).padStart(7, ' '))}` : '';
+    const ksTag = p.killSwitch !== 'GREEN' ? ` [${p.killSwitch}]` : '';
+    lines.push(`${rankStr} ${ansiBold(nameStr)} | DTD ${dayStr}${vsSpy}${ksTag}`);
+  });
+  return joinAnsiLines(lines, 990);
+}
+
+export function formatLeaderboardMtdAnsi(state, sessionDate = null) {
   const { sessionDate: refDate, ranked } = rankParticipants(state, sessionDate);
   const bench = state?.benchmarks?.[refDate] || {};
   const spyMtd = Number.isFinite(Number(bench.spyMtdPct)) ? Number(bench.spyMtdPct) : null;
+  const qqqMtd = Number.isFinite(Number(bench.qqqMtdPct)) ? Number(bench.qqqMtdPct) : null;
   if (ranked.length === 0) return '```text\nAucun participant enregistré pour le moment.\n```';
 
-  const lines = ranked.map((p, idx) => {
+  const lines = [];
+  const benchParts = [];
+  if (spyMtd !== null) benchParts.push(`S&P 500 ${ansiPnl(spyMtd, fmtPct(spyMtd))}`);
+  if (qqqMtd !== null) benchParts.push(`Nasdaq 100 ${ansiPnl(qqqMtd, fmtPct(qqqMtd))}`);
+  if (benchParts.length > 0) {
+    lines.push(`Marché MTD : ${benchParts.join('  |  ')}`);
+    lines.push('──────────────────────────────────────────────');
+  }
+
+  ranked.forEach((p, idx) => {
     const rankStr = `#${idx + 1}`.padEnd(3, ' ');
     const nameStr = clip(p.displayName, 14).padEnd(14, ' ');
     const mtdStr = ansiPnl(p.mtdPct, fmtPct(p.mtdPct).padStart(7, ' '));
-    const dayStr = ansiPnl(p.effectiveDayPct, fmtPct(p.effectiveDayPct).padStart(7, ' '));
-    const vsSpy = spyMtd !== null ? ` | vs SPY ${ansiPnl(p.mtdPct - spyMtd, fmtPct(p.mtdPct - spyMtd))}` : '';
+    const vsSpy = spyMtd !== null ? ` | vs S&P ${ansiPnl(p.mtdPct - spyMtd, fmtPct(p.mtdPct - spyMtd).padStart(7, ' '))}` : '';
     const status = p.isPaused ? ' (pause)' : (p.killSwitch !== 'GREEN' ? ` [${p.killSwitch}]` : '');
-    return `${rankStr} ${ansiBold(nameStr)} | MTD ${mtdStr} | Jour ${dayStr}${vsSpy} | DD ${fmtPct(p.maxDdPct)}${status}`;
+    lines.push(`${rankStr} ${ansiBold(nameStr)} | MTD ${mtdStr}${vsSpy} | DD ${fmtPct(p.maxDdPct)}${status}`);
   });
-  return '```ansi\n' + lines.join('\n').slice(0, 990) + '\n```';
+  return joinAnsiLines(lines, 990);
+}
+
+export function formatLeaderboardAnsi(state, sessionDate = null) {
+  return formatLeaderboardMtdAnsi(state, sessionDate);
 }
 
 // --- Persistance GCS (avec fallback mémoire pour exécution locale) ---
@@ -791,39 +854,23 @@ async function publishToDiscord(state, { force = false, sessionDate = null } = {
 
   await backfillBenchmarksForMonth(state, refDate);
 
-  const bench = state.benchmarks?.[refDate] || {};
-  const daySummaryLines = [`Day-to-Day (${fmtDateFr(refDate)}) :`];
-  if (Number.isFinite(Number(bench.spyMtdPct)) || Number.isFinite(Number(bench.spyDayPct))) {
-    const spyJ = Number.isFinite(Number(bench.spyDayPct)) ? ansiPnl(bench.spyDayPct, fmtPct(bench.spyDayPct)) : 'n/d';
-    const spyM = Number.isFinite(Number(bench.spyMtdPct)) ? ansiPnl(bench.spyMtdPct, fmtPct(bench.spyMtdPct)) : 'n/d';
-    daySummaryLines.push(`S&P 500    : Jour ${spyJ}   |   MTD ${spyM}`);
-  }
-  if (Number.isFinite(Number(bench.qqqMtdPct)) || Number.isFinite(Number(bench.qqqDayPct))) {
-    const qqqJ = Number.isFinite(Number(bench.qqqDayPct)) ? ansiPnl(bench.qqqDayPct, fmtPct(bench.qqqDayPct)) : 'n/d';
-    const qqqM = Number.isFinite(Number(bench.qqqMtdPct)) ? ansiPnl(bench.qqqMtdPct, fmtPct(bench.qqqMtdPct)) : 'n/d';
-    daySummaryLines.push(`Nasdaq 100 : Jour ${qqqJ}   |   MTD ${qqqM}`);
-  }
-  const activeDayRanked = ranked.filter(p => !p.isPaused).sort((a, b) => b.effectiveDayPct - a.effectiveDayPct);
-  if (activeDayRanked.length > 0) {
-    const dayStrs = activeDayRanked.map(p => `${clip(p.displayName, 14)} ${ansiPnl(p.effectiveDayPct, fmtPct(p.effectiveDayPct))}`);
-    daySummaryLines.push(`Joueurs    : ${dayStrs.join('  •  ')}`);
-  }
-  const benchDesc = daySummaryLines.length > 1 ? '```ansi\n' + daySummaryLines.join('\n').slice(0, 940) + '\n```' : '';
-
   const svg = buildLeaderboardSvg(state, refDate, LEADERBOARD_TITLE);
   const pngBuffer = renderLeaderboardPng(svg, 1280);
-  const rankAnsi = formatLeaderboardAnsi(state, refDate);
+  const dtdAnsi = formatLeaderboardDtdAnsi(state, refDate);
+  const mtdAnsi = formatLeaderboardMtdAnsi(state, refDate);
+  const subtitle = `_Séance du ${refDate} • ${ranked.length} participant${ranked.length > 1 ? 's' : ''} • Comparaison en % uniquement (0 montant en $)_`;
 
   const form = new FormData();
   form.append('payload_json', JSON.stringify({
     username: LEADERBOARD_TITLE,
     embeds: [{
       title: `🏆 ${LEADERBOARD_TITLE} — ${refDate}`,
-      description: benchDesc || undefined,
+      description: subtitle,
       color: 15844367,
       image: { url: 'attachment://leaderboard.png' },
       fields: [
-        { name: `📊 Classement (${ranked.length} participant${ranked.length > 1 ? 's' : ''})`, value: rankAnsi, inline: false }
+        { name: `⚡ Effets Day-to-Day (DTD) — Séance du ${fmtDateFr(refDate)}`, value: dtdAnsi, inline: false },
+        { name: `📅 Effets Mois en cours (MTD) — Classement (${ranked.length} participant${ranked.length > 1 ? 's' : ''})`, value: mtdAnsi, inline: false }
       ],
       footer: { text: '100 % confidentiel : pourcentages uniquement (aucune clé ni montant en $) • PetitGateauTrading' },
       timestamp: new Date().toISOString()
